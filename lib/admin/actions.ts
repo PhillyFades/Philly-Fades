@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
+import { clearSampleRecords } from "@/lib/admin/sample";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export type AdminResult = { ok: boolean; message: string };
@@ -353,6 +354,22 @@ export async function changePassword(formData: FormData): Promise<AdminResult> {
   revalidatePath("/admin");
   revalidatePath("/admin/account");
   return { ok: true, message: "Password updated" };
+}
+
+export async function removeSampleRecords() {
+  const current = await session();
+  if (current.preview) return;
+  const message = await clearSampleRecords(current.supabase!);
+  if (message) {
+    console.error("sample remove", message);
+    return;
+  }
+  revalidatePath("/admin");
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin/memberships");
+  revalidatePath("/admin/requests");
+  revalidatePath("/admin/calendar");
+  refreshSite();
 }
 
 export async function signOut() {

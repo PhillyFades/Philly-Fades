@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { StatusBadge, Warning } from "@/components/admin/ui";
+import { removeSampleRecords } from "@/lib/admin/actions";
 import { dismissPasskeyPrompt } from "@/lib/admin/auth-actions";
 import { PROMPT_COOKIE } from "@/lib/admin/cookies";
 import { loadDashboard } from "@/lib/admin/data";
@@ -47,6 +48,16 @@ async function Dashboard() {
         </div>
       ) : null}
       <PageHeading title="This week" lede={`New requests from ${data.weekLabel}, America/New_York.`} />
+      {data.sample ? (
+        <div className="mb-4 rounded-xl border border-white/15 bg-card px-3 py-3 text-sm leading-5 text-white">
+          <p>These are sample records so you can open every screen. The names, phones, and emails are made up.</p>
+          <form action={removeSampleRecords} className="mt-2">
+            <button type="submit" className="inline-flex min-h-11 items-center text-sun underline decoration-sun decoration-2 underline-offset-4">
+              Remove sample records
+            </button>
+          </form>
+        </div>
+      ) : null}
       <Warning message={data.warning} />
       <div className="grid gap-4 sm:grid-cols-3">
         {[

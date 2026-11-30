@@ -2,24 +2,21 @@ import { createdInWeek, newYorkToday, weekBounds } from "@/lib/admin/dates";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
 import {
-  previewBlocks,
-  previewBookings,
   previewCopy,
   previewEvents,
   previewGallery,
-  previewMemberships,
   previewPlans,
-  previewRequests,
   previewSettings,
 } from "@/lib/admin/preview";
+import { ensureSampleDesk, isSampleId, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 
 const setupMessage =
   "Admin tables are not available yet. Apply supabase/migrations/20261115220000_admin.sql in the Supabase SQL editor, then sign in again.";
 
-export type BookingRow = (typeof previewBookings)[number];
-export type MembershipRow = (typeof previewMemberships)[number];
-export type RequestRow = (typeof previewRequests)[number];
-export type BlockRow = (typeof previewBlocks)[number];
+export type BookingRow = ReturnType<typeof sampleBookings>[number];
+export type MembershipRow = ReturnType<typeof sampleMemberships>[number];
+export type RequestRow = ReturnType<typeof sampleRequests>[number];
+export type BlockRow = ReturnType<typeof sampleBlocks>[number];
 export type PlanRow = (typeof previewPlans)[number];
 export type EventRow = (typeof previewEvents)[number];
 export type GalleryRow = (typeof previewGallery)[number];
@@ -35,6 +32,7 @@ function warn(error: { message: string } | null) {
 
 async function db() {
   const session = await requireAdmin();
+  if (!session.preview && session.supabase) await ensureSampleDesk(session.supabase);
   return session;
 }
 
@@ -44,20 +42,22 @@ export async function loadDashboard(): Promise<{
   weekLabel: string;
   counts: { bookings: number; memberships: number; requests: number };
   upcoming: { href: string; title: string; when: string; status: string }[];
+  sample: boolean;
   warning: string | null;
 }> {
   const session = await db();
   const bounds = weekBounds();
   if (session.preview) {
-    const bookings = previewBookings.filter((row) => createdInWeek(row.created_at, bounds));
-    const memberships = previewMemberships.filter((row) => createdInWeek(row.created_at, bounds));
-    const requests = previewRequests.filter((row) => createdInWeek(row.created_at, bounds));
+    const bookings = sampleBookings().filter((row) => createdInWeek(row.created_at, bounds));
+    const memberships = sampleMemberships().filter((row) => createdInWeek(row.created_at, bounds));
+    const requests = sampleRequests().filter((row) => createdInWeek(row.created_at, bounds));
     return {
       email: session.email,
       mustChangePassword: session.mustChangePassword,
       weekLabel: `${bounds.start} to ${bounds.end}`,
       counts: { bookings: bookings.length, memberships: memberships.length, requests: requests.length },
-      upcoming: upcomingFrom(previewBookings, previewRequests),
+      upcoming: upcomingFrom(sampleBookings(), sampleRequests()),
+      sample: false,
       warning: null,
     };
   }
@@ -81,6 +81,7 @@ export async function loadDashboard(): Promise<{
       requests: requestRows.filter((row) => createdInWeek(row.created_at, bounds)).length,
     },
     upcoming: upcomingFrom(bookingRows, requestRows),
+    sample: bookingRows.some((row) => isSampleId(row.id)),
     warning,
   };
 }
@@ -137,7 +138,7 @@ function matchesBooking(row: BookingRow, filters: { status?: string; from?: stri
 
 export async function loadBookings(filters: { status?: string; from?: string; to?: string }): Promise<Loaded<BookingRow[]>> {
   const session = await db();
-  if (session.preview) return { rows: previewBookings.filter((row) => matchesBooking(row, filters)), warning: null };
+  if (session.preview) return { rows: sampleBookings().filter((row) => matchesBooking(row, filters)), warning: null };
   const result = await session.supabase!.from("bookings").select("*").order("created_at", { ascending: false });
   const rows = ((result.data ?? []) as BookingRow[]).filter((row) => matchesBooking(row, filters));
   return { rows, warning: warn(result.error) };
@@ -145,14 +146,14 @@ export async function loadBookings(filters: { status?: string; from?: string; to
 
 export async function loadBooking(id: string) {
   const session = await db();
-  if (session.preview) return previewBookings.find((row) => row.id === id) ?? null;
+  if (session.preview) return sampleBookings().find((row) => row.id === id) ?? null;
   const { data } = await session.supabase!.from("bookings").select("*").eq("id", id).maybeSingle();
   return (data as BookingRow | null) ?? null;
 }
 
 export async function loadMemberships(): Promise<Loaded<MembershipRow[]>> {
   const session = await db();
-  if (session.preview) return { rows: previewMemberships, warning: null };
+  if (session.preview) return { rows: sampleMemberships(), warning: null };
   const result = await session.supabase!.from("membership_signups").select("*").order("created_at", { ascending: false });
   return { rows: (result.data ?? []) as MembershipRow[], warning: warn(result.error) };
 }
@@ -164,7 +165,7 @@ export async function loadMembership(id: string) {
 
 export async function loadRequests(): Promise<Loaded<RequestRow[]>> {
   const session = await db();
-  if (session.preview) return { rows: previewRequests, warning: null };
+  if (session.preview) return { rows: sampleRequests(), warning: null };
   const [requests, slots] = await Promise.all([
     session.supabase!.from("event_inquiries").select("*").order("created_at", { ascending: false }),
     session.supabase!.from("request_slots").select("*").order("slot_date"),
@@ -212,7 +213,7 @@ export async function loadCalendar() {
 
 export async function loadBlocks(): Promise<Loaded<BlockRow[]>> {
   const session = await db();
-  if (session.preview) return { rows: previewBlocks, warning: null };
+  if (session.preview) return { rows: sampleBlocks(), warning: null };
   const result = await session.supabase!.from("availability_blocks").select("*").order("starts_on");
   return { rows: (result.data ?? []) as BlockRow[], warning: warn(result.error) };
 }
@@ -242,7 +243,8 @@ export async function loadCopy(): Promise<Loaded<CopyRow[]>> {
   const session = await db();
   if (session.preview) return { rows: previewCopy, warning: null };
   const result = await session.supabase!.from("site_copy").select("*").order("key");
-  return { rows: (result.data ?? []) as CopyRow[], warning: warn(result.error) };
+  const rows = ((result.data ?? []) as CopyRow[]).filter((row) => row.key !== "admin.samples");
+  return { rows, warning: warn(result.error) };
 }
 
 export async function loadSettings(): Promise<{ row: SettingsRow; warning: string | null }> {
