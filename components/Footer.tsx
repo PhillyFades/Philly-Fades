@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import { HiddenAdminEntry } from "@/components/HiddenAdminEntry";
 import { Logo } from "@/components/Logo";
 import { NavLink } from "@/components/NavLink";
 import { communityLinks, nav, site } from "@/content/site";
+import { adminPath } from "@/lib/admin/path";
 import type { PublicSettings } from "@/lib/cms";
 
 export function Footer({ settings }: { settings: PublicSettings }) {
@@ -10,7 +12,9 @@ export function Footer({ settings }: { settings: PublicSettings }) {
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
-            <Logo className="h-12 w-24" />
+            <HiddenAdminEntry href={adminPath("/login")}>
+              <Logo className="h-12 w-24" />
+            </HiddenAdminEntry>
             <p className="font-display text-xl leading-none">
               Buzz Boxx <span className="text-sun">PXV</span>
             </p>

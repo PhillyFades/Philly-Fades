@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { saveMembership } from "@/lib/admin/actions";
 import { loadMembership } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
 
 export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -24,7 +25,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const status = row.status === "pending_payment" || row.status === "requested" ? "pending" : row.status;
   return (
     <>
-      <Link href="/admin/memberships" className="text-xs text-sun hover:underline">
+      <Link href={adminPath("/memberships")} className="text-xs text-sun hover:underline">
         All memberships
       </Link>
       <PageHeading

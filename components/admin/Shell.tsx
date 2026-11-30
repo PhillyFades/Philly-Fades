@@ -5,20 +5,21 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { signOut } from "@/lib/admin/actions";
 
-const links = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/bookings", label: "Bookings" },
-  { href: "/admin/memberships", label: "Memberships" },
-  { href: "/admin/requests", label: "Requests" },
-  { href: "/admin/calendar", label: "Calendar" },
-  { href: "/admin/content", label: "Content" },
-  { href: "/admin/prices", label: "Prices" },
-  { href: "/admin/account", label: "Account" },
-];
+const sections = [
+  ["", "Dashboard"],
+  ["/bookings", "Bookings"],
+  ["/memberships", "Memberships"],
+  ["/requests", "Requests"],
+  ["/calendar", "Calendar"],
+  ["/content", "Content"],
+  ["/prices", "Prices"],
+  ["/account", "Account"],
+] as const;
 
-export function AdminShell({ email, children }: { email: string; children: ReactNode }) {
+export function AdminShell({ email, basePath, children }: { email: string; basePath: string; children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const links = sections.map(([suffix, label]) => ({ href: `${basePath}${suffix}`, label }));
 
   return (
     <div className="admin-ui min-h-screen bg-ink lg:grid lg:grid-cols-[240px_1fr]">
@@ -31,7 +32,7 @@ export function AdminShell({ email, children }: { email: string; children: React
         </div>
         <nav className="flex flex-col gap-1 px-3 pb-6">
           {links.map((link) => {
-            const active = link.href === "/admin" ? pathname === "/admin" : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const active = link.href === basePath ? pathname === basePath : pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}

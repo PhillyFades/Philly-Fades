@@ -4,6 +4,7 @@ import { Badge, PageHeading, RecordCard, RecordGrid } from "@/components/admin/f
 import { StatusBadge, Warning } from "@/components/admin/ui";
 import { formatWhen } from "@/lib/admin/dates";
 import { loadBookings } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
 
 export default function BookingsPage({
   searchParams,
@@ -24,7 +25,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
     <>
       <PageHeading title="House calls" lede="Every row is a visit leaving from Barbers on Broad." />
       <Warning message={warning} />
-      <form className="mb-4 grid grid-cols-2 items-end gap-2 sm:grid-cols-4" action="/admin/bookings">
+      <form className="mb-4 grid grid-cols-2 items-end gap-2 sm:grid-cols-4" action={adminPath("/bookings")}>
         <label className="text-xs text-muted">
           Status
           <select name="status" defaultValue={filters.status || ""} className="mt-1">
@@ -52,7 +53,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         {rows.map((row) => (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
-              <Link href={`/admin/bookings/${row.id}`} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
+              <Link href={adminPath(`/bookings/${row.id}`)} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
                 {row.client_name}
               </Link>
               <StatusBadge status={row.status} />

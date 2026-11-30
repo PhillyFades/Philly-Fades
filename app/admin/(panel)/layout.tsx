@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/admin/Shell";
 import { requireAdmin } from "@/lib/admin/guard";
+import { adminBasePath } from "@/lib/admin/path";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -17,5 +18,9 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
 
 async function Authed({ children }: { children: ReactNode }) {
   const session = await requireAdmin();
-  return <AdminShell email={session.email}>{children}</AdminShell>;
+  return (
+    <AdminShell email={session.email} basePath={adminBasePath()}>
+      {children}
+    </AdminShell>
+  );
 }

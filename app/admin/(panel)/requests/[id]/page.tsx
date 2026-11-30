@@ -7,6 +7,7 @@ import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, Reco
 import { StatusBadge } from "@/components/admin/ui";
 import { addSlot, deleteSlot, saveRequest } from "@/lib/admin/actions";
 import { loadRequest } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
 
@@ -24,7 +25,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!row) notFound();
   return (
     <>
-      <Link href="/admin/requests" className="text-xs text-sun hover:underline">
+      <Link href={adminPath("/requests")} className="text-xs text-sun hover:underline">
         All requests
       </Link>
       <PageHeading

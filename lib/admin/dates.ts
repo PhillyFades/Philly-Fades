@@ -27,6 +27,18 @@ export function plusFourHours(time: string) {
   return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
 }
 
+export function formatStamp(iso?: string | null) {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
 export function formatWhen(date: string, time?: string | null) {
   if (!date) return "Date not set";
   const [year, month, day] = date.split("-").map(Number);

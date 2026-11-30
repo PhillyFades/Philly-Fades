@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { saveBooking } from "@/lib/admin/actions";
 import { loadBooking } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
 
@@ -25,7 +26,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!row) notFound();
   return (
     <>
-      <Link href="/admin/bookings" className="text-xs text-sun hover:underline">
+      <Link href={adminPath("/bookings")} className="text-xs text-sun hover:underline">
         All bookings
       </Link>
       <PageHeading

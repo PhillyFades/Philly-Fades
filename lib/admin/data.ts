@@ -1,5 +1,6 @@
 import { createdInWeek, newYorkToday, weekBounds } from "@/lib/admin/dates";
 import { requireAdmin } from "@/lib/admin/guard";
+import { adminPath } from "@/lib/admin/path";
 import {
   previewBlocks,
   previewBookings,
@@ -100,7 +101,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
   const visits = bookings
     .filter((row) => !["cancelled", "completed"].includes(row.status))
     .map((row) => ({
-      href: `/admin/bookings/${row.id}`,
+      href: adminPath(`/bookings/${row.id}`),
       title: row.client_name,
       when: row.scheduled_date || row.requested_date,
       time: row.scheduled_time || row.requested_time,
@@ -111,7 +112,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
     (row.slots ?? [])
       .filter((slot) => slot.slot_date >= today)
       .map((slot) => ({
-        href: `/admin/requests/${row.id}`,
+        href: adminPath(`/requests/${row.id}`),
         title: row.organization || row.package_name,
         when: slot.slot_date,
         time: slot.start_time,
@@ -187,7 +188,7 @@ export async function loadCalendar() {
       .filter((row) => !["cancelled", "completed"].includes(row.status))
       .map((row) => ({
         id: row.id,
-        href: `/admin/bookings/${row.id}`,
+        href: adminPath(`/bookings/${row.id}`),
         title: row.client_name,
         date: row.scheduled_date || row.requested_date,
         start: (row.scheduled_time || row.requested_time || "").slice(0, 5),
@@ -197,7 +198,7 @@ export async function loadCalendar() {
     ...requests.rows.flatMap((row) =>
       (row.slots ?? []).map((slot) => ({
         id: slot.id,
-        href: `/admin/requests/${row.id}`,
+        href: adminPath(`/requests/${row.id}`),
         title: row.organization || row.package_name,
         date: slot.slot_date,
         start: slot.start_time.slice(0, 5),

@@ -1,15 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { createSupabaseBrowser } from "@/lib/supabase/browser";
+import { useActionState } from "react";
+import { PasskeySignIn } from "@/components/admin/PasskeySignIn";
+import { loginAction, type LoginState } from "@/lib/admin/auth-actions";
 
-export function LoginForm({ error }: { error?: string }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
+export function LoginForm({
+  error,
+  nextPath,
+  passkeyOptionsPath,
+  passkeyVerifyPath,
+}: {
+  error?: string;
+  nextPath: string;
+  passkeyOptionsPath: string;
+  passkeyVerifyPath: string;
+}) {
+  const [state, action, pending] = useActionState(loginAction, null as LoginState);
   const notice =
     error === "config"
       ? "Supabase auth is not configured on this server yet."
@@ -19,84 +26,49 @@ export function LoginForm({ error }: { error?: string }) {
           ? "This account is signed in, but it is not on the admin list yet."
           : null;
 
-  async function signIn(event: FormEvent) {
-    event.preventDefault();
-    const supabase = createSupabaseBrowser();
-    if (!supabase) {
-      setMessage("Supabase auth is not configured.");
-      return;
-    }
-    setPending(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-    setPending(false);
-    if (signInError) {
-      setMessage(signInError.message);
-      return;
-    }
-    window.location.assign("/admin");
-  }
-
-  async function sendMagic() {
-    const supabase = createSupabaseBrowser();
-    if (!supabase) {
-      setMessage("Supabase auth is not configured.");
-      return;
-    }
-    setPending(true);
-    const { error: magicError } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: `${window.location.origin}/admin/auth/callback?next=/admin` },
-    });
-    setPending(false);
-    setMessage(magicError ? magicError.message : "Check your email for the sign-in link.");
-  }
-
-  async function forgot() {
-    const supabase = createSupabaseBrowser();
-    if (!supabase) {
-      setMessage("Supabase auth is not configured.");
-      return;
-    }
-    if (!email) {
-      setMessage("Enter your email first.");
-      return;
-    }
-    setPending(true);
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/admin/auth/callback?next=/admin/reset-password`,
-    });
-    setPending(false);
-    setMessage(resetError ? resetError.message : "If that email can sign in, a reset link is on its way.");
-  }
-
   return (
-    <form onSubmit={signIn} className="space-y-4">
-      {notice ? <p className="rounded-2xl border border-sun/40 bg-sun/10 px-4 py-3 text-sm leading-6">{notice}</p> : null}
-      <label className="block text-sm">
-        Email
-        <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required className="mt-2" />
-      </label>
-      <label className="block text-sm">
-        Password
-        <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required className="mt-2" />
-      </label>
-      <button type="submit" disabled={pending} className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-sun px-5 text-sm font-semibold text-ink">
-        {pending ? "Working…" : "Sign in"}
-      </button>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <button type="button" className="text-sun hover:underline" onClick={sendMagic}>
-          Email me a magic link
+    <div className="space-y-4">
+      {notice ? <p className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">{notice}</p> : null}
+      <PasskeySignIn optionsPath={passkeyOptionsPath} verifyPath={passkeyVerifyPath} nextPath={nextPath} />
+      <p className="text-center text-[10px] uppercase tracking-[0.16em] text-muted">or use a password</p>
+      <form action={action} className="space-y-3">
+        <input type="hidden" name="next" value={nextPath} />
+        <label className="block text-sm">
+          Email
+          <input type="email" name="email" autoComplete="username" required className="mt-1" />
+        </label>
+        <label className="block text-sm">
+          Password
+          <input type="password" name="password" autoComplete="current-password" className="mt-1" />
+        </label>
+        <label className="inline-flex items-center gap-2 text-sm text-white">
+          <input type="checkbox" name="remember" />
+          Remember this device
+        </label>
+        <button
+          type="submit"
+          name="intent"
+          value="password"
+          disabled={pending}
+          className="inline-flex h-9 w-full items-center justify-center rounded-full bg-sun px-4 text-sm font-semibold text-ink disabled:opacity-60"
+        >
+          {pending ? "Working…" : "Sign in"}
         </button>
-        <button type="button" className="text-white hover:text-sun" onClick={forgot}>
-          Forgot password
-        </button>
-      </div>
-      {message ? <p className="text-sm leading-6 text-muted">{message}</p> : null}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <button type="submit" name="intent" value="magic" disabled={pending} className="text-sun hover:underline">
+            Email me a magic link
+          </button>
+          <button type="submit" name="intent" value="forgot" disabled={pending} className="text-white hover:text-sun">
+            Forgot password
+          </button>
+        </div>
+        {state?.message ? <p className="text-sm leading-5 text-muted">{state.message}</p> : null}
+      </form>
       <p className="text-sm text-muted">
         <Link href="/" className="text-sun hover:underline">
           Back to the site
         </Link>
       </p>
-    </form>
+    </div>
   );
 }

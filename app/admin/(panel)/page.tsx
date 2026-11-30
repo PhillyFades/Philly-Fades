@@ -1,8 +1,12 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { StatusBadge, Warning } from "@/components/admin/ui";
+import { dismissPasskeyPrompt } from "@/lib/admin/auth-actions";
+import { PROMPT_COOKIE } from "@/lib/admin/cookies";
 import { loadDashboard } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
 
 export default function DashboardPage() {
   return (
@@ -14,23 +18,41 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   const data = await loadDashboard();
+  const jar = await cookies();
+  const promptPasskey = jar.get(PROMPT_COOKIE)?.value === "1";
   return (
     <>
       {data.mustChangePassword ? (
-        <p className="mb-6 rounded-2xl border border-sun/50 bg-sun/10 px-4 py-3 text-sm leading-6 text-white">
+        <p className="mb-4 rounded-xl border border-sun/50 bg-sun/10 px-3 py-2 text-sm leading-5 text-white">
           When you have a minute, choose a password only you know.{" "}
-          <Link href="/admin/account" className="text-sun underline decoration-sun decoration-2 underline-offset-4">
+          <Link href={adminPath("/account")} className="text-sun underline decoration-sun decoration-2 underline-offset-4">
             Update it on your account page.
           </Link>
         </p>
+      ) : null}
+      {promptPasskey ? (
+        <div className="mb-4 rounded-xl border border-sun/50 bg-sun/10 px-3 py-2 text-sm leading-5 text-white">
+          <p>
+            This sign-in used a password from a device that is not remembered.{" "}
+            <Link href={adminPath("/account")} className="text-sun underline decoration-sun decoration-2 underline-offset-4">
+              Add a passkey
+            </Link>
+            .
+          </p>
+          <form action={dismissPasskeyPrompt} className="mt-2">
+            <button type="submit" className="text-xs text-sun underline decoration-sun underline-offset-4">
+              Dismiss
+            </button>
+          </form>
+        </div>
       ) : null}
       <PageHeading title="This week" lede={`New requests from ${data.weekLabel}, America/New_York.`} />
       <Warning message={data.warning} />
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          ["Bookings", data.counts.bookings, "/admin/bookings"],
-          ["Memberships", data.counts.memberships, "/admin/memberships"],
-          ["Event and program requests", data.counts.requests, "/admin/requests"],
+          ["Bookings", data.counts.bookings, adminPath("/bookings")],
+          ["Memberships", data.counts.memberships, adminPath("/memberships")],
+          ["Event and program requests", data.counts.requests, adminPath("/requests")],
         ].map(([label, count, href]) => (
           <Link key={String(href)} href={String(href)} className="rounded-xl border border-white/10 bg-card p-3 hover:border-sun/50">
             <p className="font-display text-4xl leading-none text-sun">{count}</p>

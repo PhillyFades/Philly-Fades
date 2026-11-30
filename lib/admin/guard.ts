@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { adminPath } from "@/lib/admin/path";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export function adminPreviewEnabled() {
@@ -9,6 +10,7 @@ export function adminPreviewEnabled() {
 export type AdminSession = {
   preview: boolean;
   email: string;
+  userId: string | null;
   mustChangePassword: boolean;
   supabase: SupabaseClient | null;
 };
@@ -18,27 +20,42 @@ export async function requireAdmin(): Promise<AdminSession> {
     return {
       preview: true,
       email: "michaelwwebb2292@gmail.com",
+      userId: null,
       mustChangePassword: true,
       supabase: null,
     };
   }
 
   const supabase = await createSupabaseServer();
-  if (!supabase) redirect("/admin/login?error=config");
+  if (!supabase) redirect(adminPath("/login?error=config"));
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect(adminPath("/login"));
 
   const { data, error } = await supabase.from("admin_users").select("email, role").eq("user_id", user.id).maybeSingle();
-  if (error) redirect("/admin/login?error=setup");
-  if (!data) redirect("/admin/login?error=not-allowed");
+  if (error) redirect(adminPath("/login?error=setup"));
+  if (!data) redirect(adminPath("/login?error=not-allowed"));
 
   return {
     preview: false,
     email: data.email || user.email || "",
+    userId: user.id,
     mustChangePassword: user.user_metadata?.must_change_password === true,
     supabase,
   };
+}
+
+export async function signedInAdmin() {
+  if (adminPreviewEnabled()) return null;
+  const supabase = await createSupabaseServer();
+  if (!supabase) return null;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email) return null;
+  const { data, error } = await supabase.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (error || !data) return null;
+  return { id: user.id, email: user.email };
 }

@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin } from "@/lib/admin/guard";
+import { adminPath } from "@/lib/admin/path";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export type AdminResult = { ok: boolean; message: string };
@@ -357,5 +358,5 @@ export async function changePassword(formData: FormData): Promise<AdminResult> {
 export async function signOut() {
   const current = await requireAdmin();
   if (!current.preview && current.supabase) await current.supabase.auth.signOut();
-  redirect("/admin/login");
+  redirect(adminPath("/login"));
 }

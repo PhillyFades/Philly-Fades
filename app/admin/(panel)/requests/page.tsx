@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
 import { StatusBadge, Warning } from "@/components/admin/ui";
 import { loadRequests } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
 
 export default function RequestsPage() {
   return (
@@ -22,7 +23,7 @@ async function Requests() {
         {rows.map((row) => (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
-              <Link href={`/admin/requests/${row.id}`} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
+              <Link href={adminPath(`/requests/${row.id}`)} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
                 {row.organization || row.contact_name}
               </Link>
               <StatusBadge status={row.status} />
