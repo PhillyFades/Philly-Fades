@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
-import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesNo } from "@/components/admin/fields";
+import { AdminField, AdminFields, PageHeading } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { saveBooking } from "@/lib/admin/actions";
-import { loadBooking } from "@/lib/admin/data";
+import { formatStamp } from "@/lib/admin/dates";
+import { loadBooking, type BookingRow } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
 
@@ -24,14 +26,17 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const row = await loadBooking(id);
   if (!row) notFound();
+  const when = visitWhen(row);
+  const place = visitPlace(row);
+  const fee = row.fee_cents == null ? "Fee confirmed before the visit" : formatDollars(row.fee_cents);
   return (
     <>
-      <Link href={adminPath("/bookings")} className="text-xs text-sun hover:underline">
+      <Link href={adminPath("/bookings")} className="text-xs text-muted hover:text-white">
         All bookings
       </Link>
       <PageHeading
         title={row.client_name}
-        lede="Assign the visit, keep internal notes, and move the status."
+        lede={personLabel(row.demographic_category)}
         action={
           <EditDrawer title="Edit visit">
             <AdminForm action={saveBooking}>
@@ -55,43 +60,71 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </EditDrawer>
         }
       />
-      <ReadOnlyGrid>
-        <ReadOnlyField label="Status" value={<StatusBadge status={row.status} />} />
-        <ReadOnlyField label="Phone" value={row.client_phone} />
-        <ReadOnlyField label="Email" value={row.client_email} />
-        <ReadOnlyField label="Requested" value={joinWhen(row.requested_date, row.requested_time)} />
-        <ReadOnlyField label="Scheduled" value={joinWhen(row.scheduled_date, row.scheduled_time)} />
-        <ReadOnlyField label="County" value={row.service_county} />
-        <ReadOnlyField label="City" value={row.city} />
-        <ReadOnlyField label="State" value={row.state} />
-        <ReadOnlyField label="ZIP" value={row.zip} />
-        <ReadOnlyField label="Street" value={row.address_line1} />
-        <ReadOnlyField label="Apt, suite, or unit" value={row.address_line2} />
-        <ReadOnlyField label="Plan" value={row.fee_plan} />
-        <ReadOnlyField label="Fee" value={row.fee_cents == null ? "—" : formatDollars(row.fee_cents)} />
-        <ReadOnlyField label="Who the cut is for" value={row.demographic_category} />
-        <ReadOnlyField label="Veteran" value={yesNo(row.is_veteran)} />
-        <ReadOnlyField label="Disability" value={row.has_disability} />
-        <ReadOnlyField label="Eligibility confirmed" value={yesNo(row.eligibility_confirmed)} />
-        <ReadOnlyField label="Booked on behalf" value={yesNo(row.booking_on_behalf)} />
-        <ReadOnlyField label="Payment" value={row.payment_method} />
-        <ReadOnlyField label="Referrer" value={row.referrer_name} />
-        <ReadOnlyField label="Referrer organization" value={row.referrer_organization} />
-        <ReadOnlyField label="Referrer role" value={row.referrer_role} />
-        <ReadOnlyField label="Referrer contact" value={row.referrer_contact} />
-        <ReadOnlyField label="Barber" value={row.barber_name} />
-        <ReadOnlyField label="Logged" value={row.created_at.slice(0, 10)} />
-        <ReadOnlyField label="Address" value={row.service_address} wide />
-        <ReadOnlyField label="Dispatched from" value={row.dispatched_from} wide />
-        <ReadOnlyField label="Eligibility" value={row.eligibility_basis} wide />
-        <ReadOnlyField label="Notes" value={row.notes} wide />
-        <ReadOnlyField label="Internal notes" value={row.internal_notes} wide />
-      </ReadOnlyGrid>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <KeyFact label="Who">
+          <p className="text-lg leading-6 text-white">{row.client_name}</p>
+          <p className="mt-1 text-sm leading-5 text-white">{[row.client_phone, row.client_email].filter(Boolean).join(" · ") || "No phone or email"}</p>
+          {row.booking_on_behalf ? (
+            <p className="mt-2 text-sm leading-5 text-muted">
+              Booked by {row.referrer_name}
+              {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
+              {row.referrer_contact ? ` · ${row.referrer_contact}` : ""}
+            </p>
+          ) : null}
+        </KeyFact>
+        <KeyFact label="What">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-lg leading-6 text-white">{row.fee_plan}</p>
+            <StatusBadge status={row.status} />
+          </div>
+          <p className="mt-1 text-sm leading-5 text-white">{fee}</p>
+          <p className="mt-1 text-sm text-muted">{paymentLabel(row.payment_method)}</p>
+        </KeyFact>
+        <KeyFact label="Where">
+          <p className="text-lg leading-6 text-white">{place.line}</p>
+          <p className="mt-1 text-sm text-muted">{place.county} County</p>
+        </KeyFact>
+        <KeyFact label="When">
+          <p className="text-lg leading-6 text-white">{when.primary}</p>
+          <p className="mt-1 text-sm text-muted">{when.note}</p>
+        </KeyFact>
+      </div>
+      <More row={row} />
     </>
   );
 }
 
-function joinWhen(date: string | null, time: string | null) {
-  if (!date && !time) return "";
-  return [date, time?.slice(0, 5)].filter(Boolean).join(" · ");
+function KeyFact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-white/10 bg-card p-4">
+      <h2 className="text-sm text-muted">{label}</h2>
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+function More({ row }: { row: BookingRow }) {
+  const lines = [
+    ["Veteran", row.is_veteran == null ? "" : row.is_veteran ? "Yes" : "No"],
+    ["Disability", row.has_disability ? row.has_disability.replaceAll("_", " ") : ""],
+    ["Barber", row.barber_name],
+    ["Leaves from", row.dispatched_from],
+    ["Logged", formatStamp(row.created_at)],
+    ["Notes", row.notes || ""],
+    ["Internal notes", row.internal_notes || ""],
+  ].filter(([, value]) => value);
+  if (!lines.length) return null;
+  return (
+    <section className="mt-6">
+      <h2 className="text-sm text-muted">Other details</h2>
+      <dl className="mt-2 divide-y divide-white/10">
+        {lines.map(([label, value]) => (
+          <div key={label} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr]">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="text-sm leading-5 text-white/80">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }

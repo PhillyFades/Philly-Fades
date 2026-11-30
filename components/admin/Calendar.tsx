@@ -45,16 +45,12 @@ export function CalendarBoard({ items, initialDate }: { items: CalendarEntry[]; 
     return map;
   }, [items]);
 
-  const days = mode === "week" ? weekDays(cursor) : monthDays(cursor);
-  const label =
-    mode === "week"
-      ? `${days[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
-      : cursor.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const days = mode === "week" ? weekDays(cursor) : weeksFrom(cursor, 5);
+  const label = `${days[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${days[days.length - 1].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
 
   function shift(direction: number) {
     const next = new Date(cursor);
-    if (mode === "week") next.setDate(next.getDate() + direction * 7);
-    else next.setMonth(next.getMonth() + direction);
+    next.setDate(next.getDate() + direction * (mode === "week" ? 7 : 35));
     setCursor(next);
   }
 
@@ -64,6 +60,9 @@ export function CalendarBoard({ items, initialDate }: { items: CalendarEntry[]; 
         <div className="flex gap-2">
           <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm" onClick={() => shift(-1)}>
             Previous
+          </button>
+          <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm" onClick={() => setCursor(parseDate(initialDate))}>
+            Today
           </button>
           <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm" onClick={() => shift(1)}>
             Next
@@ -92,10 +91,13 @@ export function CalendarBoard({ items, initialDate }: { items: CalendarEntry[]; 
         {days.map((day) => {
           const key = isoDate(day);
           const entries = byDate.get(key) ?? [];
-          const outside = mode === "month" && day.getMonth() !== cursor.getMonth();
+          const today = key === initialDate;
           return (
-            <div key={key} className={`min-h-28 rounded-xl border border-white/10 p-2 ${outside ? "opacity-40" : "bg-card"}`}>
-              <p className="text-xs text-muted">{day.getDate()}</p>
+            <div key={key} className={`min-h-28 rounded-xl border p-2 ${today ? "border-sun bg-sun/10" : "border-white/10 bg-card"}`}>
+              <p className={`text-xs ${today ? "font-semibold text-sun" : "text-muted"}`}>
+                {day.getDate()}
+                {today ? <span className="ml-1">Today</span> : null}
+              </p>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
                   <Link key={entry.id} href={entry.href} className="block rounded-lg bg-sun/15 px-1.5 py-1 text-left text-xs leading-4 text-sun hover:bg-sun hover:text-ink">
@@ -121,10 +123,9 @@ function weekDays(cursor: Date) {
   });
 }
 
-function monthDays(cursor: Date) {
-  const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
-  const start = startOfWeek(first);
-  return Array.from({ length: 42 }, (_, index) => {
+function weeksFrom(cursor: Date, weeks: number) {
+  const start = startOfWeek(cursor);
+  return Array.from({ length: weeks * 7 }, (_, index) => {
     const day = new Date(start);
     day.setDate(start.getDate() + index);
     return day;

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Badge, PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
+import { PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
 import { StatusBadge, Warning } from "@/components/admin/ui";
-import { formatWhen } from "@/lib/admin/dates";
 import { loadBookings } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { visitPlace, visitWhen } from "@/lib/admin/visit";
 
 export default function BookingsPage({
   searchParams,
@@ -23,7 +23,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
   const { rows, warning } = await loadBookings(filters);
   return (
     <>
-      <PageHeading title="House calls" lede="Every row is a visit leaving from Barbers on Broad." />
+      <PageHeading title="House calls" lede="Who, what, where, and when for each visit." />
       <Warning message={warning} />
       <form className="mb-4 grid grid-cols-2 items-end gap-2 sm:grid-cols-4" action={adminPath("/bookings")}>
         <label className="text-xs text-muted">
@@ -50,27 +50,38 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         </button>
       </form>
       <RecordGrid>
-        {rows.map((row) => (
-          <RecordCard key={row.id}>
-            <div className="flex items-start justify-between gap-2">
-              <Link href={adminPath(`/bookings/${row.id}`)} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
-                {row.client_name}
-              </Link>
-              <StatusBadge status={row.status} />
-            </div>
-            <p className="mt-2 text-sm text-white">{formatWhen(row.scheduled_date || row.requested_date, row.scheduled_time || row.requested_time)}</p>
-            <p className="mt-1 text-sm text-muted">
-              {row.service_county} · {row.fee_plan}
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              {row.barber_name} · {row.dispatched_from}
-            </p>
-            <div className="mt-2">
-              <Badge tone="muted">Logged {row.created_at.slice(0, 10)}</Badge>
-            </div>
-          </RecordCard>
-        ))}
+        {rows.map((row) => {
+          const when = visitWhen(row);
+          const place = visitPlace(row);
+          return (
+            <RecordCard key={row.id}>
+              <div className="flex items-start justify-between gap-3">
+                <Link href={adminPath(`/bookings/${row.id}`)} className="font-display text-2xl leading-none text-white underline decoration-white/30 decoration-2 underline-offset-4">
+                  {row.client_name}
+                </Link>
+                <StatusBadge status={row.status} />
+              </div>
+              <dl className="mt-3 space-y-2">
+                <Fact label="When" value={when.primary} note={when.note} />
+                <Fact label="What" value={row.fee_plan} />
+                <Fact label="Where" value={place.line} />
+              </dl>
+            </RecordCard>
+          );
+        })}
       </RecordGrid>
     </>
+  );
+}
+
+function Fact({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="text-sm leading-5 text-white">
+        {value}
+        {note ? <span className="mt-0.5 block text-muted">{note}</span> : null}
+      </dd>
+    </div>
   );
 }
