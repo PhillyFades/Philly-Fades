@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import { HouseCallForm } from "@/components/PublicForms";
 import { Container, DispatchNote, Gold, PageHero } from "@/components/ui";
 import { site } from "@/content/site";
@@ -15,14 +15,12 @@ export default function BookPage() {
   return (
     <>
       <PageHero eyebrow="House calls" title={<>Request the chair at <Gold>your</Gold> address.</>}>
-        A traveling cut at home or at a building. Case managers, nurses, VA coordinators, and family caregivers can book on behalf of the person receiving the cut and pay by invoice or voucher.
+        A house call is for someone who is homebound, ill, or unable to get to a shop. Case managers, nurses, VA coordinators, and family caregivers can book for that person and pay by invoice or voucher. For a monthly plan use memberships. For a van day use the event form. For a chair inside the shop, book Barbers on Broad.
       </PageHero>
       <section className="py-16">
         <Container className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
           <div className="rounded-2xl border border-white/10 bg-card p-6 md:p-10">
-            <Suspense fallback={<p className="text-muted">Loading the form…</p>}>
-              <HouseCallForm configured={isIntakeConfigured()} />
-            </Suspense>
+            <HouseCallForm configured={isIntakeConfigured()} />
           </div>
           <aside className="space-y-5">
             <DispatchNote />
@@ -33,14 +31,39 @@ export default function BookPage() {
             <div className="rounded-2xl border border-white/10 bg-card p-6">
               <h2 className="font-display text-2xl leading-none">What we store</h2>
               <p className="mt-3 text-base leading-7 text-muted">
-                Name, date and time, service address, the plan, and who the cut is for. It is not a diagnosis, and this site never publishes the dispatch log.
+                Name, date and time, service address, the plan, who the cut is for, and the optional veteran and disability answers. It is not a diagnosis, and this site never publishes it.{" "}
+                <Link href="/privacy" className="text-sun hover:underline">
+                  Privacy policy
+                </Link>
               </p>
             </div>
-            <p className="text-sm text-muted">
-              {site.phonePlaceholder}
-              <br />
-              {site.emailPlaceholder}
-            </p>
+            <nav className="rounded-2xl border border-white/10 bg-card p-6 text-sm leading-6" aria-label="Other ways to book">
+              <p className="font-medium text-white">Other ways to book</p>
+              <ul className="mt-3 space-y-2">
+                <li>
+                  <Link href="/memberships/request" className="text-sun hover:underline">
+                    Monthly membership
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/request" className="text-sun hover:underline">
+                    Event or program visit
+                  </Link>
+                </li>
+                <li>
+                  <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
+                    In-shop chair at {site.dispatchShop}
+                  </a>
+                </li>
+              </ul>
+              <p className="mt-4 text-muted">
+                {site.dispatchAddress}. Message{" "}
+                <a href={site.instagramUrl} className="text-sun hover:underline">
+                  {site.instagramHandle}
+                </a>{" "}
+                until a business phone and email are listed.
+              </p>
+            </nav>
           </aside>
         </Container>
       </section>

@@ -43,6 +43,9 @@ export default async function HomePage() {
             {copyOf(catalog, "home.hero.lead")} <Gold>{copyOf(catalog, "home.hero.accent")}</Gold>.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-[1.6] text-white/85">{copyOf(catalog, "home.hero.subheadline")}</p>
+          <p className="mt-3 max-w-xl text-base leading-7 text-white/80">
+            House calls are for someone who is homebound, ill, or unable to get to a shop.
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/book">Book a house call</Button>
             <Button href="/memberships" variant="ghost">
@@ -57,7 +60,7 @@ export default async function HomePage() {
           {[
             ["3", "Counties on the route"],
             ["7", "Days, by request"],
-            [formatDollars(fromPrice), "Example memberships from"],
+            [formatDollars(fromPrice), "Memberships from"],
           ].map(([stat, label]) => (
             <p key={label}>
               <span className="block font-display text-4xl text-sun">{stat}</span>
@@ -84,8 +87,14 @@ export default async function HomePage() {
           Four-hour slots. <Gold>Mike prices the day.</Gold>
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">{copyOf(catalog, "home.events.intro")}</p>
-        <div className="mt-8">
+        <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
+          A slot is four hours. Mike confirms the crew and the price before the date is held. Service area: {site.serviceArea}.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/request?type=community-event">Plan an event</Button>
+          <Button href="/events" variant="ghost">
+            See events
+          </Button>
         </div>
       </Section>
 
@@ -180,7 +189,7 @@ export default async function HomePage() {
               href={item.href}
               className="lift rounded-2xl border border-white/10 bg-card px-5 py-6 hover:border-gold/60"
             >
-              <span className="text-[11px] uppercase tracking-[0.2em] text-gold">Program</span>
+              <span className="text-sm uppercase tracking-[0.16em] text-gold">Program</span>
               <span className="mt-3 block font-display text-2xl leading-none">{item.label}</span>
             </Link>
           ))}
@@ -199,7 +208,7 @@ export default async function HomePage() {
         <Container className="relative py-24">
           <Eyebrow>Dispatch</Eyebrow>
           <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
-            Officially dispatched via <Gold>Barbers on Broad</Gold>.
+            House calls leave from <Gold>Barbers on Broad</Gold>.
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-white/85">
             {site.dispatchAddress}. Wheelchair-accessible host shop. In-shop chairs book separately.

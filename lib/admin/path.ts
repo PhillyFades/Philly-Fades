@@ -49,8 +49,9 @@ export function toPublicAdminPath(value: string) {
 }
 
 export function isUnderAdmin(value: string) {
+  if (!value || value.length > 200) return false;
   const path = value.split("#")[0].split("?")[0];
-  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\") || path.includes("..")) return false;
+  if (!/^\/[A-Za-z0-9/_-]+$/.test(path) || path.includes("//") || path.split("/").includes("..")) return false;
   const base = adminBasePath();
   return isPublicAdminPath(path, base) || isInternalAdminPath(path);
 }

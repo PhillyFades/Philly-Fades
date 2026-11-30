@@ -47,6 +47,14 @@ RLS is on for every intake table. `anon` and `authenticated` can insert and cann
 - `community_referrals` — program intake, including Sponsor a Cut, shelter, school, caregiver, and veteran requests.
 - `vendor_intakes` — foundations, agencies, and other institutional partners.
 
+## Admin
+
+Mike can open the sign-in by going to `/admin/login` and bookmarking it. That address works from the keyboard. A 1.5 second press on the footer logo is only an extra way in, and it is not the protection. The protection is the admin list, the rate limit, and passkeys.
+
+The `next` parameter on the login page is accepted only when it is a same-site admin path. Anything else, including another website, is ignored.
+
+Production needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` on the Production target, not only Preview. `ADMIN_DEVICE_SECRET` is read when a deployment starts, so add it before the deploy that should remember devices.
+
 ## Vercel
 
 Import the repo. Framework preset is Next.js. Add the env vars above to Production and Preview, then deploy. No `vercel.json` is required. Set the env vars before the first production build so the “configured” banner matches the live project. Server actions re-check the env at request time.
@@ -64,9 +72,9 @@ When the client is ready:
 
 Do not auto-charge from the current forms. Self-pay rows stay `pending_payment`. Invoice and voucher rows stay `requested`.
 
-## Placeholder content to confirm
+## Still to confirm
 
-See the final pull request notes. Membership prices in `content/pricing.ts` are marked `PLACEHOLDER PRICING - confirm with client`. Event dates are not priced on the site; Mike prices them after an inquiry. Phone, email, and the default site URL are placeholders. The PDFs in `public/docs/` are stand-ins for the program one-pager, licensing packet, and COI. Past and upcoming event cards on `/events` are marked “add later.”
+Membership prices in `content/pricing.ts` are the rates shown on the site. Confirm them with the client before treating them as final. Event dates are not priced on the site; Mike prices them after an inquiry. A public phone and email are not listed until the client provides them. The default canonical host is `https://buzzboxxpxv.com` unless `NEXT_PUBLIC_SITE_URL` is set. The PDFs in `public/docs/` are stand-ins.
 
 ## Scripts
 

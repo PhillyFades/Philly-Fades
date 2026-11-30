@@ -14,4 +14,4 @@ export type ActionResult =
     };
 
 export const NOT_CONFIGURED_MESSAGE =
-  "Online requests are not configured yet. The form is ready, and it will save once Supabase is connected. Until then, reach Buzz Boxx PXV on Instagram. Phone and email on this site are still placeholders.";
+  "This form cannot save a request yet. Reach Mike on Instagram, or book an in-shop chair at Barbers on Broad.";

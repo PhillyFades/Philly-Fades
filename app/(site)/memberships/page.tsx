@@ -23,8 +23,8 @@ export default async function MembershipsPage() {
   }));
   return (
     <>
-      <PageHero eyebrow="Memberships · example rates" title={<>A standing <Gold>house call</Gold>, billed monthly.</>}>
-        Three plans for people who want Mike on a rhythm. Prices are placeholders until the client confirms them. Checkout is a request for now. Stripe is not connected, so every signup is stored as pending payment.
+      <PageHero eyebrow="Memberships" title={<>A standing <Gold>house call</Gold>, billed monthly.</>}>
+        Three plans for someone who cannot get to a shop and wants Mike on a rhythm. These are the current monthly rates. Sending the form requests the plan. Mike confirms the first visit before anyone is charged.
       </PageHero>
       <section className="py-16">
         <Container>

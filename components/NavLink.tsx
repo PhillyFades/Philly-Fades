@@ -42,6 +42,22 @@ const styles = {
   },
 } as const;
 
+export function StaticLink({
+  href,
+  children,
+  variant = "header",
+}: {
+  href: string;
+  children: ReactNode;
+  variant?: keyof typeof styles;
+}) {
+  return (
+    <Link href={href} className={styles[variant].idle}>
+      {children}
+    </Link>
+  );
+}
+
 export function NavLink({
   href,
   children,

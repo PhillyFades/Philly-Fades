@@ -1,5 +1,5 @@
-// PLACEHOLDER contact details - confirm with client.
-// Phone and email are intentionally not invented. Do not publish a guessed number.
+// Phone and email are intentionally not published until the client provides them.
+// Do not invent a number. Public pages use Instagram and the host shop instead.
 
 export const site = {
   name: "Buzz Boxx PXV",
@@ -11,8 +11,6 @@ export const site = {
   inShopUrl: "https://barbers-on-broad-llc.square.site",
   inShopLabel: "Book In-Shop Chair (North Philly)",
   communityCareCutsUrl: "https://communitycarecuts.org/",
-  phonePlaceholder: "Phone: placeholder — confirm with client",
-  emailPlaceholder: "Email: placeholder — confirm with client",
   dispatchShop: "Barbers on Broad",
   dispatchOwner: "Ruben",
   dispatchAddress: "1220 N Broad St Ste 3, Philadelphia, PA 19121",
@@ -90,16 +88,16 @@ export const howItWorks = [
   {
     step: "02",
     title: "Confirm the visit",
-    body: "For a house call, confirm the person is homebound, ill, or otherwise unable to travel to a shop.",
+    body: "Mike checks that a house call is the right fit, then sends an arrival window and what to have ready.",
   },
   {
     step: "03",
     title: "Mike comes to you",
-    body: "Tools and supplies come from the sponsoring shop. Sanitation is held to the same standard as a visit inside Barbers on Broad.",
+    body: "Tools and supplies come from the host shop. The visit is held to the same sanitation standard as a cut inside Barbers on Broad.",
   },
   {
     step: "04",
-    title: "The shop logs it",
-    body: "Every house call is written down for Barbers on Broad, along with a count that can be shared without anyone’s name.",
+    title: "You know the plan",
+    body: "Before he leaves the shop you have the window, how payment works, and who will be home. Nothing is charged from the website.",
   },
 ] as const;

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { VisitRequestForm } from "@/components/PublicForms";
 import { Container, Gold, PageHero } from "@/components/ui";
 import { isIntakeConfigured } from "@/lib/supabase";
@@ -19,9 +18,7 @@ export default function RequestPage() {
       <section className="py-16">
         <Container>
           <div className="rounded-2xl border border-white/10 bg-card p-6 md:p-10">
-            <Suspense fallback={<p className="text-muted">Loading the form…</p>}>
-              <VisitRequestForm configured={isIntakeConfigured()} />
-            </Suspense>
+            <VisitRequestForm configured={isIntakeConfigured()} />
           </div>
         </Container>
       </section>

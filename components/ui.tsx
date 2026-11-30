@@ -7,7 +7,7 @@ export function cn(...parts: Array<string | false | null | undefined>) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
+    <p className="font-sans text-sm font-medium uppercase tracking-[0.16em] text-gold">
       {children}
     </p>
   );
@@ -146,7 +146,7 @@ export function PageHero({
 export function DispatchNote() {
   return (
     <p className="rounded-2xl border border-white/10 bg-card px-4 py-3 text-sm leading-6 text-muted">
-      Officially dispatched via Barbers on Broad. Wheelchair-accessible host shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. In-shop chairs book separately.
+      House calls leave from Barbers on Broad, a wheelchair-accessible shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. In-shop chairs book separately.
     </p>
   );
 }

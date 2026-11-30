@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { HiddenAdminEntry } from "@/components/HiddenAdminEntry";
 import { Logo } from "@/components/Logo";
-import { NavLink } from "@/components/NavLink";
+import { NavLink, StaticLink } from "@/components/NavLink";
 import { communityLinks, nav, site } from "@/content/site";
 import { adminPath } from "@/lib/admin/path";
 import type { PublicSettings } from "@/lib/cms";
@@ -22,20 +23,21 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           <p className="mt-4 max-w-sm text-base leading-7 text-muted">
             {site.dba}. Premium traveling haircuts by {site.barber}, dispatched from {site.dispatchShop}.
           </p>
+          <p className="mt-4 text-sm leading-6 text-muted">
+            {site.dispatchShop}
+            <br />
+            {site.dispatchAddress}
+          </p>
           {settings.phone ? (
-            <a href={`tel:${settings.phone}`} className="mt-4 block text-sm text-muted">
+            <a href={`tel:${settings.phone}`} className="mt-2 block text-sm text-white">
               {settings.phone}
             </a>
-          ) : (
-            <p className="mt-4 text-sm text-muted">{site.phonePlaceholder}</p>
-          )}
+          ) : null}
           {settings.email ? (
-            <a href={`mailto:${settings.email}`} className="block text-sm text-muted">
+            <a href={`mailto:${settings.email}`} className="block text-sm text-white">
               {settings.email}
             </a>
-          ) : (
-            <p className="text-sm text-muted">{site.emailPlaceholder}</p>
-          )}
+          ) : null}
           <a
             href={settings.instagramUrl}
             className="mt-3 inline-block text-sm text-sun hover:underline"
@@ -46,9 +48,36 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           </a>
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Visit</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-gold">Visit</p>
           <ul className="mt-4 space-y-2">
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <>
+                  {nav.map((item) => (
+                    <li key={item.href}>
+                      <StaticLink href={item.href} variant="footer">
+                        {item.label}
+                      </StaticLink>
+                    </li>
+                  ))}
+                  <li>
+                    <StaticLink href="/book" variant="footer">
+                      Book a house call
+                    </StaticLink>
+                  </li>
+                  <li>
+                    <StaticLink href="/request" variant="footer">
+                      Partner with us
+                    </StaticLink>
+                  </li>
+                  <li>
+                    <StaticLink href="/privacy" variant="footer">
+                      Privacy
+                    </StaticLink>
+                  </li>
+                </>
+              }
+            >
               {nav.map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} variant="footer">
@@ -66,13 +95,30 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                   Partner with us
                 </NavLink>
               </li>
+              <li>
+                <Link href="/privacy" className="text-sm text-white hover:text-[#FFC72C]">
+                  Privacy
+                </Link>
+              </li>
             </Suspense>
           </ul>
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">Community</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-gold">Community</p>
           <ul className="mt-4 space-y-2">
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <>
+                  {communityLinks.map((item) => (
+                    <li key={item.href}>
+                      <StaticLink href={item.href} variant="footer">
+                        {item.label}
+                      </StaticLink>
+                    </li>
+                  ))}
+                </>
+              }
+            >
               {communityLinks.map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} variant="footer">
@@ -95,9 +141,14 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             {settings.inShopLabel}
           </a>
         </div>
-        <div className="mx-auto w-full max-w-6xl px-5 pb-8 text-xs leading-5 text-muted">
+        <div className="mx-auto w-full max-w-6xl px-5 pb-8 text-sm leading-6 text-muted">
           <p>{site.cancellation}</p>
-          <p className="mt-2">© 2026 {site.legalName}. Membership prices on this site are examples until confirmed. Event dates are priced with Mike after the inquiry.</p>
+          <p className="mt-2">
+            © 2026 {site.legalName}. Membership prices are the current monthly rates. Event dates are priced with Mike after the inquiry.{" "}
+            <Link href="/privacy" className="text-sun hover:underline">
+              Privacy
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-  icons: { icon: "/images/logo-gold.png" },
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

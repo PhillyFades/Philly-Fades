@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { defaultPartnerIntro, partnerRequests } from "@/content/programs";
 import { requestKinds } from "@/content/requests";
@@ -82,6 +83,53 @@ function ConfigBanner({ configured }: { configured: boolean }) {
     <p className="rounded-2xl border border-gold/40 bg-card px-4 py-3 text-sm leading-6 text-muted">
       {NOT_CONFIGURED_MESSAGE}
     </p>
+  );
+}
+
+function QueryPrefill({ fields }: { fields: { id: string; param: string; allowed: string[] }[] }) {
+  const params = useSearchParams();
+  const applied = useRef(false);
+  const signature = fields.map((field) => `${field.id}:${field.param}:${field.allowed.join(",")}`).join("|");
+  useEffect(() => {
+    if (applied.current) return;
+    applied.current = true;
+    for (const field of fields) {
+      const value = params.get(field.param) ?? "";
+      if (!field.allowed.includes(value)) continue;
+      const element = document.getElementById(field.id);
+      if (element instanceof HTMLSelectElement || element instanceof HTMLInputElement) element.value = value;
+    }
+  }, [params, fields, signature]);
+  return null;
+}
+
+function MinToday({ id }: { id: string }) {
+  useEffect(() => {
+    const field = document.getElementById(id);
+    if (!(field instanceof HTMLInputElement)) return;
+    field.min = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  }, [id]);
+  return null;
+}
+
+function FormFoot({ pending, label }: { pending: boolean; label: string }) {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm leading-6 text-muted">{site.cancellation}</p>
+      <p className="text-sm leading-6 text-muted">
+        Nothing is charged from this form. Mike confirms the time and the price first.{" "}
+        <Link href="/privacy" className="text-sun hover:underline">
+          Privacy policy
+        </Link>
+      </p>
+      <button
+        type="submit"
+        disabled={pending}
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60"
+      >
+        {pending ? "Sending…" : label}
+      </button>
+    </div>
   );
 }
 
@@ -285,11 +333,7 @@ export function BookingForm({
   plans?: { id: string; label: string }[];
   blocks?: ScheduleBlock[];
 }) {
-  const params = useSearchParams();
   const choices = plans ?? feePlans.map((plan) => ({ id: plan.id, label: plan.label }));
-  const requestedPlan = params.get("plan") ?? "";
-  const defaultPlan = choices.some((plan) => plan.id === requestedPlan) ? requestedPlan : "";
-  const defaultDemographic = params.get("demographic") ?? "";
   const [onBehalf, setOnBehalf] = useState(false);
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
@@ -304,16 +348,20 @@ export function BookingForm({
       setAddressReset((value) => value + 1);
     },
   );
-  const today = useMemo(
-    () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date()),
-    [],
-  );
-
   return (
     <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
+      <MinToday id="requestedDate" />
+      <Suspense fallback={null}>
+        <QueryPrefill
+          fields={[
+            { id: "feePlan", param: "plan", allowed: choices.map((plan) => plan.id) },
+            { id: "demographicCategory", param: "demographic", allowed: demographics.map((item) => item.id) },
+          ]}
+        />
+      </Suspense>
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Name of the person receiving the cut" name="clientName" error={errors.clientName}>
           <input {...inputProps("clientName", errors.clientName)} autoComplete="name" required />
@@ -325,7 +373,7 @@ export function BookingForm({
           <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
         </Field>
         <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
-          <input {...inputProps("requestedDate", errors.requestedDate)} type="date" min={today} required />
+          <input {...inputProps("requestedDate", errors.requestedDate)} type="date" required />
           <DateNote blocks={blocks} />
         </Field>
         <Field label="Preferred time" name="requestedTime" error={errors.requestedTime}>
@@ -335,9 +383,9 @@ export function BookingForm({
       </div>
       <AddressFields legend="Service address" errors={errors} resetKey={addressReset} />
       <div className="grid gap-5 md:grid-cols-2">
-        <DemographicSelect error={errors.demographicCategory} defaultValue={defaultDemographic} />
+        <DemographicSelect error={errors.demographicCategory} />
         <Field label="Fee or plan" name="feePlan" error={errors.feePlan}>
-          <select {...inputProps("feePlan", errors.feePlan)} defaultValue={defaultPlan} required>
+          <select {...inputProps("feePlan", errors.feePlan)} defaultValue="" required>
             <option value="" disabled>
               Choose a plan
             </option>
@@ -349,9 +397,6 @@ export function BookingForm({
           </select>
         </Field>
       </div>
-      <p className="text-sm leading-6 text-muted">
-        Example rates. A self-pay request is stored as pending payment until Stripe is connected. Nothing is charged from this form.
-      </p>
       <EligibilityBox error={errors.eligibilityConfirmed} />
       <label className="check-row text-sm leading-6" htmlFor="bookingOnBehalf">
         <input
@@ -412,13 +457,7 @@ export function BookingForm({
       <Field label="Notes for Mike" name="notes" error={errors.notes}>
         <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Access notes, sensory needs, who will be home." />
       </Field>
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60"
-      >
-        {pending ? "Sending…" : "Request this house call"}
-      </button>
+      <FormFoot pending={pending} label="Request this house call" />
     </form>
   );
 }
@@ -430,7 +469,6 @@ export function MembershipForm({
   configured: boolean;
   plans?: { id: string; name: string; priceCents: number; cadence: string; cuts: string }[];
 }) {
-  const params = useSearchParams();
   const choices =
     plans ??
     memberships.map((tier) => ({
@@ -440,8 +478,6 @@ export function MembershipForm({
       cadence: "monthly",
       cuts: tier.cuts,
     }));
-  const requestedPlan = params.get("plan") ?? params.get("tier") ?? "";
-  const defaultTier = choices.some((tier) => tier.id === requestedPlan) ? requestedPlan : "";
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
   const [addressReset, setAddressReset] = useState(0);
@@ -460,8 +496,16 @@ export function MembershipForm({
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
+      <Suspense fallback={null}>
+        <QueryPrefill
+          fields={[
+            { id: "tierId", param: "plan", allowed: choices.map((tier) => tier.id) },
+            { id: "tierId", param: "tier", allowed: choices.map((tier) => tier.id) },
+          ]}
+        />
+      </Suspense>
       <Field label="Membership" name="tierId" error={errors.tierId}>
-        <select {...inputProps("tierId", errors.tierId)} defaultValue={defaultTier} required>
+        <select {...inputProps("tierId", errors.tierId)} defaultValue="" required>
           <option value="" disabled>
             Choose a membership
           </option>
@@ -490,39 +534,46 @@ export function MembershipForm({
         <textarea {...inputProps("householdNotes", errors.householdNotes)} rows={3} placeholder="Who else may use an add-on, and any access notes." />
       </Field>
       <EligibilityBox error={errors.eligibilityConfirmed} />
-      <button type="submit" disabled={pending} className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60">
-        {pending ? "Sending…" : "Request this membership"}
-      </button>
+      <FormFoot pending={pending} label="Request this membership" />
     </form>
   );
 }
 
-export function RequestForm({ configured, blocks = [] }: { configured: boolean; blocks?: ScheduleBlock[] }) {
+function RequestQuery({ onApply }: { onApply: (type: string, detail: string) => void }) {
   const params = useSearchParams();
-  const requested = params.get("type") ?? "";
-  const requestedDetail = params.get("detail") ?? "";
-  const known = requestKinds.some((item) => item.id === requested);
-  const [requestType, setRequestType] = useState(known ? requested : "");
+  const type = params.get("type") ?? "";
+  const detail = params.get("detail") ?? "";
+  useEffect(() => {
+    onApply(type, detail);
+  }, [type, detail, onApply]);
+  return null;
+}
+
+export function RequestForm({ configured, blocks = [] }: { configured: boolean; blocks?: ScheduleBlock[] }) {
+  const [requestType, setRequestType] = useState("");
   const kind = requestKinds.find((item) => item.id === requestType);
-  const [detail, setDetail] = useState(
-    kind?.details.some((item) => item.id === requestedDetail) ? requestedDetail : "",
-  );
+  const [detail, setDetail] = useState("");
+  const applyQuery = useCallback((type: string, nextDetail: string) => {
+    if (!requestKinds.some((item) => item.id === type)) return;
+    setRequestType(type);
+    const match = requestKinds.find((item) => item.id === type);
+    setDetail(match?.details.some((item) => item.id === nextDetail) ? nextDetail : "");
+  }, []);
   const [addressReset, setAddressReset] = useState(0);
   const { errors, result, pending, onSubmit } = useForm((raw) => validateEvent(raw, { blocks }), submitEvent, () => {
     setRequestType("");
     setDetail("");
     setAddressReset((value) => value + 1);
   });
-  const today = useMemo(
-    () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date()),
-    [],
-  );
-
   return (
     <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
+      <MinToday id="eventDate" />
+      <Suspense fallback={null}>
+        <RequestQuery onApply={applyQuery} />
+      </Suspense>
       <Field label="What are you looking for?" name="requestType" error={errors.requestType}>
         <select
           {...inputProps("requestType", errors.requestType)}
@@ -576,7 +627,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
           <input {...inputProps("phone", errors.phone)} type="tel" autoComplete="tel" required />
         </Field>
         <Field label="Preferred date" name="eventDate" error={errors.eventDate}>
-          <input {...inputProps("eventDate", errors.eventDate)} type="date" min={today} required />
+          <input {...inputProps("eventDate", errors.eventDate)} type="date" required />
           <DateNote blocks={blocks} />
         </Field>
         <Field label="Number of 4-hour slots" name="slotCount" error={errors.slotCount}>
@@ -603,21 +654,25 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
       <Field label="Notes" name="notes" error={errors.notes}>
         <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Access, timing, or anything Mike should know before he calls." />
       </Field>
-      <p className="text-sm leading-6 text-muted">
-        Mike confirms the date, the crew, and the setup before anything is held.
-      </p>
-      <button type="submit" disabled={pending} className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60">
-        {pending ? "Sending…" : "Send this request"}
-      </button>
+      <FormFoot pending={pending} label="Send this request" />
     </form>
   );
 }
 
-export function ReferralForm({ configured }: { configured: boolean }) {
+function ReferralQuery({ onApply }: { onApply: (type: string) => void }) {
   const params = useSearchParams();
-  const requested = params.get("type") ?? "";
-  const known = partnerRequests.some((item) => item.value === requested);
-  const [requestType, setRequestType] = useState(known ? requested : "");
+  const type = params.get("type") ?? "";
+  useEffect(() => {
+    onApply(type);
+  }, [type, onApply]);
+  return null;
+}
+
+export function ReferralForm({ configured }: { configured: boolean }) {
+  const [requestType, setRequestType] = useState("");
+  const applyQuery = useCallback((type: string) => {
+    if (partnerRequests.some((item) => item.value === type)) setRequestType(type);
+  }, []);
   const selected = partnerRequests.find((item) => item.value === requestType);
   const groups = partnerRequests.reduce<string[]>((names, item) => {
     if (!names.includes(item.group)) names.push(item.group);
@@ -639,6 +694,9 @@ export function ReferralForm({ configured }: { configured: boolean }) {
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
+      <Suspense fallback={null}>
+        <ReferralQuery onApply={applyQuery} />
+      </Suspense>
       <input type="hidden" name="program" value={selected?.program ?? ""} />
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Request type" name="requestType" error={errors.requestType ?? errors.program}>
@@ -692,9 +750,7 @@ export function ReferralForm({ configured }: { configured: boolean }) {
       <Field label="What do you need?" name="message" error={errors.message}>
         <textarea {...inputProps("message", errors.message)} rows={4} required />
       </Field>
-      <button type="submit" disabled={pending} className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60">
-        {pending ? "Sending…" : "Send this request"}
-      </button>
+      <FormFoot pending={pending} label="Send this request" />
     </form>
   );
 }
@@ -751,9 +807,7 @@ export function VendorForm({ configured }: { configured: boolean }) {
       <Field label="What should a partnership cover?" name="message" error={errors.message}>
         <textarea {...inputProps("message", errors.message)} rows={4} required />
       </Field>
-      <button type="submit" disabled={pending} className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60">
-        {pending ? "Sending…" : "Submit vendor intake"}
-      </button>
+      <FormFoot pending={pending} label="Submit vendor intake" />
     </form>
   );
 }

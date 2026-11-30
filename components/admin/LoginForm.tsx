@@ -30,12 +30,10 @@ export function LoginForm({
 
   return (
     <div className="space-y-4">
-      {notice ? <p className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">{notice}</p> : null}
-      {state?.message ? (
-        <p role="alert" className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">
-          {state.message}
-        </p>
-      ) : null}
+      <div role="status" aria-live="polite" className="space-y-3">
+        {notice ? <p className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">{notice}</p> : null}
+        {state?.message ? <p className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">{state.message}</p> : null}
+      </div>
       <PasskeySignIn optionsPath={passkeyOptionsPath} verifyPath={passkeyVerifyPath} nextPath={nextPath} />
       <p className="text-center text-[10px] uppercase tracking-[0.16em] text-muted">or use a password</p>
       <form action={action} className="space-y-3">
@@ -62,10 +60,10 @@ export function LoginForm({
           {pending ? "Working…" : "Sign in"}
         </button>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <button type="submit" name="intent" value="magic" disabled={pending} className="text-sun hover:underline">
+          <button type="submit" name="intent" value="magic" disabled={pending} className="inline-flex min-h-11 items-center text-sun hover:underline">
             Email me a magic link
           </button>
-          <button type="submit" name="intent" value="forgot" disabled={pending} className="text-white hover:text-sun">
+          <button type="submit" name="intent" value="forgot" disabled={pending} className="inline-flex min-h-11 items-center text-white hover:text-sun">
             Forgot password
           </button>
         </div>

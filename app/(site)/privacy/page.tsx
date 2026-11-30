@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { Container, PageHero } from "@/components/ui";
+import { site } from "@/content/site";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta(
+  "Privacy",
+  "What Buzz Boxx PXV stores when you request a house call, membership, or event, and how to ask about it.",
+  "/privacy",
+);
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <PageHero eyebrow="Privacy" title="What a request stores.">
+        This page describes the booking site. It is not a law-firm policy. A request is used to plan a visit and to dispatch it from {site.dispatchShop}.
+      </PageHero>
+      <section className="py-16">
+        <Container className="max-w-3xl space-y-6 text-base leading-7 text-muted">
+          <p>
+            A house call, membership, or event form stores the name, phone, email, address, date, plan, and notes you type. House-call and membership forms also ask two optional questions: whether the person receiving the cut is a veteran, and whether they have a disability. Those answers can be left blank or marked “prefer not to say.” They are not a diagnosis, and this site does not publish them.
+          </p>
+          <p>
+            The host shop is {site.dispatchShop}, {site.dispatchAddress}. In-shop chairs are booked on that shop’s own site. This website does not charge a card. Mike confirms the time and the price before anyone is billed.
+          </p>
+          <p>
+            Phone and email for the business are not listed here yet. To ask about a request, message{" "}
+            <a href={site.instagramUrl} className="text-sun hover:underline">
+              {site.instagramHandle}
+            </a>
+            .
+          </p>
+          <p>
+            <Link href="/book" className="text-sun hover:underline">
+              Back to booking
+            </Link>
+          </p>
+        </Container>
+      </section>
+    </>
+  );
+}

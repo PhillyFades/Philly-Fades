@@ -66,9 +66,9 @@ export const copyFallbacks: Record<string, string> = {
   "home.hero.lead": "We come to",
   "home.hero.accent": "you",
   "home.hero.subheadline":
-    "Buzz Boxx PXV is Mike Webb Jr.’s house-call chair. Memberships and house calls happen in the home. The van is for community days and events across Philadelphia, Montgomery, and Chester Counties. Officially dispatched from Barbers on Broad.",
+    "Buzz Boxx PXV is Mike Webb Jr.’s house-call chair. Memberships and house calls happen in the home. The van is for community days and events across Philadelphia, Montgomery, and Chester Counties.",
   "home.memberships.intro":
-    "Recurring house-call cuts for one person or a household. Priority windows, beard and lineup work, and family add-ons as the plan grows. Example rates, shown for planning.",
+    "Recurring house-call cuts for one person or a household. Priority windows, beard and lineup work, and family add-ons as the plan grows. Mike confirms the visit before anyone is charged.",
   "home.events.intro":
     "The van can sit for one slot or several, back-to-back or overlapping. Barber count, setup, and price are worked out with Mike after the inquiry.",
   "about.intro":

@@ -2,16 +2,76 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
-import { NavLink } from "@/components/NavLink";
+import { NavLink, StaticLink } from "@/components/NavLink";
 import { communityLinks, nav } from "@/content/site";
+
+function PrimaryLinks({ active }: { active: boolean }) {
+  if (!active) {
+    return (
+      <>
+        {nav.map((item) => (
+          <StaticLink key={item.href} href={item.href} variant="header">
+            {item.label}
+          </StaticLink>
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      {nav.map((item) => (
+        <NavLink key={item.href} href={item.href} variant="header">
+          {item.label}
+        </NavLink>
+      ))}
+    </>
+  );
+}
+
+function MobileLinks({ active }: { active: boolean }) {
+  if (!active) {
+    return (
+      <>
+        {nav.map((item) => (
+          <StaticLink key={item.href} href={item.href} variant="mobile">
+            {item.label}
+          </StaticLink>
+        ))}
+        <p className="pt-2 text-sm uppercase tracking-[0.16em] text-gold">Community</p>
+        {communityLinks.map((item) => (
+          <StaticLink key={item.href} href={item.href} variant="mobile-sub">
+            {item.label}
+          </StaticLink>
+        ))}
+        <StaticLink href="/request" variant="mobile">
+          Partner with us
+        </StaticLink>
+      </>
+    );
+  }
+  return (
+    <>
+      {nav.map((item) => (
+        <NavLink key={item.href} href={item.href} variant="mobile">
+          {item.label}
+        </NavLink>
+      ))}
+      <p className="pt-2 text-sm uppercase tracking-[0.16em] text-gold">Community</p>
+      {communityLinks.map((item) => (
+        <NavLink key={item.href} href={item.href} variant="mobile-sub">
+          {item.label}
+        </NavLink>
+      ))}
+      <NavLink href="/request" variant="mobile">
+        Partner with us
+      </NavLink>
+    </>
+  );
+}
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [openPath, setOpenPath] = useState<string | null>(null);
-  const pathname = usePathname();
-  const open = openPath === pathname;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -20,19 +80,8 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition ${
-        scrolled || open ? "glass border-b border-white/10" : "bg-transparent"
-      }`}
-    >
+    <header className={`fixed inset-x-0 top-0 z-50 transition ${scrolled ? "glass border-b border-white/10" : "bg-transparent"}`}>
       <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-4 px-5">
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Buzz Boxx PXV home">
           <Logo priority className="h-9 w-[4.5rem] shrink-0 sm:h-11 sm:w-[5.5rem]" />
@@ -42,12 +91,8 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
-          <Suspense fallback={null}>
-            {nav.map((item) => (
-              <NavLink key={item.href} href={item.href} variant="header">
-                {item.label}
-              </NavLink>
-            ))}
+          <Suspense fallback={<PrimaryLinks active={false} />}>
+            <PrimaryLinks active />
           </Suspense>
         </nav>
 
@@ -58,51 +103,35 @@ export function Header() {
           >
             Book Now
           </Link>
-          <button
-            type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpenPath(open ? null : pathname)}
-          >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <span aria-hidden className="flex flex-col gap-1.5">
-              <span className="block h-0.5 w-5 bg-white" />
-              <span className="block h-0.5 w-5 bg-white" />
-              <span className="block h-0.5 w-5 bg-sun" />
-            </span>
-          </button>
+          <details className="relative lg:hidden">
+            <summary className="inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 [&::-webkit-details-marker]:hidden">
+              <span className="sr-only">Open menu</span>
+              <span aria-hidden className="flex flex-col gap-1.5">
+                <span className="block h-0.5 w-5 bg-white" />
+                <span className="block h-0.5 w-5 bg-white" />
+                <span className="block h-0.5 w-5 bg-sun" />
+              </span>
+            </summary>
+            <nav
+              id="mobile-nav"
+              className="absolute right-0 top-14 z-50 w-[min(20rem,calc(100vw-2.5rem))] rounded-2xl border border-white/10 bg-ink px-5 py-6 shadow-2xl"
+              aria-label="Mobile"
+            >
+              <div className="flex flex-col gap-4">
+                <Suspense fallback={<MobileLinks active={false} />}>
+                  <MobileLinks active />
+                </Suspense>
+                <Link
+                  href="/book"
+                  className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-5 font-semibold text-ink"
+                >
+                  Book Now
+                </Link>
+              </div>
+            </nav>
+          </details>
         </div>
       </div>
-
-      {open ? (
-        <nav id="mobile-nav" className="border-t border-white/10 px-5 py-6 lg:hidden" aria-label="Mobile">
-          <div className="flex flex-col gap-4">
-            <Suspense fallback={null}>
-              {nav.map((item) => (
-                <NavLink key={item.href} href={item.href} variant="mobile">
-                  {item.label}
-                </NavLink>
-              ))}
-              <p className="pt-2 text-[11px] uppercase tracking-[0.2em] text-gold">Community</p>
-              {communityLinks.map((item) => (
-                <NavLink key={item.href} href={item.href} variant="mobile-sub">
-                  {item.label}
-                </NavLink>
-              ))}
-              <NavLink href="/request" variant="mobile">
-                Partner with us
-              </NavLink>
-            </Suspense>
-            <Link
-              href="/book"
-              className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-5 font-semibold text-ink"
-            >
-              Book Now
-            </Link>
-          </div>
-        </nav>
-      ) : null}
     </header>
   );
 }

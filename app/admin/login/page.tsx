@@ -10,11 +10,19 @@ export const metadata = {
 export default function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   return (
     <main id="main" className="admin-ui mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-12">
-      <p className="text-xs uppercase tracking-[0.18em] text-gold">Buzz Boxx PXV</p>
+      <p className="text-sm uppercase tracking-[0.16em] text-gold">Buzz Boxx PXV</p>
       <h1 className="mt-2 font-display text-3xl leading-none">Admin sign in</h1>
       <p className="mt-2 text-sm leading-5 text-muted">For Mike and the site manager. Everyone else stays on the public site.</p>
       <div className="mt-8">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Suspense
+          fallback={
+            <LoginForm
+              nextPath={adminPath()}
+              passkeyOptionsPath={adminPath("/auth/passkey/options")}
+              passkeyVerifyPath={adminPath("/auth/passkey/verify")}
+            />
+          }
+        >
           <LoginGate searchParams={searchParams} />
         </Suspense>
       </div>

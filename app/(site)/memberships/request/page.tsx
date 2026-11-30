@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { MembershipIntake } from "@/components/PublicForms";
 import { Container, Gold, PageHero } from "@/components/ui";
 import { isIntakeConfigured } from "@/lib/supabase";
@@ -14,7 +13,7 @@ export default function MembershipRequestPage() {
   return (
     <>
       <PageHero eyebrow="Memberships" title={<>Request a <Gold>membership</Gold>.</>}>
-        Memberships are in the home. Confirm the person cannot travel to a shop. Choose a plan, or arrive here from a plan card and that plan is already selected. Payment stays pending until Stripe is connected.
+        Memberships are in the home, for someone who is homebound, ill, or unable to travel to a shop. Choose a plan, or open this page from a plan card and that plan is already selected. Mike confirms the first visit before anyone is charged.
       </PageHero>
       <section className="py-16">
         <Container>
@@ -24,9 +23,7 @@ export default function MembershipRequestPage() {
               A caregiver can book the first cut from the house-call form and name this plan.
             </p>
             <div className="mt-8">
-              <Suspense fallback={<p className="text-muted">Loading the form…</p>}>
-                <MembershipIntake configured={isIntakeConfigured()} />
-              </Suspense>
+              <MembershipIntake configured={isIntakeConfigured()} />
             </div>
           </div>
         </Container>
