@@ -3,7 +3,9 @@ import { createServiceRole } from "@/lib/admin/service";
 
 export const LOCKED_MESSAGE = "Too many attempts. Try again later.";
 export const INVALID_MESSAGE = "Invalid email or password.";
-export const UNAVAILABLE_MESSAGE = "Sign-in is not available right now.";
+export const CONFIG_MESSAGE = "Sign-in is not configured on this server yet.";
+export const RECORDS_MESSAGE = "Sign-in records are not ready. Apply the latest admin migration, then try again.";
+export const CHECK_MESSAGE = "Sign-in could not be checked. Try again in a minute.";
 
 export function normalizeEmail(value: string) {
   const email = value.trim().toLowerCase().slice(0, 160);
@@ -15,6 +17,10 @@ export async function clientAddress(headerList: Headers) {
   const forwarded = headerList.get("x-forwarded-for");
   const ip = (forwarded?.split(",")[0] || headerList.get("x-real-ip") || "unknown").trim();
   return ip.slice(0, 64) || "unknown";
+}
+
+function recordsProblem(detail: string) {
+  return /does not exist|schema cache|could not find the table|permission denied/i.test(detail);
 }
 
 async function failureStamps(column: "email" | "ip", value: string) {
@@ -36,19 +42,29 @@ async function failureStamps(column: "email" | "ip", value: string) {
 
 export async function loginGate(email: string, ip: string) {
   const service = createServiceRole();
-  if (!service) return { ok: false as const, message: UNAVAILABLE_MESSAGE };
-  const [byEmail, byIp] = await Promise.all([failureStamps("email", email), failureStamps("ip", ip)]);
-  if (byEmail.error || byIp.error) {
-    console.error("admin lockout", byEmail.error || byIp.error);
-    return { ok: false as const, message: UNAVAILABLE_MESSAGE };
+  if (!service) {
+    console.error("admin sign-in blocked", "missing service role");
+    return { ok: false as const, message: CONFIG_MESSAGE };
   }
-  if (isLocked(byEmail.rows) || isLocked(byIp.rows)) return { ok: false as const, message: LOCKED_MESSAGE };
+  const [byEmail, byIp] = await Promise.all([failureStamps("email", email), failureStamps("ip", ip)]);
+  const detail = byEmail.error || byIp.error;
+  if (detail) {
+    console.error("admin sign-in blocked", "lockout check", detail);
+    return { ok: false as const, message: recordsProblem(detail) ? RECORDS_MESSAGE : CHECK_MESSAGE };
+  }
+  if (isLocked(byEmail.rows) || isLocked(byIp.rows)) {
+    console.error("admin sign-in blocked", "locked");
+    return { ok: false as const, message: LOCKED_MESSAGE };
+  }
   return { ok: true as const };
 }
 
 export async function logAttempt(entry: { email: string; ip: string; success: boolean; reason: string }) {
   const service = createServiceRole();
-  if (!service) return;
+  if (!service) {
+    console.error("admin attempt log", "missing service role");
+    return;
+  }
   const inserted = await service.from("admin_login_attempts").insert({
     email: entry.email.slice(0, 160),
     ip: entry.ip.slice(0, 64),

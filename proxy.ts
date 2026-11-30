@@ -12,11 +12,14 @@ function isOpen(internalPath: string) {
   );
 }
 
-function continueAdmin(request: NextRequest, internalPath: string, base: string) {
-  if (base === "/admin") return NextResponse.next({ request });
+function pass(request: NextRequest, internalPath: string, base: string, forwardRequest = false) {
+  // Forwarding the whole request copies every header onto the proxy response.
+  // On a preview host that copy overflows and the sign-in POST never reaches the action.
+  const init = forwardRequest ? { request } : undefined;
+  if (base === "/admin") return NextResponse.next(init);
   const url = request.nextUrl.clone();
   url.pathname = internalPath;
-  return NextResponse.rewrite(url, { request });
+  return NextResponse.rewrite(url, init);
 }
 
 export async function proxy(request: NextRequest) {
@@ -31,18 +34,19 @@ export async function proxy(request: NextRequest) {
   }
 
   const internalPath = base === "/admin" ? pathname : toInternalAdminPath(pathname, base);
-  if (isOpen(internalPath)) return continueAdmin(request, internalPath, base);
+  if (request.method === "POST" && request.headers.has("next-action")) return pass(request, internalPath, base);
+  if (isOpen(internalPath)) return pass(request, internalPath, base);
   if (process.env.NODE_ENV !== "production" && process.env.ADMIN_SCREENSHOT === "1") {
-    return continueAdmin(request, internalPath, base);
+    return pass(request, internalPath, base);
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = (process.env["NEXT_PUBLIC_SUPABASE_URL"] || "").trim();
+  const key = (process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] || "").trim();
   if (!url || !key) {
     return NextResponse.redirect(new URL(adminPath("/login?error=config"), request.url));
   }
 
-  let response = continueAdmin(request, internalPath, base);
+  let response = pass(request, internalPath, base);
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
@@ -50,7 +54,7 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-        response = continueAdmin(request, internalPath, base);
+        response = pass(request, internalPath, base, true);
         for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
       },
     },
@@ -58,16 +62,26 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
   if (!user) {
+    const hadSession = request.cookies.getAll().some((cookie) => cookie.name.includes("auth-token"));
+    if (hadSession) console.error("admin guard rejected the session", userError?.message || "no user");
     const login = new URL(adminPath("/login"), request.url);
     login.searchParams.set("next", pathname);
+    if (hadSession) login.searchParams.set("error", "session");
     return NextResponse.redirect(login);
   }
 
   const { data, error } = await supabase.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (error) return NextResponse.redirect(new URL(adminPath("/login?error=setup"), request.url));
-  if (!data) return NextResponse.redirect(new URL(adminPath("/login?error=not-allowed"), request.url));
+  if (error) {
+    console.error("admin guard", error.message);
+    return NextResponse.redirect(new URL(adminPath("/login?error=setup"), request.url));
+  }
+  if (!data) {
+    console.error("admin guard", "not on admin list");
+    return NextResponse.redirect(new URL(adminPath("/login?error=not-allowed"), request.url));
+  }
   return response;
 }
 

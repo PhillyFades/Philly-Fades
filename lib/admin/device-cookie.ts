@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 const DEVICE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function deviceSecret() {
-  const secret = (process.env.ADMIN_DEVICE_SECRET || "").trim();
+  const secret = (process.env["ADMIN_DEVICE_SECRET"] || "").trim();
   if (secret.length < 16) return null;
   return secret;
 }

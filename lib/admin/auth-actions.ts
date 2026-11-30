@@ -11,7 +11,7 @@ import { adminPath, isUnderAdmin, toPublicAdminPath } from "@/lib/admin/path";
 import { clientAddress, INVALID_MESSAGE, LOCKED_MESSAGE, logAttempt, loginGate, normalizeEmail } from "@/lib/admin/rate-limit";
 import { matchingTrustedDevice, rememberDevice } from "@/lib/admin/security";
 import { createServiceRole } from "@/lib/admin/service";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { cookieWriteError, createSupabaseServer } from "@/lib/supabase/server";
 
 export type LoginState = { message: string } | null;
 
@@ -48,7 +48,10 @@ export async function loginAction(_state: LoginState, formData: FormData): Promi
     if (gate.message === LOCKED_MESSAGE) await logAttempt({ email: email || "", ip, success: false, reason: "locked" });
     return { message: gate.message };
   }
-  if (!email) return { message: intent === "password" ? INVALID_MESSAGE : "Enter your email first." };
+  if (!email) {
+    console.error("admin sign-in blocked", "invalid email");
+    return { message: intent === "password" ? INVALID_MESSAGE : "Enter your email first." };
+  }
   if (intent === "magic") return sendLink(email, "magic");
   if (intent === "forgot") return sendLink(email, "forgot");
   return signIn(email, String(formData.get("password") || ""), formData.get("remember") === "on", destination(String(formData.get("next") || "")), ip);
@@ -57,7 +60,10 @@ export async function loginAction(_state: LoginState, formData: FormData): Promi
 async function sendLink(email: string, kind: "magic" | "forgot"): Promise<LoginState> {
   const supabase = await createSupabaseServer();
   const origin = await requestOrigin();
-  if (!supabase || !origin) return { message: "Supabase auth is not configured." };
+  if (!supabase || !origin) {
+    console.error("admin email link", !supabase ? "missing auth config" : "missing host");
+    return { message: "Supabase auth is not configured." };
+  }
   const next = kind === "forgot" ? adminPath("/reset-password") : adminPath();
   const redirectTo = `${origin}${adminPath("/auth/callback")}?next=${encodeURIComponent(next)}`;
   const result =
@@ -67,35 +73,50 @@ async function sendLink(email: string, kind: "magic" | "forgot"): Promise<LoginS
           email,
           options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
         });
-  if (result.error) console.error("admin email link", result.error.message);
+  if (result.error) console.error("admin email link", kind, result.error.message);
   return { message: SENT };
 }
 
+const COOKIE_MESSAGE = "The password was accepted, but this server did not keep the sign-in cookie.";
+
 async function signIn(email: string, password: string, remember: boolean, next: string, ip: string): Promise<LoginState> {
   if (password.length < 8) {
+    console.error("admin sign-in blocked", "invalid password");
     await logAttempt({ email, ip, success: false, reason: "invalid" });
     return { message: INVALID_MESSAGE };
   }
-  const supabase = await createSupabaseServer();
-  if (!supabase) return { message: "Supabase auth is not configured." };
+  const supabase = await createSupabaseServer({ reportCookieErrors: true });
+  if (!supabase) {
+    console.error("admin sign-in blocked", "missing auth config");
+    return { message: "Supabase auth is not configured." };
+  }
   const signed = await supabase.auth.signInWithPassword({ email, password });
   if (signed.error || !signed.data.user) {
+    console.error("admin sign-in blocked", "invalid password", signed.error?.message || "no user");
     await logAttempt({ email, ip, success: false, reason: "invalid" });
     return { message: INVALID_MESSAGE };
   }
   const user = signed.data.user;
   const allowed = await supabase.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
   if (allowed.error) {
+    console.error("admin sign-in blocked", "admin list", allowed.error.message);
     await supabase.auth.signOut();
     return { message: "Apply the admin migration, then sign in again." };
   }
   if (!allowed.data) {
+    console.error("admin sign-in blocked", "not on admin list");
     await supabase.auth.signOut();
     return { message: NOT_ALLOWED };
   }
+  const jar = await cookies();
+  const stored = jar.getAll().some((cookie) => cookie.name.includes("auth-token"));
+  if (cookieWriteError(supabase) || !stored) {
+    console.error("admin sign-in blocked", "session cookie", cookieWriteError(supabase) || "no auth cookie");
+    await supabase.auth.signOut();
+    return { message: COOKIE_MESSAGE };
+  }
   await logAttempt({ email, ip, success: true, reason: "password" });
   const { userAgent } = await context();
-  const jar = await cookies();
   const known = await matchingTrustedDevice(user.id, jar.get(DEVICE_COOKIE)?.value);
   if (remember && deviceSecret()) {
     const label = deviceLabel(userAgent);

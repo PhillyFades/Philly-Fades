@@ -24,11 +24,18 @@ export function LoginForm({
         ? "Apply the admin migration, then sign in again."
         : error === "not-allowed"
           ? "This account is signed in, but it is not on the admin list yet."
-          : null;
+          : error === "session"
+            ? "The sign-in cookie was not accepted. Try again."
+            : null;
 
   return (
     <div className="space-y-4">
       {notice ? <p className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">{notice}</p> : null}
+      {state?.message ? (
+        <p role="alert" className="rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm leading-5">
+          {state.message}
+        </p>
+      ) : null}
       <PasskeySignIn optionsPath={passkeyOptionsPath} verifyPath={passkeyVerifyPath} nextPath={nextPath} />
       <p className="text-center text-[10px] uppercase tracking-[0.16em] text-muted">or use a password</p>
       <form action={action} className="space-y-3">
@@ -62,7 +69,6 @@ export function LoginForm({
             Forgot password
           </button>
         </div>
-        {state?.message ? <p className="text-sm leading-5 text-muted">{state.message}</p> : null}
       </form>
       <p className="text-sm text-muted">
         <Link href="/" className="text-sun hover:underline">

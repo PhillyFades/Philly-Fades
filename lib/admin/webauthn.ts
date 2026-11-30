@@ -42,7 +42,10 @@ function partyOk(party: RelyingParty) {
 
 async function saveChallenge(kind: "registration" | "authentication", challenge: string, userId: string | null) {
   const service = createServiceRole();
-  if (!service) return null;
+  if (!service) {
+    console.error("webauthn challenge", "missing service role");
+    return null;
+  }
   const now = new Date().toISOString();
   await service.from("admin_webauthn_challenges").delete().lt("expires_at", now);
   const expires = new Date(Date.now() + CHALLENGE_MS).toISOString();
@@ -64,7 +67,10 @@ async function takeChallenge(id: string, kind: "registration" | "authentication"
   const found = await service.from("admin_webauthn_challenges").select("id, user_id, challenge, kind, expires_at").eq("id", id).maybeSingle();
   await service.from("admin_webauthn_challenges").delete().eq("id", id);
   const row = found.data;
-  if (found.error || !row || row.kind !== kind || Date.parse(row.expires_at) < Date.now()) return null;
+  if (found.error || !row || row.kind !== kind || Date.parse(row.expires_at) < Date.now()) {
+    if (found.error) console.error("webauthn challenge", found.error.message);
+    return null;
+  }
   return row as { id: string; user_id: string | null; challenge: string; kind: string };
 }
 
@@ -136,20 +142,27 @@ export async function finishRegistration(userId: string, challengeId: string, bo
 }
 
 export async function beginAuthentication(party: RelyingParty, ip: string) {
-  if (!partyOk(party)) return null;
+  if (!partyOk(party)) {
+    console.error("passkey start", "relying party");
+    return null;
+  }
   const gate = await loginGate("", ip);
-  if (!gate.ok) return gate.message === LOCKED_MESSAGE ? { locked: true as const } : null;
+  if (!gate.ok) return gate.message === LOCKED_MESSAGE ? { locked: true as const } : { blocked: gate.message };
   const options = await generateAuthenticationOptions({
     rpID: party.rpID,
     userVerification: "preferred",
   });
   const challengeId = await saveChallenge("authentication", options.challenge, null);
-  if (!challengeId) return null;
+  if (!challengeId) {
+    console.error("passkey start", "challenge was not stored");
+    return null;
+  }
   return { options, challengeId };
 }
 
 export async function finishAuthentication(challengeId: string, body: unknown, party: RelyingParty, ip: string) {
   if (!partyOk(party) || !isCredential(body)) {
+    console.error("passkey verify", "request");
     await logAttempt({ email: "", ip, success: false, reason: "passkey" });
     return null;
   }
@@ -160,14 +173,19 @@ export async function finishAuthentication(challengeId: string, body: unknown, p
   }
   const challenge = await takeChallenge(challengeId, "authentication");
   if (!challenge) {
+    console.error("passkey verify", "challenge");
     await logAttempt({ email: "", ip, success: false, reason: "passkey" });
     return null;
   }
   const service = createServiceRole();
-  if (!service) return null;
+  if (!service) {
+    console.error("passkey verify", "missing service role");
+    return null;
+  }
   const found = await service.from("admin_passkeys").select("*").eq("credential_id", body.id).maybeSingle();
   const passkey = found.data as PasskeyRow | null;
   if (found.error || !passkey) {
+    console.error("passkey verify", found.error?.message || "unknown credential");
     await logAttempt({ email: "", ip, success: false, reason: "passkey" });
     return null;
   }
@@ -192,6 +210,7 @@ export async function finishAuthentication(challengeId: string, body: unknown, p
     return null;
   }
   if (!verified.verified) {
+    console.error("passkey verify", "not verified");
     await logAttempt({ email: "", ip, success: false, reason: "passkey" });
     return null;
   }
@@ -204,6 +223,7 @@ export async function finishAuthentication(challengeId: string, body: unknown, p
   const account = await service.auth.admin.getUserById(passkey.user_id);
   const email = account.data.user?.email || "";
   if (allowed.error || !allowed.data || account.error || !email) {
+    console.error("passkey verify", allowed.error?.message || account.error?.message || "no admin email");
     await logAttempt({ email, ip, success: false, reason: "passkey" });
     return null;
   }
