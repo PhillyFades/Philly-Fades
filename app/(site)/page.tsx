@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MembershipGrid } from "@/components/Offers";
+import { VanStage } from "@/components/VanStage";
 import { Button, Container, Eyebrow, Gold, IconTile, Section } from "@/components/ui";
 import { communityLinks, howItWorks, site, van } from "@/content/site";
 import { formatDollars } from "@/content/pricing";
@@ -70,6 +71,27 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <Section id="van">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr]">
+          <div>
+            <Eyebrow>The van</Eyebrow>
+            <h2 className="mt-3 font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
+              The door stays <Gold>open</Gold>.
+            </h2>
+            <p className="mt-5 text-lg leading-[1.6] text-muted">
+              A model of the Buzz Boxx, so you can turn it and look at the chair. The photograph above is the
+              picture of the van. House calls happen in the home. The van is for events.
+            </p>
+            <div className="mt-8">
+              <Button href="/events" variant="ghost">
+                See events
+              </Button>
+            </div>
+          </div>
+          <VanStage />
+        </div>
+      </Section>
+
       <Section id="memberships">
         <Eyebrow>Memberships</Eyebrow>
         <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
@@ -87,9 +109,18 @@ export default async function HomePage() {
           Four-hour slots. <Gold>Mike prices the day.</Gold>
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">{copyOf(catalog, "home.events.intro")}</p>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
-          A slot is four hours. Mike confirms the crew and the price before the date is held. Service area: {site.serviceArea}.
-        </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          {[
+            ["Four hours", "Each event slot"],
+            ["Confirmed first", "Crew and price, before the date is held"],
+            ["Three counties", site.serviceArea],
+          ].map(([title, body]) => (
+            <article key={title} className="rounded-2xl border border-white/10 bg-card p-5">
+              <h3 className="font-display text-2xl leading-none">{title}</h3>
+              <p className="mt-3 text-sm leading-6 text-muted">{body}</p>
+            </article>
+          ))}
+        </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/request?type=community-event">Plan an event</Button>
           <Button href="/events" variant="ghost">
@@ -189,8 +220,8 @@ export default async function HomePage() {
               href={item.href}
               className="lift rounded-2xl border border-white/10 bg-card px-5 py-6 hover:border-gold/60"
             >
-              <span className="text-sm uppercase tracking-[0.16em] text-gold">Program</span>
-              <span className="mt-3 block font-display text-2xl leading-none">{item.label}</span>
+              <span className="block font-display text-2xl leading-none">{item.label}</span>
+              <span className="mt-3 block text-sm text-muted">Request a visit</span>
             </Link>
           ))}
         </div>
