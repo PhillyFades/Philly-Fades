@@ -7,7 +7,8 @@ import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
 import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
-import { insertFlexible } from "@/lib/connect";
+import { insertFlexible, saveGoogleEvent } from "@/lib/connect";
+import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
 import {
@@ -63,6 +64,7 @@ export async function saveBooking(formData: FormData): Promise<AdminResult> {
     if (allowance) return { ok: false, message: allowance };
   }
   if (current.preview) return { ok: true, message: "Saved" };
+  const { data: before } = await current.supabase!.from("bookings").select("*").eq("id", id).maybeSingle();
   const { error } = await current.supabase!.from("bookings").update({
     status,
     scheduled_date: scheduledDate || null,
@@ -70,12 +72,24 @@ export async function saveBooking(formData: FormData): Promise<AdminResult> {
     internal_notes: text(formData, "internal_notes"),
   }).eq("id", id);
   if (error) return { ok: false, message: error.message };
+  let note = "";
+  if (before) {
+    const earlier = visitMoment(before);
+    const google = await syncVisit(noticeFromBooking({
+      ...before,
+      status,
+      scheduled_date: scheduledDate || null,
+      scheduled_time: scheduledTime || null,
+    }), { status: before.status, date: earlier.date, time: earlier.start });
+    await saveGoogleEvent(current.supabase!, id, google);
+    note = googleAdminNote(google);
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/bookings");
   revalidatePath(`/admin/bookings/${id}`);
   revalidatePath("/admin/calendar");
   revalidatePath("/admin/memberships");
-  return { ok: true, message: "Saved" };
+  return { ok: true, message: `Saved${note}` };
 }
 
 export async function saveMembership(formData: FormData): Promise<AdminResult> {
@@ -229,6 +243,22 @@ export async function scheduleMembershipVisit(formData: FormData): Promise<Admin
     has_disability: member.has_disability,
   });
   if (!saved.ok) return { ok: false, message: saved.error };
+  const google = await syncVisit(noticeFromBooking({
+    id: saved.id,
+    client_name: member.full_name,
+    client_phone: member.phone,
+    client_email: member.email,
+    requested_date: date,
+    requested_time: time,
+    scheduled_date: date,
+    scheduled_time: time,
+    service_address: member.service_address,
+    fee_plan: member.tier_name,
+    status: "scheduled",
+    payment_method: "membership",
+    membership_id: member.id,
+  }));
+  await saveGoogleEvent(current.supabase!, saved.id, google);
   revalidatePath("/admin/calendar");
   revalidatePath("/admin/bookings");
   revalidatePath("/admin/memberships");
@@ -236,7 +266,7 @@ export async function scheduleMembershipVisit(formData: FormData): Promise<Admin
   const linkedNote = saved.dropped.includes("membership_id")
     ? "Visit saved. Apply the membership migration so it stays on this plan."
     : "Visit added to the calendar.";
-  return { ok: true, message: linkedNote };
+  return { ok: true, message: `${linkedNote}${googleAdminNote(google)}` };
 }
 
 async function holdRefusal(

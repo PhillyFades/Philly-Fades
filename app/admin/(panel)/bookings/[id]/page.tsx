@@ -11,6 +11,7 @@ import { formatStamp } from "@/lib/admin/dates";
 import { loadBooking, type BookingRow } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
+import { safeGoogleUrl } from "@/lib/google";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
 
@@ -28,6 +29,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!row) notFound();
   const when = visitWhen(row);
   const place = visitPlace(row);
+  const googleUrl = safeGoogleUrl(row.google_event_url);
   const fee = row.fee_cents == null ? "Fee confirmed before the visit" : formatDollars(row.fee_cents);
   return (
     <>
@@ -94,6 +96,13 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <KeyFact label="When">
           <p className="text-lg leading-6 text-white">{when.primary}</p>
           <p className="mt-1 text-sm text-muted">{when.note}</p>
+          {googleUrl ? (
+            <p className="mt-2 text-sm">
+              <a href={googleUrl} className="text-sun underline">
+                Open in Google Calendar
+              </a>
+            </p>
+          ) : null}
         </KeyFact>
       </div>
       <More row={row} />

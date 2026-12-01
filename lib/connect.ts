@@ -48,6 +48,36 @@ export async function insertFlexible(supabase: SupabaseClient, table: string, ro
   return { ok: false as const, error: "Insert failed." };
 }
 
+export async function updateFlexible(supabase: SupabaseClient, table: string, id: string, patch: Record<string, unknown>) {
+  const current: Record<string, unknown> = { ...patch };
+  const dropped: string[] = [];
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const { error } = await supabase.from(table).update(current).eq("id", id);
+    if (!error) return { ok: true as const, dropped };
+    const column = missingColumnName(error.message);
+    if (column && column in current) {
+      delete current[column];
+      dropped.push(column);
+      continue;
+    }
+    console.error(`Supabase update failed for ${table}`, error.message);
+    return { ok: false as const, dropped, error: error.message };
+  }
+  return { ok: false as const, dropped, error: "Update failed." };
+}
+
+export async function saveGoogleEvent(
+  supabase: SupabaseClient,
+  bookingId: string,
+  result: { configured: boolean; calendar: string; eventId: string | null; eventUrl: string | null },
+) {
+  if (!result.configured || result.calendar === "failed") return { ok: true as const, dropped: [] as string[] };
+  return updateFlexible(supabase, "bookings", bookingId, {
+    google_event_id: result.eventId,
+    google_event_url: result.eventUrl,
+  });
+}
+
 export async function deleteRow(supabase: SupabaseClient, table: string, id: string) {
   const { error } = await supabase.from(table).delete().eq("id", id);
   if (error) console.error(`Supabase delete failed for ${table}`, error.message);

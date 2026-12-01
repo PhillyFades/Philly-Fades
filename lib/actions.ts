@@ -5,7 +5,8 @@ import { addressColumns, formatAddress } from "@/lib/address";
 import { findRequestKind } from "@/content/requests";
 import { findFeePlan, findMembership } from "@/content/pricing";
 import { getPublicCatalog } from "@/lib/cms";
-import { deleteRow, insertFlexible, prepareMembershipVisit } from "@/lib/connect";
+import { deleteRow, insertFlexible, prepareMembershipVisit, saveGoogleEvent } from "@/lib/connect";
+import { googlePublicSentence, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import { newYorkToday } from "@/lib/admin/dates";
 import { scheduleRefusal } from "@/lib/schedule";
@@ -44,6 +45,14 @@ function withPersonNotes(
 
 function received(): ActionResult {
   return { ok: true, id: "received", checkoutUrl: null };
+}
+
+async function publishVisit(row: Parameters<typeof noticeFromBooking>[0], detail: string) {
+  const google = await syncVisit(noticeFromBooking(row));
+  const supabase = getSupabaseAdmin();
+  if (supabase) await saveGoogleEvent(supabase, row.id, google);
+  const sentence = googlePublicSentence(google);
+  return sentence ? `${detail} ${sentence}` : detail;
 }
 
 function refreshDesk() {
@@ -224,6 +233,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
   if (stored.dropped?.includes("membership_id")) {
     detail = "The visit is saved. Apply supabase/migrations/20261201120000_membership_visits.sql so it stays attached to the membership.";
   }
+  detail = await publishVisit({ ...bookingRow, id: stored.id, membership_id: membershipId }, detail);
   refreshDesk();
 
   if (paymentMethod !== "pending_card") return { ...stored, detail };
@@ -361,6 +371,19 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
   if (visit.dropped?.includes("membership_id")) {
     detail = "The membership and the first visit are saved. Apply supabase/migrations/20261201120000_membership_visits.sql so the calendar can keep them together.";
   }
+  detail = await publishVisit({
+    id: visit.id,
+    client_name: parsed.value.fullName,
+    client_phone: parsed.value.phone,
+    client_email: parsed.value.email,
+    requested_date: parsed.value.firstVisitDate,
+    requested_time: parsed.value.firstVisitTime,
+    service_address: formatAddress(parsed.value),
+    fee_plan: tier.name,
+    status: "requested",
+    payment_method: "membership",
+    membership_id: membershipId,
+  }, detail);
   refreshDesk();
   if (prepared.action === "use") return { ok: true, id: visit.id, checkoutUrl: null, detail };
 

@@ -22,8 +22,15 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key. Insert-only under RLS. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Preferred by the server actions. Never prefix it with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, the sitemap, and JSON-LD. |
+| `GOOGLE_CLIENT_ID` | OAuth client for the desk Google account. |
+| `GOOGLE_CLIENT_SECRET` | Server only. Paired with the client id. |
+| `GOOGLE_REFRESH_TOKEN` | Server only. Scopes `calendar.events` and `gmail.send`. |
+| `GOOGLE_CALENDAR_ID` | Calendar that receives visits. Defaults to `primary`. |
+| `DESK_NOTIFY_EMAIL` | Where the desk copy of a visit email goes. |
 
 There are no Stripe keys. Do not add them until `lib/payments.ts` is implemented.
+
+A house call or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, when the three Google OAuth values are set. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
 
 ## Apply the database migration
 

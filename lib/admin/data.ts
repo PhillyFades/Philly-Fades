@@ -14,7 +14,10 @@ import { ensureSampleDesk, isSampleId, sampleBlocks, sampleBookings, sampleMembe
 const setupMessage =
   "Admin tables are not available yet. Apply supabase/migrations/20261115220000_admin.sql in the Supabase SQL editor, then sign in again.";
 
-export type BookingRow = ReturnType<typeof sampleBookings>[number];
+export type BookingRow = ReturnType<typeof sampleBookings>[number] & {
+  google_event_id?: string | null;
+  google_event_url?: string | null;
+};
 export type MembershipRow = ReturnType<typeof sampleMemberships>[number];
 export type RequestRow = ReturnType<typeof sampleRequests>[number];
 export type BlockRow = ReturnType<typeof sampleBlocks>[number];
@@ -145,7 +148,7 @@ export async function loadBookings(filters: { status?: string; from?: string; to
   return { rows, warning: warn(result.error) };
 }
 
-export async function loadBooking(id: string) {
+export async function loadBooking(id: string): Promise<BookingRow | null> {
   const session = await db();
   if (session.preview) return sampleBookings().find((row) => row.id === id) ?? null;
   const { data } = await session.supabase!.from("bookings").select("*").eq("id", id).maybeSingle();
