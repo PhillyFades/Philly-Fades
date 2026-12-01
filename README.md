@@ -66,18 +66,13 @@ Production needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, an
 
 Import the repo. Framework preset is Next.js. Add the env vars above to Production and Preview, then deploy. No `vercel.json` is required. Set the env vars before the first production build so the “configured” banner matches the live project. Server actions re-check the env at request time.
 
-## Where Stripe plugs in
+## Membership billing
 
-`lib/payments.ts` exports `startCheckout()`. It currently returns `{ mode: "request", url: null }`. Booking and membership actions already call it after a successful insert.
+A membership is a monthly Stripe subscription. The person has to check the renewal terms before checkout. Stripe Checkout collects the card. The site does not store the card number. Invoice, voucher, and single house calls are not sent to Stripe.
 
-When the client is ready:
+Set `STRIPE_RESTRICTED_KEY` and `STRIPE_WEBHOOK_SECRET`, then apply `supabase/migrations/20261201143000_stripe_memberships.sql`. Point the webhook at `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.dispute.created`, `charge.refunded`, and `radar.early_fraud_warning.created`. Turn on the Stripe customer portal so `/memberships/billing` can cancel a plan.
 
-1. Create Prices that match `content/pricing.ts`.
-2. Implement `startCheckout()` with a Checkout Session (`subscription` for memberships, `payment` for a known single-visit amount).
-3. Return `{ mode: "stripe", url }`. The form redirects when `checkoutUrl` is set.
-4. Add a webhook to move `status` off `pending_payment`. Leave invoice and voucher bookings on the request path.
-
-Do not auto-charge from the current forms. Self-pay rows stay `pending_payment`. Invoice and voucher rows stay `requested`.
+A paid subscription is `active`. A failed payment, dispute, or fraud warning pauses new visits. Cancellation stops the next charge. Sales tax is not collected until a tax registration is active. Do not turn on Stripe Tax before that.
 
 ## Still to confirm
 

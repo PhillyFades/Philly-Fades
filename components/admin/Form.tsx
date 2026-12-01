@@ -35,6 +35,10 @@ export function AdminForm({
     const result = await action(new FormData(event.currentTarget));
     setPending(false);
     setToast(result);
+    if (result.href) {
+      window.location.assign(result.href);
+      return;
+    }
     if (result.ok) router.refresh();
     if (result.ok && closeDrawer) window.setTimeout(closeDrawer, 600);
   }

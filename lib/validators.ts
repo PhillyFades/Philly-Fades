@@ -25,6 +25,7 @@ export type BookingInput = AddressInput & {
   hasDisability: "yes" | "no" | "prefer_not_to_say" | null;
   notes: string;
   companyWebsite: string;
+  billingConsent: boolean;
 };
 
 export type MembershipInput = AddressInput & {
@@ -38,6 +39,7 @@ export type MembershipInput = AddressInput & {
   firstVisitTime: string;
   householdNotes: string;
   eligibilityConfirmed: boolean;
+  billingConsent: boolean;
   isVeteran: boolean | null;
   hasDisability: "yes" | "no" | "prefer_not_to_say" | null;
   companyWebsite: string;
@@ -220,6 +222,7 @@ export function validateBooking(
   if (membershipPlanIds.has(feePlan) && !bookingOnBehalf) {
     if (!emailOk(clientEmail)) errors.clientEmail = "Add the member’s email so this visit stays on the membership.";
     if (digits(clientPhone).length < 10) errors.clientPhone = "Add a phone number so the membership can be confirmed.";
+    if (!checked(data.billingConsent)) errors.billingConsent = "Accept the monthly price and the cancellation terms.";
   }
   if (!checked(data.eligibilityConfirmed)) {
     errors.eligibilityConfirmed = "Confirm that the person cannot travel to a shop.";
@@ -259,6 +262,7 @@ export function validateBooking(
       hasDisability: person.hasDisability,
       notes,
       companyWebsite: text(data.companyWebsite, 200),
+      billingConsent: membershipPlanIds.has(feePlan) && !bookingOnBehalf && checked(data.billingConsent),
     },
   };
 }
@@ -291,6 +295,7 @@ export function validateMembership(
   if (!checked(data.eligibilityConfirmed)) {
     errors.eligibilityConfirmed = "Confirm that the person cannot travel to a shop.";
   }
+  if (!checked(data.billingConsent)) errors.billingConsent = "Accept the monthly price and the cancellation terms.";
   const person = optionalPerson(data, errors);
 
   if (Object.keys(errors).length) return { ok: false, fieldErrors: errors };
@@ -308,6 +313,7 @@ export function validateMembership(
       firstVisitTime,
       householdNotes,
       eligibilityConfirmed: true,
+      billingConsent: true,
       isVeteran: person.isVeteran,
       hasDisability: person.hasDisability,
       companyWebsite: text(data.companyWebsite, 200),

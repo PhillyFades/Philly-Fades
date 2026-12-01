@@ -6,7 +6,7 @@ import { EditDrawer } from "@/components/admin/drawer";
 import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesNo } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
-import { saveMembership, scheduleMembershipVisit } from "@/lib/admin/actions";
+import { openMemberBilling, saveMembership, scheduleMembershipVisit } from "@/lib/admin/actions";
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
@@ -85,6 +85,17 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Household notes" value={row.household_notes} wide />
         <ReadOnlyField label="Admin notes" value={row.admin_notes} wide />
       </ReadOnlyGrid>
+      <section className="mt-8 max-w-xl">
+        <h2 className="font-display text-2xl leading-none">Billing</h2>
+        <p className="mt-2 text-sm leading-5 text-muted">
+          Open Stripe to cancel the monthly plan or update the card. Cancelling stops the next charge.
+        </p>
+        <div className="mt-4">
+          <AdminForm action={openMemberBilling} submitLabel="Open billing">
+            <input type="hidden" name="id" value={row.id} />
+          </AdminForm>
+        </div>
+      </section>
       <section className="mt-8">
         <h2 className="font-display text-2xl leading-none">Visits</h2>
         <p className="mt-2 max-w-2xl text-sm leading-5 text-muted">
