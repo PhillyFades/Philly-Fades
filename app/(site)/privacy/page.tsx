@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Privacy",
-  "What Buzz Boxx PXV stores when you request a house call, membership, or event, and how to ask about it.",
+  "What Philly Fades Buzz Boxx stores when you request a house call, membership, or event, and how to ask about it.",
   "/privacy",
 );
 

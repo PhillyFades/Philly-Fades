@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Mike Webb Jr. and Barbers on Broad",
-  "Meet Mike Webb Jr., the barber behind Buzz Boxx PXV. House calls happen in the home. The mobile van is for events. Barbers on Broad on North Broad Street in ZIP 19121 is home base. The host shop is wheelchair accessible.",
+  "Meet Mike Webb Jr., the barber behind Philly Fades Buzz Boxx. House calls happen in the home. The mobile van is for events. Barbers on Broad on North Broad Street in ZIP 19121 is home base. The host shop is wheelchair accessible.",
   "/about",
 );
 

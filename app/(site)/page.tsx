@@ -79,7 +79,7 @@ export default async function HomePage() {
               The door stays <Gold>open</Gold>.
             </h2>
             <p className="mt-5 text-lg leading-[1.6] text-muted">
-              A model of the Buzz Boxx, so you can turn it and look at the chair. The photograph above is the
+              A model of the Philly Fades Buzz Boxx, so you can turn it and look at the chair. The photograph above is the
               picture of the van. House calls happen in the home. The van is for events.
             </p>
             <div className="mt-8">

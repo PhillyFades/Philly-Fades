@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Request a visit",
-  "One request form for Buzz Boxx PXV events and programs. Community days, senior buildings, sensory visits, veterans, outreach, youth, and corporate bookings. Mike follows up to plan the day.",
+  "One request form for Philly Fades Buzz Boxx events and programs. Community days, senior buildings, sensory visits, veterans, outreach, youth, and corporate bookings. Mike follows up to plan the day.",
   "/request",
 );
 

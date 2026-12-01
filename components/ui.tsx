@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { site } from "@/content/site";
 
 export function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
@@ -105,6 +106,28 @@ export function Section({
     <section id={id} className={cn("scroll-mt-24 py-20 md:py-28", className)}>
       <Container>{children}</Container>
     </section>
+  );
+}
+
+export function Wordmark({
+  stacked = false,
+  className,
+}: {
+  stacked?: boolean;
+  className?: string;
+}) {
+  if (stacked) {
+    return (
+      <span className={cn("font-display leading-[1.05] tracking-tight", className)}>
+        <span className="block">{site.nameLead}</span>
+        <span className="block text-sun">{site.nameAccent}</span>
+      </span>
+    );
+  }
+  return (
+    <span className={cn("font-display leading-none tracking-tight", className)}>
+      {site.nameLead} <span className="text-sun">{site.nameAccent}</span>
+    </span>
   );
 }
 

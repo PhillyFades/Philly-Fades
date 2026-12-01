@@ -66,13 +66,13 @@ export const copyFallbacks: Record<string, string> = {
   "home.hero.lead": "We come to",
   "home.hero.accent": "you",
   "home.hero.subheadline":
-    "Buzz Boxx PXV is Mike Webb Jr.’s house-call chair. Memberships and house calls happen in the home. The van is for community days and events across Philadelphia, Montgomery, and Chester Counties.",
+    "Philly Fades Buzz Boxx is Mike Webb Jr.’s house-call chair. Memberships and house calls happen in the home. The van is for community days and events across Philadelphia, Montgomery, and Chester Counties.",
   "home.memberships.intro":
     "Recurring house-call cuts for one person or a household. Priority windows, beard and lineup work, and family add-ons as the plan grows. Mike confirms the visit before anyone is charged.",
   "home.events.intro":
     "The van can sit for one slot or several, back-to-back or overlapping. Barber count, setup, and price are worked out with Mike after the inquiry.",
   "about.intro":
-    "Philly Fades Haircuts LLC d/b/a Buzz Boxx PXV. One barber. A host shop on North Broad Street. A community practice that started as Philly Fades and now books as Buzz Boxx PXV.",
+    "Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx. One barber. A host shop on North Broad Street.",
   "programs.intro":
     "Senior buildings, shelters, schools, veteran groups, case managers, nonprofits, and event organizers call Mike Webb Jr. when a haircut would help and getting to a shop is the hard part. He sets up where you already are.",
   "events.hero.lead": "Bring the chair to the",
@@ -221,7 +221,7 @@ async function loadCachedCatalog(): Promise<PublicCatalog> {
     ? fallback.gallery
     : (galleryResult.data ?? []).map((row) => ({
         src: text(row.image_url),
-        alt: text(row.alt) || "Buzz Boxx PXV",
+        alt: text(row.alt) || "Philly Fades Buzz Boxx",
         width: Number(row.width) || 1200,
         height: Number(row.height) || 1500,
         instagramUrl: text(row.instagram_url),

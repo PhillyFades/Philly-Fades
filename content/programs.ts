@@ -12,7 +12,7 @@ export const programs = {
     titleBefore: "Grooming is an",
     highlight: "IADL",
     titleAfter: "Keeping it at home keeps people safer.",
-    lede: "A haircut is one of the activities of daily living that falls away first when someone cannot get to a shop. Buzz Boxx PXV brings homebound senior grooming across Pennsylvania’s nearby counties, on a caregiver’s schedule, with the sanitation standard of the sponsoring shop.",
+    lede: "A haircut is one of the activities of daily living that falls away first when someone cannot get to a shop. Philly Fades Buzz Boxx brings homebound senior grooming across Pennsylvania’s nearby counties, on a caregiver’s schedule, with the sanitation standard of the sponsoring shop.",
     points: [
       "Scheduled with the caregiver, nurse, or building staff who already manages the day.",
       "The visit happens where the person lives, which removes a trip that can raise fall risk.",

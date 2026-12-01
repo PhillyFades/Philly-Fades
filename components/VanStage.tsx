@@ -82,7 +82,7 @@ export function VanStage() {
         <div
           ref={mountRef}
           tabIndex={failed ? -1 : 0}
-          aria-label="Model of the Buzz Boxx van. Drag sideways, or use the arrow keys, to turn it."
+          aria-label="Model of the Philly Fades Buzz Boxx van. Drag sideways, or use the arrow keys, to turn it."
           className="absolute inset-0 cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-sun active:cursor-grabbing"
         />
       </div>

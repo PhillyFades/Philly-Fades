@@ -71,7 +71,7 @@ export const pastEvents = [
   {
     title: "Back 2 Better Youth Haircut Session",
     when: "Summer 2026",
-    detail: "Youth haircut session with the Buzz Boxx van, sponsored by C Mitch Pitch Sports Agency.",
+    detail: "Youth haircut session with the Philly Fades Buzz Boxx van, sponsored by C Mitch Pitch Sports Agency.",
     url: "https://www.instagram.com/buzzboxxpxv/reel/DZuboJGhTh-/",
   },
   {
