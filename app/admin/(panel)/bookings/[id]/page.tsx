@@ -1,0 +1,137 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+import { AdminForm } from "@/components/admin/Form";
+import { EditDrawer } from "@/components/admin/drawer";
+import { AdminField, AdminFields, PageHeading } from "@/components/admin/fields";
+import { StatusBadge } from "@/components/admin/ui";
+import { formatDollars } from "@/content/pricing";
+import { saveBooking } from "@/lib/admin/actions";
+import { formatStamp } from "@/lib/admin/dates";
+import { loadBooking, type BookingRow } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
+import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
+
+const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
+
+export default function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<p className="text-muted">Loading the visit…</p>}>
+      <Detail params={params} />
+    </Suspense>
+  );
+}
+
+async function Detail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const row = await loadBooking(id);
+  if (!row) notFound();
+  const when = visitWhen(row);
+  const place = visitPlace(row);
+  const fee = row.fee_cents == null ? "Fee confirmed before the visit" : formatDollars(row.fee_cents);
+  return (
+    <>
+      <Link href={adminPath("/bookings")} className="text-xs text-muted hover:text-white">
+        All bookings
+      </Link>
+      <PageHeading
+        title={row.client_name}
+        lede={personLabel(row.demographic_category)}
+        action={
+          <EditDrawer title="Edit visit">
+            <AdminForm action={saveBooking}>
+              <input type="hidden" name="id" value={row.id} />
+              <AdminFields>
+                <AdminField
+                  label="Status"
+                  name="status"
+                  width="narrow"
+                  defaultValue={row.status}
+                  options={[
+                    ...statuses.map((status) => ({ value: status, label: status })),
+                    ...(statuses.includes(row.status) ? [] : [{ value: row.status, label: row.status }]),
+                  ]}
+                />
+                <AdminField label="Scheduled date" name="scheduled_date" type="date" width="narrow" defaultValue={row.scheduled_date || ""} />
+                <AdminField label="Scheduled time" name="scheduled_time" type="time" width="narrow" defaultValue={(row.scheduled_time || "").slice(0, 5)} />
+                <AdminField label="Internal notes" name="internal_notes" defaultValue={row.internal_notes || ""} rows={3} span={3} />
+              </AdminFields>
+            </AdminForm>
+          </EditDrawer>
+        }
+      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <KeyFact label="Who">
+          <p className="text-lg leading-6 text-white">{row.client_name}</p>
+          <p className="mt-1 text-sm leading-5 text-white">{[row.client_phone, row.client_email].filter(Boolean).join(" · ") || "No phone or email"}</p>
+          {row.booking_on_behalf ? (
+            <p className="mt-2 text-sm leading-5 text-muted">
+              Booked by {row.referrer_name}
+              {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
+              {row.referrer_contact ? ` · ${row.referrer_contact}` : ""}
+            </p>
+          ) : null}
+        </KeyFact>
+        <KeyFact label="What">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-lg leading-6 text-white">{row.fee_plan}</p>
+            <StatusBadge status={row.status} />
+          </div>
+          <p className="mt-1 text-sm leading-5 text-white">{fee}</p>
+          <p className="mt-1 text-sm text-muted">{paymentLabel(row.payment_method)}</p>
+          {row.membership_id ? (
+            <p className="mt-2 text-sm">
+              <Link href={adminPath(`/memberships/${row.membership_id}`)} className="text-sun underline">
+                Open the membership
+              </Link>
+            </p>
+          ) : null}
+        </KeyFact>
+        <KeyFact label="Where">
+          <p className="text-lg leading-6 text-white">{place.line}</p>
+          <p className="mt-1 text-sm text-muted">{place.county} County</p>
+        </KeyFact>
+        <KeyFact label="When">
+          <p className="text-lg leading-6 text-white">{when.primary}</p>
+          <p className="mt-1 text-sm text-muted">{when.note}</p>
+        </KeyFact>
+      </div>
+      <More row={row} />
+    </>
+  );
+}
+
+function KeyFact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-white/10 bg-card p-4">
+      <h2 className="text-sm text-muted">{label}</h2>
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+function More({ row }: { row: BookingRow }) {
+  const lines = [
+    ["Veteran", row.is_veteran == null ? "" : row.is_veteran ? "Yes" : "No"],
+    ["Disability", row.has_disability ? row.has_disability.replaceAll("_", " ") : ""],
+    ["Barber", row.barber_name],
+    ["Leaves from", row.dispatched_from],
+    ["Logged", formatStamp(row.created_at)],
+    ["Notes", row.notes || ""],
+    ["Internal notes", row.internal_notes || ""],
+  ].filter(([, value]) => value);
+  if (!lines.length) return null;
+  return (
+    <section className="mt-6">
+      <h2 className="text-sm text-muted">Other details</h2>
+      <dl className="mt-2 divide-y divide-white/10">
+        {lines.map(([label, value]) => (
+          <div key={label} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr]">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="text-sm leading-5 text-white/80">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

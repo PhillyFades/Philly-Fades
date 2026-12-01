@@ -1,0 +1,121 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { AdminForm } from "@/components/admin/Form";
+import { EditDrawer } from "@/components/admin/drawer";
+import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesNo } from "@/components/admin/fields";
+import { StatusBadge } from "@/components/admin/ui";
+import { formatDollars } from "@/content/pricing";
+import { saveMembership, scheduleMembershipVisit } from "@/lib/admin/actions";
+import { formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { loadBookings, loadMembership } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/path";
+import { monthUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
+
+export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<p className="text-muted">Loading the membership…</p>}>
+      <Detail params={params} />
+    </Suspense>
+  );
+}
+
+async function Detail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [row, bookings] = await Promise.all([loadMembership(id), loadBookings({})]);
+  if (!row) notFound();
+  const status = row.status === "pending_payment" || row.status === "requested" ? "pending" : row.status;
+  const today = newYorkToday();
+  const linked = visitsForMember(
+    row,
+    bookings.rows.map((visit) => {
+      const moment = visitMoment(visit);
+      return {
+        id: visit.id,
+        membershipId: visit.membership_id,
+        email: visit.client_email || "",
+        paymentMethod: visit.payment_method,
+        status: visit.status,
+        date: moment.date,
+        time: moment.start,
+      };
+    }),
+  ).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  const allowed = visitsAllowed(row.tier_id, null, row.visits_per_month);
+  const used = monthUsage(linked, today).used;
+  return (
+    <>
+      <Link href={adminPath("/memberships")} className="text-xs text-sun hover:underline">
+        All memberships
+      </Link>
+      <PageHeading
+        title={row.full_name}
+        lede={`${row.tier_name} · ${formatDollars(row.price_cents)}/mo`}
+        action={
+          <EditDrawer title="Edit membership">
+            <AdminForm action={saveMembership}>
+              <input type="hidden" name="id" value={row.id} />
+              <AdminFields>
+                <AdminField
+                  label="Status"
+                  name="status"
+                  width="narrow"
+                  defaultValue={status}
+                  options={["pending", "active", "paused", "cancelled"].map((value) => ({ value, label: value }))}
+                />
+                <AdminField label="Notes" name="admin_notes" defaultValue={row.admin_notes || ""} rows={3} span={3} />
+              </AdminFields>
+            </AdminForm>
+          </EditDrawer>
+        }
+      />
+      <ReadOnlyGrid>
+        <ReadOnlyField label="Status" value={<StatusBadge status={row.status} />} />
+        <ReadOnlyField label="Plan" value={row.tier_name} />
+        <ReadOnlyField label="This month" value={usageSentence(used, allowed, today)} />
+        <ReadOnlyField label="Price" value={`${formatDollars(row.price_cents)}/mo`} />
+        <ReadOnlyField label="Email" value={row.email} />
+        <ReadOnlyField label="Phone" value={row.phone} />
+        <ReadOnlyField label="County" value={row.service_county} />
+        <ReadOnlyField label="Location" value={row.service_location} />
+        <ReadOnlyField label="Eligibility confirmed" value={yesNo(row.eligibility_confirmed)} />
+        <ReadOnlyField label="Veteran" value={yesNo(row.is_veteran)} />
+        <ReadOnlyField label="Disability" value={row.has_disability} />
+        <ReadOnlyField label="Address" value={row.service_address} wide />
+        <ReadOnlyField label="Household notes" value={row.household_notes} wide />
+        <ReadOnlyField label="Admin notes" value={row.admin_notes} wide />
+      </ReadOnlyGrid>
+      <section className="mt-8">
+        <h2 className="font-display text-2xl leading-none">Visits</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-5 text-muted">
+          These house calls are on this membership and on the calendar. A cancelled visit does not use one of the monthly cuts.
+        </p>
+        <ul className="mt-3 divide-y divide-white/10">
+          {linked.length ? linked.map((visit) => (
+            <li key={visit.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <Link href={adminPath(`/bookings/${visit.id}`)} className="text-sm text-sun underline">
+                {formatWhen(visit.date, visit.time)}
+              </Link>
+              <StatusBadge status={visit.status} />
+            </li>
+          )) : <li className="py-2 text-sm text-muted">No visits yet.</li>}
+        </ul>
+      </section>
+      <section className="mt-8 max-w-xl">
+        <h2 className="font-display text-2xl leading-none">Add a visit</h2>
+        <p className="mt-2 text-sm leading-5 text-muted">
+          The date has to be open, clear of other visits and events, and inside the visits left this month.
+        </p>
+        <div className="mt-4">
+          <AdminForm action={scheduleMembershipVisit} submitLabel="Add to calendar">
+            <input type="hidden" name="id" value={row.id} />
+            <AdminFields>
+              <AdminField label="Date" name="visit_date" type="date" width="narrow" required />
+              <AdminField label="Time" name="visit_time" type="time" width="narrow" required />
+            </AdminFields>
+          </AdminForm>
+        </div>
+      </section>
+    </>
+  );
+}
