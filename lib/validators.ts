@@ -1,4 +1,4 @@
-import { formatAddress, stateCode, type AddressInput } from "@/lib/address";
+import { stateCode, type AddressInput } from "@/lib/address";
 import { isDateOpen, type ScheduleBlock } from "@/lib/availability";
 import { demographics, referrerRoles, site } from "@/content/site";
 import { findRequestKind, requestKinds } from "@/content/requests";
@@ -34,6 +34,8 @@ export type MembershipInput = AddressInput & {
   serviceCounty: string;
   tierId: string;
   serviceLocation: "home";
+  firstVisitDate: string;
+  firstVisitTime: string;
   householdNotes: string;
   eligibilityConfirmed: boolean;
   isVeteran: boolean | null;
@@ -167,9 +169,13 @@ function dateOk(value: string, errors: FieldErrors, key: string, label: string) 
   }
 }
 
+function timeOk(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d/.test(value);
+}
+
 export function validateBooking(
   raw: unknown,
-  options?: { feeIds?: string[]; blocks?: ScheduleBlock[] },
+  options?: { feeIds?: string[]; membershipIds?: string[]; blocks?: ScheduleBlock[] },
 ): Ok<BookingInput> | Err {
   const data = record(raw);
   const errors: FieldErrors = {};
@@ -202,7 +208,7 @@ export function validateBooking(
     errors.clientPhone = "Enter a 10-digit phone number.";
   }
   dateOk(requestedDate, errors, "requestedDate", "visit date");
-  if (!requestedTime) errors.requestedTime = "Choose a time.";
+  if (!timeOk(requestedTime)) errors.requestedTime = "Choose a time.";
   if (!countyIds.has(serviceCounty)) errors.serviceCounty = "Choose Philadelphia, Montgomery, or Chester.";
   if (!demographicIds.has(demographicCategory)) {
     errors.demographicCategory = "Choose who the cut is for.";
@@ -210,6 +216,11 @@ export function validateBooking(
   const allowedFees = new Set(options?.feeIds ?? [...feeIds]);
   if (!allowedFees.has(feePlan)) errors.feePlan = "Choose a plan.";
   rejectClosed(requestedDate, errors, "requestedDate", options?.blocks);
+  const membershipPlanIds = new Set(options?.membershipIds ?? memberships.map((tier) => tier.id));
+  if (membershipPlanIds.has(feePlan) && !bookingOnBehalf) {
+    if (!emailOk(clientEmail)) errors.clientEmail = "Add the member’s email so this visit stays on the membership.";
+    if (digits(clientPhone).length < 10) errors.clientPhone = "Add a phone number so the membership can be confirmed.";
+  }
   if (!checked(data.eligibilityConfirmed)) {
     errors.eligibilityConfirmed = "Confirm that the person cannot travel to a shop.";
   }
@@ -252,7 +263,10 @@ export function validateBooking(
   };
 }
 
-export function validateMembership(raw: unknown, options?: { tierIds?: string[] }): Ok<MembershipInput> | Err {
+export function validateMembership(
+  raw: unknown,
+  options?: { tierIds?: string[]; blocks?: ScheduleBlock[] },
+): Ok<MembershipInput> | Err {
   const data = record(raw);
   const errors: FieldErrors = {};
   const fullName = text(data.fullName, 120);
@@ -261,6 +275,8 @@ export function validateMembership(raw: unknown, options?: { tierIds?: string[] 
   const address = readAddress(data, errors);
   const serviceCounty = text(data.serviceCounty, 40);
   const tierId = text(data.tierId, 40);
+  const firstVisitDate = text(data.firstVisitDate, 10);
+  const firstVisitTime = text(data.firstVisitTime, 20);
   const householdNotes = text(data.householdNotes, 2000);
 
   if (fullName.length < 2) errors.fullName = "Enter the member’s name.";
@@ -269,6 +285,9 @@ export function validateMembership(raw: unknown, options?: { tierIds?: string[] 
   if (!countyIds.has(serviceCounty)) errors.serviceCounty = "Choose Philadelphia, Montgomery, or Chester.";
   const allowedTiers = new Set(options?.tierIds ?? [...tierIds]);
   if (!allowedTiers.has(tierId)) errors.tierId = "Choose a membership.";
+  dateOk(firstVisitDate, errors, "firstVisitDate", "first visit date");
+  if (!timeOk(firstVisitTime)) errors.firstVisitTime = "Choose a time.";
+  rejectClosed(firstVisitDate, errors, "firstVisitDate", options?.blocks);
   if (!checked(data.eligibilityConfirmed)) {
     errors.eligibilityConfirmed = "Confirm that the person cannot travel to a shop.";
   }
@@ -285,6 +304,8 @@ export function validateMembership(raw: unknown, options?: { tierIds?: string[] 
       serviceCounty,
       tierId,
       serviceLocation: "home",
+      firstVisitDate,
+      firstVisitTime,
       householdNotes,
       eligibilityConfirmed: true,
       isVeteran: person.isVeteran,

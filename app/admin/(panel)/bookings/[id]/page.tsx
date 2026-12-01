@@ -79,6 +79,13 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <p className="mt-1 text-sm leading-5 text-white">{fee}</p>
           <p className="mt-1 text-sm text-muted">{paymentLabel(row.payment_method)}</p>
+          {row.membership_id ? (
+            <p className="mt-2 text-sm">
+              <Link href={adminPath(`/memberships/${row.membership_id}`)} className="text-sun underline">
+                Open the membership
+              </Link>
+            </p>
+          ) : null}
         </KeyFact>
         <KeyFact label="Where">
           <p className="text-lg leading-6 text-white">{place.line}</p>

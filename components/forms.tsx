@@ -64,8 +64,8 @@ function Notice({ result }: { result: ActionResult | null }) {
     return (
       <p role="status" className="rounded-2xl border border-sun/40 bg-sun/10 px-4 py-3 text-sm leading-6 text-white">
         Request received
-        {result.id !== "received" ? ` · reference ${result.id.slice(0, 8)}` : ""}. It is saved as a
-        request with payment still pending. Mike confirms the time before anyone is charged.
+        {result.id !== "received" ? ` · reference ${result.id.slice(0, 8)}` : ""}.{" "}
+        {result.detail ?? "It is saved as a request with payment still pending. Mike confirms the time before anyone is charged."}
         {result.checkoutUrl ? " Continue to checkout." : ""}
       </p>
     );
@@ -328,18 +328,21 @@ export function BookingForm({
   configured,
   plans,
   blocks = [],
+  membershipIds,
 }: {
   configured: boolean;
   plans?: { id: string; label: string }[];
   blocks?: ScheduleBlock[];
+  membershipIds?: string[];
 }) {
   const choices = plans ?? feePlans.map((plan) => ({ id: plan.id, label: plan.label }));
+  const planIds = membershipIds ?? memberships.map((tier) => tier.id);
   const [onBehalf, setOnBehalf] = useState(false);
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
   const [addressReset, setAddressReset] = useState(0);
   const { errors, result, pending, onSubmit } = useForm(
-    (raw) => validateBooking(raw, { feeIds: choices.map((plan) => plan.id), blocks }),
+    (raw) => validateBooking(raw, { feeIds: choices.map((plan) => plan.id), membershipIds: planIds, blocks }),
     submitBooking,
     () => {
       setOnBehalf(false);
@@ -397,6 +400,9 @@ export function BookingForm({
           </select>
         </Field>
       </div>
+      <p className="text-sm leading-6 text-muted">
+        The Lineup, The Rotation, and The Residence put this visit on that membership and on the calendar. Later visits use the same email. A single house call stays off a membership, and the calendar still holds its time.
+      </p>
       <EligibilityBox error={errors.eligibilityConfirmed} />
       <label className="check-row text-sm leading-6" htmlFor="bookingOnBehalf">
         <input
@@ -465,9 +471,11 @@ export function BookingForm({
 export function MembershipForm({
   configured,
   plans,
+  blocks = [],
 }: {
   configured: boolean;
   plans?: { id: string; name: string; priceCents: number; cadence: string; cuts: string }[];
+  blocks?: ScheduleBlock[];
 }) {
   const choices =
     plans ??
@@ -482,7 +490,7 @@ export function MembershipForm({
   const [disability, setDisability] = useState("");
   const [addressReset, setAddressReset] = useState(0);
   const { errors, result, pending, onSubmit } = useForm(
-    (raw) => validateMembership(raw, { tierIds: choices.map((tier) => tier.id) }),
+    (raw) => validateMembership(raw, { tierIds: choices.map((tier) => tier.id), blocks }),
     submitMembership,
     () => {
       setVeteran("");
@@ -496,6 +504,7 @@ export function MembershipForm({
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
+      <MinToday id="firstVisitDate" />
       <Suspense fallback={null}>
         <QueryPrefill
           fields={[
@@ -516,6 +525,21 @@ export function MembershipForm({
           ))}
         </select>
       </Field>
+      <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4">
+        <legend className="px-2 text-[11px] uppercase tracking-[0.2em] text-gold">First visit</legend>
+        <p className="text-sm leading-6 text-muted">
+          This visit is held on the calendar and counts toward the plan. Later visits use the house-call form with this email.
+        </p>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Field label="Date" name="firstVisitDate" error={errors.firstVisitDate}>
+            <input {...inputProps("firstVisitDate", errors.firstVisitDate)} type="date" required />
+            <DateNote blocks={blocks} />
+          </Field>
+          <Field label="Time" name="firstVisitTime" error={errors.firstVisitTime}>
+            <input {...inputProps("firstVisitTime", errors.firstVisitTime)} type="time" required />
+          </Field>
+        </div>
+      </fieldset>
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Member name" name="fullName" error={errors.fullName}>
           <input {...inputProps("fullName", errors.fullName)} autoComplete="name" required />

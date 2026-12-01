@@ -5,6 +5,7 @@ export type ActionResult =
       ok: true;
       id: string;
       checkoutUrl: string | null;
+      detail?: string;
     }
   | {
       ok: false;

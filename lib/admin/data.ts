@@ -1,4 +1,5 @@
 import { createdInWeek, newYorkToday, weekBounds } from "@/lib/admin/dates";
+import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
 import {
@@ -185,17 +186,20 @@ export async function loadCalendar() {
   const [bookings, requests, blocks] = await Promise.all([loadBookings({}), loadRequests(), loadBlocks()]);
   const items = [
     ...bookings.rows
-      .filter((row) => ["confirmed", "scheduled", "dispatched"].includes(row.status) || row.scheduled_date)
-      .filter((row) => !["cancelled", "completed"].includes(row.status))
-      .map((row) => ({
-        id: row.id,
-        href: adminPath(`/bookings/${row.id}`),
-        title: row.client_name,
-        date: row.scheduled_date || row.requested_date,
-        start: (row.scheduled_time || row.requested_time || "").slice(0, 5),
-        end: "",
-        kind: "booking" as const,
-      })),
+      .filter((row) => onCalendar(row.status))
+      .flatMap((row) => {
+        const moment = visitMoment(row);
+        if (!moment.date || !moment.start) return [];
+        return [{
+          id: row.id,
+          href: adminPath(`/bookings/${row.id}`),
+          title: row.client_name,
+          date: moment.date,
+          start: moment.start,
+          end: moment.end,
+          kind: entryKind(row),
+        }];
+      }),
     ...requests.rows.flatMap((row) =>
       (row.slots ?? []).map((slot) => ({
         id: slot.id,

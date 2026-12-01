@@ -1,13 +1,18 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { addressColumns, formatAddress } from "@/lib/address";
 import { findRequestKind } from "@/content/requests";
 import { findFeePlan, findMembership } from "@/content/pricing";
 import { getPublicCatalog } from "@/lib/cms";
+import { deleteRow, insertFlexible, prepareMembershipVisit } from "@/lib/connect";
+import { loadDesk } from "@/lib/holds";
+import { newYorkToday } from "@/lib/admin/dates";
+import { scheduleRefusal } from "@/lib/schedule";
 import { eligibilityAttestation, site } from "@/content/site";
 import { startCheckout } from "@/lib/payments";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { NOT_CONFIGURED_MESSAGE, type ActionResult } from "@/lib/types";
+import { NOT_CONFIGURED_MESSAGE, type ActionResult, type FieldErrors } from "@/lib/types";
 import {
   validateBooking,
   validateEvent,
@@ -41,30 +46,51 @@ function received(): ActionResult {
   return { ok: true, id: "received", checkoutUrl: null };
 }
 
+function refreshDesk() {
+  revalidatePath("/admin");
+  revalidatePath("/admin/calendar");
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin/memberships");
+}
+
 async function insertRow(
   table: "bookings" | "membership_signups" | "event_inquiries" | "community_referrals" | "vendor_intakes",
   row: Record<string, unknown>,
-): Promise<ActionResult> {
+): Promise<ActionResult & { dropped?: string[] }> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return { ok: false, code: "not_configured", error: NOT_CONFIGURED_MESSAGE };
-  }
+  if (!supabase) return { ok: false, code: "not_configured", error: NOT_CONFIGURED_MESSAGE };
 
-  // The id is generated here so the confirmation can show it without a SELECT.
-  // RLS allows insert only. There is no public read policy.
-  const id = crypto.randomUUID();
-  const { error } = await supabase.from(table).insert({ id, ...row });
-  if (error) {
-    console.error(`Supabase insert failed for ${table}`, error.message);
+  const saved = await insertFlexible(supabase, table, row);
+  if (!saved.ok) {
     return {
       ok: false,
       code: "insert_failed",
-      error:
-        "We could not save this request. If Supabase is new, apply the migration in supabase/migrations and try again.",
+      error: "We could not save this request. If Supabase is new, apply the migration in supabase/migrations and try again.",
     };
   }
+  return { ok: true, id: saved.id, checkoutUrl: null, dropped: saved.dropped };
+}
 
-  return { ok: true, id, checkoutUrl: null };
+function refusalFields(field: "" | "date" | "time" | "email", message: string, booking: boolean): FieldErrors {
+  if (field === "time") return booking ? { requestedTime: message } : { firstVisitTime: message };
+  if (field === "email") return booking ? { clientEmail: message } : { email: message };
+  if (field === "date") return booking ? { requestedDate: message } : { firstVisitDate: message };
+  return {};
+}
+
+async function refuseOpenSlot(date: string, time: string, blocks: { startsOn: string; endsOn: string; kind: "blackout" | "available" }[]) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+  const desk = await loadDesk(supabase);
+  if (!desk.readable) return null;
+  const message = scheduleRefusal({
+    date,
+    time,
+    today: newYorkToday(),
+    blocks: desk.blocks.length ? desk.blocks : blocks,
+    holds: desk.holds,
+  });
+  return message;
 }
 
 export async function submitBooking(raw: unknown): Promise<ActionResult> {
@@ -85,8 +111,51 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
 
   const choice = catalog.feeChoices.find((item) => item.id === parsed.value.feePlan);
   const plan = choice ?? findFeePlan(parsed.value.feePlan);
-  const paymentMethod = parsed.value.paymentMethod;
-  const status = paymentMethod === "pending_card" ? "pending_payment" : "requested";
+  const membershipPlan = catalog.plans.find((item) => item.id === parsed.value.feePlan) ?? null;
+  const selfPayMembership = Boolean(membershipPlan) && !parsed.value.bookingOnBehalf;
+  let paymentMethod: "pending_card" | "invoice" | "voucher" | "membership" = parsed.value.paymentMethod;
+  let status = paymentMethod === "pending_card" ? "pending_payment" : "requested";
+  let membershipId: string | null = null;
+  let detail = "It is saved as a request with payment still pending. Mike confirms the time before anyone is charged.";
+  let prepared: Awaited<ReturnType<typeof prepareMembershipVisit>> | null = null;
+
+  if (selfPayMembership && membershipPlan) {
+    prepared = await prepareMembershipVisit({
+      email: parsed.value.clientEmail,
+      tier: {
+        id: membershipPlan.id,
+        name: membershipPlan.name,
+        cuts: membershipPlan.cuts,
+        priceCents: membershipPlan.priceCents,
+      },
+      today: newYorkToday(),
+      date: parsed.value.requestedDate,
+      time: parsed.value.requestedTime,
+      blocks: catalog.blocks,
+    });
+    if (!prepared.ok) {
+      return {
+        ok: false,
+        code: prepared.code,
+        error: prepared.error,
+        fieldErrors: refusalFields(prepared.field, prepared.error, true),
+      };
+    }
+    paymentMethod = "membership";
+    status = "requested";
+    membershipId = prepared.membershipId;
+    detail = prepared.detail;
+  } else {
+    const message = await refuseOpenSlot(parsed.value.requestedDate, parsed.value.requestedTime, catalog.blocks);
+    if (message) {
+      return {
+        ok: false,
+        code: "validation",
+        error: message,
+        fieldErrors: refusalFields(/time|overlap/i.test(message) ? "time" : "date", message, true),
+      };
+    }
+  }
 
   const bookingRow = {
     client_name: parsed.value.clientName,
@@ -112,15 +181,52 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     dispatched_from: DISPATCH_FROM,
     barber_name: site.barber,
   };
+  const supabase = getSupabaseAdmin();
+  let createdMembershipId: string | null = null;
+  if (prepared?.ok && prepared.action === "create" && membershipPlan && supabase) {
+    const membership = await insertRow("membership_signups", {
+      full_name: parsed.value.clientName,
+      email: parsed.value.clientEmail,
+      phone: parsed.value.clientPhone,
+      service_address: formatAddress(parsed.value),
+      service_county: parsed.value.serviceCounty,
+      tier_id: membershipPlan.id,
+      tier_name: membershipPlan.name,
+      price_cents: membershipPlan.priceCents,
+      household_notes: ["Opened from a house-call request.", parsed.value.notes].filter(Boolean).join("\n\n"),
+      status: "pending_payment",
+      eligibility_confirmed: true,
+      eligibility_basis: eligibilityAttestation,
+      demographic_category: parsed.value.demographicCategory,
+      service_location: "home",
+      visits_per_month: prepared.allowed,
+      ...addressColumns(parsed.value),
+      is_veteran: parsed.value.isVeteran,
+      has_disability: parsed.value.hasDisability,
+    });
+    if (!membership.ok) return membership;
+    createdMembershipId = membership.id;
+    membershipId = membership.id;
+  }
+
   const saved = await insertRow("bookings", {
     ...bookingRow,
+    ...(membershipId ? { membership_id: membershipId } : {}),
     ...addressColumns(parsed.value),
     is_veteran: parsed.value.isVeteran,
     has_disability: parsed.value.hasDisability,
   });
   const stored = saved.ok ? saved : await insertRow("bookings", bookingRow);
+  if (!stored.ok) {
+    if (createdMembershipId && supabase) await deleteRow(supabase, "membership_signups", createdMembershipId);
+    return stored;
+  }
+  if (stored.dropped?.includes("membership_id")) {
+    detail = "The visit is saved. Apply supabase/migrations/20261201120000_membership_visits.sql so it stays attached to the membership.";
+  }
+  refreshDesk();
 
-  if (!stored.ok || paymentMethod !== "pending_card") return stored;
+  if (paymentMethod !== "pending_card") return { ...stored, detail };
 
   const checkout = await startCheckout({
     kind: "booking",
@@ -130,12 +236,12 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     customerEmail: parsed.value.clientEmail,
   });
 
-  return { ...stored, checkoutUrl: checkout.url };
+  return { ...stored, checkoutUrl: checkout.url, detail };
 }
 
 export async function submitMembership(raw: unknown): Promise<ActionResult> {
   const catalog = await getPublicCatalog();
-  const parsed = validateMembership(raw, { tierIds: catalog.plans.map((plan) => plan.id) });
+  const parsed = validateMembership(raw, { tierIds: catalog.plans.map((plan) => plan.id), blocks: catalog.blocks });
   if (!parsed.ok) {
     return {
       ok: false,
@@ -149,10 +255,29 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
   const published = catalog.plans.find((plan) => plan.id === parsed.value.tierId);
   const fallbackTier = findMembership(parsed.value.tierId);
   const tier = published
-    ? { id: published.id, name: published.name, priceMonthlyCents: published.priceCents }
-    : fallbackTier;
+    ? { id: published.id, name: published.name, priceMonthlyCents: published.priceCents, cuts: published.cuts }
+    : fallbackTier
+      ? { ...fallbackTier, cuts: fallbackTier.cuts }
+      : null;
   if (!tier) {
     return { ok: false, code: "validation", error: "Choose a membership.", fieldErrors: { tierId: "Choose a membership." } };
+  }
+
+  const prepared = await prepareMembershipVisit({
+    email: parsed.value.email,
+    tier: { id: tier.id, name: tier.name, cuts: tier.cuts, priceCents: tier.priceMonthlyCents },
+    today: newYorkToday(),
+    date: parsed.value.firstVisitDate,
+    time: parsed.value.firstVisitTime,
+    blocks: catalog.blocks,
+  });
+  if (!prepared.ok) {
+    return {
+      ok: false,
+      code: prepared.code,
+      error: prepared.error,
+      fieldErrors: refusalFields(prepared.field, prepared.error, false),
+    };
   }
 
   const locationLine = "Service location: In my home";
@@ -177,33 +302,76 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     eligibility_confirmed: true,
     eligibility_basis: eligibilityAttestation,
   };
-  const saved = await insertRow("membership_signups", {
-    ...shared,
-    demographic_category: null,
-    service_location: "home",
+  const supabase = getSupabaseAdmin();
+  let membershipId = prepared.membershipId;
+  let createdMembershipId: string | null = null;
+  if (prepared.action !== "use") {
+    const saved = await insertRow("membership_signups", {
+      ...shared,
+      demographic_category: null,
+      service_location: "home",
+      visits_per_month: prepared.allowed,
+      ...addressColumns(parsed.value),
+      is_veteran: parsed.value.isVeteran,
+      has_disability: parsed.value.hasDisability,
+    });
+    const stored = saved.ok
+      ? saved
+      : await insertRow("membership_signups", {
+          ...shared,
+          demographic_category: "prefer_not_to_say",
+          service_location: "home",
+          visits_per_month: prepared.allowed,
+        });
+    if (!stored.ok) return stored;
+    membershipId = stored.id;
+    createdMembershipId = stored.id;
+  }
+
+  const visit = await insertRow("bookings", {
+    client_name: parsed.value.fullName,
+    client_phone: parsed.value.phone,
+    client_email: parsed.value.email,
+    requested_date: parsed.value.firstVisitDate,
+    requested_time: parsed.value.firstVisitTime,
+    service_address: formatAddress(parsed.value),
+    service_county: parsed.value.serviceCounty,
+    demographic_category: "prefer_not_to_say",
+    fee_plan: tier.name,
+    fee_cents: tier.priceMonthlyCents,
+    status: "requested",
+    eligibility_confirmed: true,
+    eligibility_basis: eligibilityAttestation,
+    booking_on_behalf: false,
+    payment_method: "membership",
+    notes: withPersonNotes("First visit for the membership.", parsed.value.isVeteran, parsed.value.hasDisability),
+    dispatched_from: DISPATCH_FROM,
+    barber_name: site.barber,
+    ...(membershipId ? { membership_id: membershipId } : {}),
     ...addressColumns(parsed.value),
     is_veteran: parsed.value.isVeteran,
     has_disability: parsed.value.hasDisability,
   });
-  const stored = saved.ok
-    ? saved
-    : await insertRow("membership_signups", {
-        ...shared,
-        demographic_category: "prefer_not_to_say",
-        service_location: "home",
-      });
+  if (!visit.ok) {
+    if (createdMembershipId && supabase) await deleteRow(supabase, "membership_signups", createdMembershipId);
+    return visit;
+  }
 
-  if (!stored.ok) return stored;
+  let detail = prepared.detail;
+  if (visit.dropped?.includes("membership_id")) {
+    detail = "The membership and the first visit are saved. Apply supabase/migrations/20261201120000_membership_visits.sql so the calendar can keep them together.";
+  }
+  refreshDesk();
+  if (prepared.action === "use") return { ok: true, id: visit.id, checkoutUrl: null, detail };
 
   const checkout = await startCheckout({
     kind: "membership",
-    referenceId: stored.id,
+    referenceId: membershipId || visit.id,
     amountCents: tier.priceMonthlyCents,
     description: `${tier.name} membership`,
     customerEmail: parsed.value.email,
   });
-
-  return { ...stored, checkoutUrl: checkout.url };
+  return { ok: true, id: visit.id, checkoutUrl: checkout.url, detail };
 }
 
 export async function submitEvent(raw: unknown): Promise<ActionResult> {

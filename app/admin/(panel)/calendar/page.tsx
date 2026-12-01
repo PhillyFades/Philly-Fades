@@ -7,6 +7,7 @@ import { Warning } from "@/components/admin/ui";
 import { deleteBlock, saveBlock } from "@/lib/admin/actions";
 import { loadCalendar } from "@/lib/admin/data";
 import { newYorkToday } from "@/lib/admin/dates";
+import type { ScheduleBlock } from "@/lib/availability";
 
 export default function CalendarPage() {
   return (
@@ -16,13 +17,21 @@ export default function CalendarPage() {
   );
 }
 
+function toBlock(block: { starts_on: string; ends_on: string; kind: string }): ScheduleBlock {
+  return {
+    startsOn: block.starts_on,
+    endsOn: block.ends_on,
+    kind: block.kind === "available" ? "available" : "blackout",
+  };
+}
+
 async function Calendar() {
   const { items, blocks, warning } = await loadCalendar();
   return (
     <>
       <PageHeading
         title="Calendar"
-        lede="Scheduled house calls and 4-hour event slots. Click a block to open the record."
+        lede="House calls, membership visits, and 4-hour event slots share this calendar. A closed day here is closed on the public forms."
         action={
           <EditDrawer title="Add dates" trigger="+ Dates" tone="primary">
             <AdminForm action={saveBlock} submitLabel="Add dates">
@@ -46,7 +55,7 @@ async function Calendar() {
         }
       />
       <Warning message={warning} />
-      <CalendarBoard items={items} initialDate={newYorkToday()} />
+      <CalendarBoard items={items} initialDate={newYorkToday()} blocks={blocks.map(toBlock)} />
       <h2 className="mb-2 mt-8 font-display text-xl leading-none">Availability and blackout dates</h2>
       <p className="mb-3 max-w-2xl text-sm leading-5 text-muted">
         A blackout closes those days on the public date pickers. If you add any available window, visits can only be requested inside those windows.

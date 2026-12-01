@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminPath } from "@/lib/admin/path";
@@ -17,6 +18,7 @@ export type AdminSession = {
 
 export async function requireAdmin(): Promise<AdminSession> {
   if (adminPreviewEnabled()) {
+    await connection();
     return {
       preview: true,
       email: "michaelwwebb2292@gmail.com",
