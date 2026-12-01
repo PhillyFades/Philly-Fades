@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MembershipGrid } from "@/components/Offers";
-import { VanStage } from "@/components/VanStage";
 import { Button, Container, Eyebrow, Gold, IconTile, Section } from "@/components/ui";
 import { communityLinks, howItWorks, site, van } from "@/content/site";
 import { formatDollars } from "@/content/pricing";
@@ -70,27 +69,6 @@ export default async function HomePage() {
           ))}
         </Container>
       </section>
-
-      <Section id="van">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr]">
-          <div>
-            <Eyebrow>The van</Eyebrow>
-            <h2 className="mt-3 font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
-              The door stays <Gold>open</Gold>.
-            </h2>
-            <p className="mt-5 text-lg leading-[1.6] text-muted">
-              A model of the Philly Fades Buzz Boxx, so you can turn it and look at the chair. The photograph above is the
-              picture of the van. House calls happen in the home. The van is for events.
-            </p>
-            <div className="mt-8">
-              <Button href="/events" variant="ghost">
-                See events
-              </Button>
-            </div>
-          </div>
-          <VanStage />
-        </div>
-      </Section>
 
       <Section id="memberships">
         <Eyebrow>Memberships</Eyebrow>
