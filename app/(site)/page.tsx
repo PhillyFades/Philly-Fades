@@ -33,6 +33,7 @@ export default async function HomePage() {
           alt={van.alt}
           fill
           priority
+          unoptimized
           className="object-cover object-[38%_center]"
           sizes="100vw"
         />

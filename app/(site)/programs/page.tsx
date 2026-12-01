@@ -77,6 +77,7 @@ export default async function ProgramsPage() {
           src={van.src}
           alt={van.alt}
           fill
+          unoptimized
           className="object-cover object-[38%_center]"
           sizes="100vw"
         />

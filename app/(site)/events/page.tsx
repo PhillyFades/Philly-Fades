@@ -47,6 +47,7 @@ export default async function EventsPage({
           alt={van.alt}
           fill
           priority
+          unoptimized
           className="object-cover object-[38%_center]"
           sizes="100vw"
         />
@@ -133,6 +134,7 @@ export default async function EventsPage({
               src={van.src}
               alt={van.alt}
               fill
+              unoptimized
               className="object-cover object-[38%_center]"
               sizes="(min-width: 1024px) 55vw, 100vw"
             />
