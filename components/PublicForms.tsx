@@ -3,7 +3,14 @@ import { getPublicCatalog } from "@/lib/cms";
 
 export async function HouseCallForm({ configured }: { configured: boolean }) {
   const catalog = await getPublicCatalog();
-  return <BookingForm configured={configured} plans={catalog.feeChoices} blocks={catalog.blocks} />;
+  return (
+    <BookingForm
+      configured={configured}
+      plans={catalog.feeChoices}
+      blocks={catalog.blocks}
+      membershipIds={catalog.plans.map((plan) => plan.id)}
+    />
+  );
 }
 
 export async function MembershipIntake({ configured }: { configured: boolean }) {
@@ -18,6 +25,7 @@ export async function MembershipIntake({ configured }: { configured: boolean }) 
         cadence: plan.cadence,
         cuts: plan.cuts,
       }))}
+      blocks={catalog.blocks}
     />
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useDrawerClose } from "@/components/admin/drawer";
 import type { AdminResult } from "@/lib/admin/actions";
@@ -25,6 +26,7 @@ export function AdminForm({
   const [toast, setToast] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, setPending] = useState(false);
   const closeDrawer = useDrawerClose();
+  const router = useRouter();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,6 +35,7 @@ export function AdminForm({
     const result = await action(new FormData(event.currentTarget));
     setPending(false);
     setToast(result);
+    if (result.ok) router.refresh();
     if (result.ok && closeDrawer) window.setTimeout(closeDrawer, 600);
   }
 

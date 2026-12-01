@@ -2,10 +2,25 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { plusFourHours } from "@/lib/admin/dates";
-import { requireAdmin } from "@/lib/admin/guard";
+import { eligibilityAttestation, site } from "@/content/site";
+import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
+import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
-import { clearSampleRecords } from "@/lib/admin/sample";
+import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
+import { insertFlexible, saveGoogleEvent } from "@/lib/connect";
+import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
+import { loadDesk } from "@/lib/holds";
+import type { ScheduleBlock } from "@/lib/availability";
+import {
+  monthUsage,
+  onCalendar,
+  scheduleRefusal,
+  visitMoment,
+  visitsAllowed,
+  visitsForMember,
+  type TimeHold,
+  type VisitStamp,
+} from "@/lib/schedule";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export type AdminResult = { ok: boolean; message: string };
@@ -37,19 +52,44 @@ export async function saveBooking(formData: FormData): Promise<AdminResult> {
   const id = text(formData, "id", 80);
   const status = text(formData, "status", 40);
   if (!bookingStatuses.has(status)) return { ok: false, message: "Choose a status." };
+  const scheduledDate = text(formData, "scheduled_date", 10);
+  const scheduledTime = text(formData, "scheduled_time", 8).slice(0, 5);
+  if (status !== "cancelled" && status !== "completed" && (scheduledDate || scheduledTime)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate) || !scheduledTime) {
+      return { ok: false, message: "Set both the date and the time so the calendar can hold the visit." };
+    }
+    const clash = await holdRefusal(current, { date: scheduledDate, time: scheduledTime, exceptId: id });
+    if (clash) return { ok: false, message: clash };
+    const allowance = await membershipAllowance(current, id, scheduledDate);
+    if (allowance) return { ok: false, message: allowance };
+  }
   if (current.preview) return { ok: true, message: "Saved" };
+  const { data: before } = await current.supabase!.from("bookings").select("*").eq("id", id).maybeSingle();
   const { error } = await current.supabase!.from("bookings").update({
     status,
-    scheduled_date: text(formData, "scheduled_date", 10) || null,
-    scheduled_time: text(formData, "scheduled_time", 8) || null,
+    scheduled_date: scheduledDate || null,
+    scheduled_time: scheduledTime || null,
     internal_notes: text(formData, "internal_notes"),
   }).eq("id", id);
   if (error) return { ok: false, message: error.message };
+  let note = "";
+  if (before) {
+    const earlier = visitMoment(before);
+    const google = await syncVisit(noticeFromBooking({
+      ...before,
+      status,
+      scheduled_date: scheduledDate || null,
+      scheduled_time: scheduledTime || null,
+    }), { status: before.status, date: earlier.date, time: earlier.start });
+    await saveGoogleEvent(current.supabase!, id, google);
+    note = googleAdminNote(google);
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/bookings");
   revalidatePath(`/admin/bookings/${id}`);
   revalidatePath("/admin/calendar");
-  return { ok: true, message: "Saved" };
+  revalidatePath("/admin/memberships");
+  return { ok: true, message: `Saved${note}` };
 }
 
 export async function saveMembership(formData: FormData): Promise<AdminResult> {
@@ -96,6 +136,8 @@ export async function addSlot(formData: FormData): Promise<AdminResult> {
   const start = text(formData, "start_time", 8);
   const end = plusFourHours(start);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(slotDate) || !end) return { ok: false, message: "Choose a date and start time." };
+  const clash = await holdRefusal(current, { date: slotDate, time: start.slice(0, 5), end });
+  if (clash) return { ok: false, message: clash };
   if (current.preview) return { ok: true, message: "Slot added" };
   const { error } = await current.supabase!.from("request_slots").insert({
     inquiry_id: inquiryId,
@@ -151,6 +193,186 @@ export async function deleteBlock(formData: FormData): Promise<AdminResult> {
   refreshSite();
   revalidatePath("/admin/calendar");
   return { ok: true, message: "Removed" };
+}
+
+export async function scheduleMembershipVisit(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  const date = text(formData, "visit_date", 10);
+  const time = text(formData, "visit_time", 8).slice(0, 5);
+  const member = await membershipRow(current, id);
+  if (!member) return { ok: false, message: "That membership is not on file." };
+  const linked = visitsForMember({ id: member.id, email: member.email }, await visitStamps(current));
+  const used = monthUsage(linked, date).used;
+  const allowed = visitsAllowed(member.tier_id, null, member.visits_per_month);
+  const refusal = await holdRefusal(current, {
+    date,
+    time,
+    member: { status: member.status, tierName: member.tier_name, used, allowed },
+  });
+  if (refusal) return { ok: false, message: refusal };
+  if (current.preview) return { ok: true, message: "That time is open. Preview does not save visits." };
+  const saved = await insertFlexible(current.supabase!, "bookings", {
+    client_name: member.full_name,
+    client_phone: member.phone,
+    client_email: member.email,
+    requested_date: date,
+    requested_time: time,
+    scheduled_date: date,
+    scheduled_time: time,
+    service_address: member.service_address,
+    address_line1: member.address_line1,
+    address_line2: member.address_line2,
+    city: member.city,
+    state: member.state,
+    zip: member.zip,
+    service_county: member.service_county,
+    demographic_category: member.demographic_category || "prefer_not_to_say",
+    fee_plan: member.tier_name,
+    fee_cents: member.price_cents,
+    status: "scheduled",
+    eligibility_confirmed: true,
+    eligibility_basis: member.eligibility_basis || eligibilityAttestation,
+    booking_on_behalf: false,
+    payment_method: "membership",
+    notes: "Scheduled from the membership.",
+    membership_id: member.id,
+    dispatched_from: `${site.dispatchShop}, ${site.dispatchAddress}`,
+    barber_name: site.barber,
+    is_veteran: member.is_veteran,
+    has_disability: member.has_disability,
+  });
+  if (!saved.ok) return { ok: false, message: saved.error };
+  const google = await syncVisit(noticeFromBooking({
+    id: saved.id,
+    client_name: member.full_name,
+    client_phone: member.phone,
+    client_email: member.email,
+    requested_date: date,
+    requested_time: time,
+    scheduled_date: date,
+    scheduled_time: time,
+    service_address: member.service_address,
+    fee_plan: member.tier_name,
+    status: "scheduled",
+    payment_method: "membership",
+    membership_id: member.id,
+  }));
+  await saveGoogleEvent(current.supabase!, saved.id, google);
+  revalidatePath("/admin/calendar");
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin/memberships");
+  revalidatePath(`/admin/memberships/${member.id}`);
+  const linkedNote = saved.dropped.includes("membership_id")
+    ? "Visit saved. Apply the membership migration so it stays on this plan."
+    : "Visit added to the calendar.";
+  return { ok: true, message: `${linkedNote}${googleAdminNote(google)}` };
+}
+
+async function holdRefusal(
+  current: AdminSession,
+  input: {
+    date: string;
+    time: string;
+    end?: string;
+    exceptId?: string;
+    member?: { status: string; tierName: string; used: number; allowed: number } | null;
+  },
+) {
+  const schedule = await scheduleSnapshot(current);
+  return scheduleRefusal({
+    date: input.date,
+    time: input.time,
+    end: input.end,
+    today: newYorkToday(),
+    blocks: schedule.blocks,
+    holds: schedule.holds,
+    exceptId: input.exceptId,
+    member: input.member,
+  });
+}
+
+async function membershipAllowance(current: AdminSession, bookingId: string, date: string) {
+  const stamps = await visitStamps(current);
+  const visit = stamps.find((item) => item.id === bookingId);
+  if (!visit || (visit.paymentMethod !== "membership" && !visit.membershipId)) return null;
+  if (visit.date.slice(0, 7) === date.slice(0, 7)) return null;
+  const members = current.preview || !current.supabase ? sampleMemberships() : await liveMembers(current);
+  const member = members.find((item) => item.id === visit.membershipId) || members.find((item) => item.email.trim().toLowerCase() === visit.email.trim().toLowerCase());
+  if (!member) return null;
+  const linked = visitsForMember({ id: member.id, email: member.email }, stamps).filter((item) => item.id !== bookingId);
+  const used = monthUsage(linked, date).used;
+  return scheduleRefusal({
+    date,
+    time: "12:00",
+    today: "2000-01-01",
+    blocks: [],
+    holds: [],
+    member: {
+      status: member.status,
+      tierName: member.tier_name,
+      used,
+      allowed: visitsAllowed(member.tier_id, null, member.visits_per_month),
+    },
+  });
+}
+
+async function scheduleSnapshot(current: AdminSession): Promise<{ holds: TimeHold[]; blocks: ScheduleBlock[] }> {
+  if (current.preview || !current.supabase) {
+    const holds = [
+      ...sampleBookings().flatMap((row) => {
+        if (!onCalendar(row.status)) return [];
+        const moment = visitMoment(row);
+        return moment.date && moment.start ? [{ id: row.id, date: moment.date, start: moment.start, end: moment.end }] : [];
+      }),
+      ...sampleRequests().flatMap((row) =>
+        row.slots.map((slot) => ({
+          id: slot.id,
+          date: slot.slot_date,
+          start: slot.start_time.slice(0, 5),
+          end: slot.end_time.slice(0, 5),
+        })),
+      ),
+    ];
+    return {
+      holds,
+      blocks: sampleBlocks().map((block) => ({ startsOn: block.starts_on, endsOn: block.ends_on, kind: block.kind })),
+    };
+  }
+  const desk = await loadDesk(current.supabase);
+  return { holds: desk.holds, blocks: desk.blocks };
+}
+
+async function visitStamps(current: AdminSession): Promise<VisitStamp[]> {
+  if (current.preview || !current.supabase) {
+    return sampleBookings().map((row) => {
+      const moment = visitMoment(row);
+      return {
+        id: row.id,
+        membershipId: row.membership_id,
+        email: row.client_email || "",
+        paymentMethod: row.payment_method,
+        status: row.status,
+        date: moment.date,
+        time: moment.start,
+      };
+    });
+  }
+  const desk = await loadDesk(current.supabase);
+  return desk.visits;
+}
+
+type MemberFile = ReturnType<typeof sampleMemberships>[number];
+
+async function membershipRow(current: AdminSession, id: string): Promise<MemberFile | null> {
+  if (current.preview || !current.supabase) return sampleMemberships().find((row) => row.id === id) ?? null;
+  const { data } = await current.supabase.from("membership_signups").select("*").eq("id", id).maybeSingle();
+  return (data as MemberFile | null) ?? null;
+}
+
+async function liveMembers(current: AdminSession) {
+  const { data } = await current.supabase!.from("membership_signups").select("*").limit(300);
+  return (data ?? []) as MemberFile[];
 }
 
 export async function savePlan(formData: FormData): Promise<AdminResult> {

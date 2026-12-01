@@ -63,7 +63,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
               </div>
               <dl className="mt-3 space-y-2">
                 <Fact label="When" value={when.primary} note={when.note} />
-                <Fact label="What" value={row.fee_plan} />
+                <Fact label="What" value={row.membership_id || row.payment_method === "membership" ? `${row.fee_plan} · Membership` : row.fee_plan} />
                 <Fact label="Where" value={place.line} />
               </dl>
             </RecordCard>

@@ -4,6 +4,7 @@ import { memberships } from "@/content/pricing";
 import { eligibilityAttestation, site } from "@/content/site";
 import { copyFallbacks } from "@/lib/cms";
 import { newYorkToday } from "@/lib/admin/dates";
+import { missingColumnName } from "@/lib/rows";
 import { revalidatePath, updateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -65,9 +66,8 @@ function address(line1: string, city: string, zip: string, line2?: string) {
 export function sampleBookings() {
   const home = address("410 Sample Street", "Philadelphia", "19121", "Apt 2");
   const west = address("88 Sample Avenue", "Philadelphia", "19130");
-  const montco = address("12 Sample Road", "Norristown", "19401");
+  const memberHome = address("50 Sample Road", "Wynnewood", "19096");
   const chester = address("7 Sample Lane", "West Chester", "19380");
-  const north = address("220 Sample Court", "Philadelphia", "19132");
   const south = address("15 Sample Place", "Philadelphia", "19145");
   const done = address("3 Sample Way", "Ardmore", "19003");
   return [
@@ -78,7 +78,7 @@ export function sampleBookings() {
       client_phone: "215-555-0101",
       client_email: "new.request@example.com",
       requested_date: shift(3),
-      requested_time: "11:00",
+      requested_time: "15:00",
       ...home,
       service_county: "Philadelphia",
       demographic_category: "senior_homebound",
@@ -136,14 +136,14 @@ export function sampleBookings() {
     {
       id: SAMPLE_BOOKING_IDS[2],
       created_at: stamped(-2),
-      client_name: "Sample confirmed visit",
-      client_phone: "215-555-0103",
-      client_email: "confirmed.visit@example.com",
+      client_name: "Sample active member",
+      client_phone: "610-555-0112",
+      client_email: "active.member@example.com",
       requested_date: shift(2),
       requested_time: "13:00",
-      ...north,
-      service_county: "Philadelphia",
-      demographic_category: "veteran",
+      ...memberHome,
+      service_county: "Montgomery",
+      demographic_category: "general",
       fee_plan: "The Lineup · $150/mo",
       fee_cents: 15000,
       status: "confirmed",
@@ -155,8 +155,9 @@ export function sampleBookings() {
       referrer_role: null,
       referrer_contact: null,
       payment_method: "membership",
-      notes: "Sample record. Afternoon only.",
-      internal_notes: "Sample. Veteran, first visit.",
+      notes: "Sample record. This visit is on The Lineup.",
+      internal_notes: "Sample. Counts as the monthly visit.",
+      membership_id: SAMPLE_MEMBERSHIP_IDS[1],
       dispatched_from: dispatch,
       barber_name: site.barber,
       scheduled_date: shift(2),
@@ -167,16 +168,16 @@ export function sampleBookings() {
     {
       id: SAMPLE_BOOKING_IDS[3],
       created_at: stamped(-3),
-      client_name: "Sample scheduled visit",
-      client_phone: "484-555-0104",
-      client_email: "scheduled.visit@example.com",
+      client_name: "Sample pending member",
+      client_phone: "215-555-0111",
+      client_email: "pending.member@example.com",
       requested_date: shift(1),
       requested_time: "10:00",
-      ...montco,
-      service_county: "Montgomery",
-      demographic_category: "sensory_developmental",
-      fee_plan: "The Residence · $450/mo",
-      fee_cents: 45000,
+      ...home,
+      service_county: "Philadelphia",
+      demographic_category: "senior_homebound",
+      fee_plan: "The Rotation · $275/mo",
+      fee_cents: 27500,
       status: "scheduled",
       eligibility_confirmed: true,
       eligibility_basis: basis,
@@ -186,14 +187,15 @@ export function sampleBookings() {
       referrer_role: null,
       referrer_contact: null,
       payment_method: "membership",
-      notes: "Sample record. Quiet room, one person at a time.",
-      internal_notes: "Sample. On tomorrow's route.",
+      notes: "Sample record. First visit for the pending membership.",
+      internal_notes: "Sample. On the calendar for The Rotation.",
+      membership_id: SAMPLE_MEMBERSHIP_IDS[0],
       dispatched_from: dispatch,
       barber_name: site.barber,
       scheduled_date: shift(1),
       scheduled_time: "10:00",
       is_veteran: false,
-      has_disability: "yes",
+      has_disability: "no",
     },
     {
       id: SAMPLE_BOOKING_IDS[4],
@@ -288,7 +290,7 @@ export function sampleBookings() {
       is_veteran: null,
       has_disability: null,
     },
-  ];
+  ].map((row) => ({ membership_id: null as string | null, ...row }));
 }
 
 export function sampleMemberships() {
@@ -311,8 +313,9 @@ export function sampleMemberships() {
       price_cents: 27500,
       demographic_category: "senior_homebound",
       status: "pending",
+      visits_per_month: 2,
       household_notes: "Sample record. In the home. Safe to delete.",
-      admin_notes: "Sample. Waiting on the first visit date.",
+      admin_notes: "Sample. The first visit is on the calendar.",
       eligibility_confirmed: true,
       eligibility_basis: basis,
       service_location: "home",
@@ -337,8 +340,9 @@ export function sampleMemberships() {
       price_cents: 15000,
       demographic_category: "general",
       status: "active",
-      household_notes: "Sample record. Second Tuesday.",
-      admin_notes: "Sample. Active plan.",
+      visits_per_month: 1,
+      household_notes: "Sample record. The December visit is on the calendar.",
+      admin_notes: "Sample. Active plan. One visit this month.",
       eligibility_confirmed: true,
       eligibility_basis: basis,
       service_location: "home",
@@ -363,8 +367,9 @@ export function sampleMemberships() {
       price_cents: 45000,
       demographic_category: "prefer_not_to_say",
       status: "paused",
+      visits_per_month: 4,
       household_notes: "Sample record. Pause until January.",
-      admin_notes: "Sample. Paused at their request.",
+      admin_notes: "Sample. Paused at their request. No visit until it is active.",
       eligibility_confirmed: true,
       eligibility_basis: basis,
       service_location: "home",
@@ -464,10 +469,10 @@ export function sampleBlocks() {
   return [
     {
       id: SAMPLE_BLOCK_ID,
-      starts_on: shift(-3),
-      ends_on: shift(-2),
+      starts_on: shift(7),
+      ends_on: shift(7),
       kind: "blackout" as const,
-      note: "Sample blackout. Safe to delete.",
+      note: "Sample blackout. The calendar and the booking form both close this day.",
     },
   ];
 }
@@ -530,16 +535,13 @@ function sampleSettings() {
   };
 }
 
-const missingColumn = /could not find the '([^']+)' column|column "([^"]+)" of relation/i;
-
 async function insertFlexible(supabase: SupabaseClient, table: string, rows: Record<string, unknown>[], onConflict = "id") {
   for (const row of rows) {
-    let current = { ...row };
+    const current = { ...row };
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const { error } = await supabase.from(table).upsert(current, { onConflict, ignoreDuplicates: true });
       if (!error) break;
-      const match = missingColumn.exec(error.message);
-      const column = match?.[1] || match?.[2];
+      const column = missingColumnName(error.message);
       if (column && column in current) {
         delete current[column];
         continue;
