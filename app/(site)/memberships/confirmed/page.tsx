@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { connection } from "next/server";
+import { Suspense } from "react";
 import { Container, PageHero } from "@/components/ui";
 
 export const metadata = {
@@ -7,20 +7,49 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function MembershipConfirmedPage({
+export default function MembershipConfirmedPage({
   searchParams,
 }: {
   searchParams: Promise<{ session_id?: string }>;
 }) {
-  await connection();
+  return (
+    <Suspense
+      fallback={
+        <ConfirmedBody
+          title="Checking the payment page."
+          body="The membership updates when Stripe confirms the charge. Mike still confirms the visit time. This page does not start the plan by itself."
+        />
+      }
+    >
+      <Confirmed searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Confirmed({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
   const params = await searchParams;
   const returned = Boolean(params.session_id);
   return (
-    <>
-      <PageHero eyebrow="Memberships" title={returned ? "Stripe has the payment." : "The payment page closed."}>
-        {returned
+    <ConfirmedBody
+      title={returned ? "Stripe has the payment." : "The payment page closed."}
+      body={
+        returned
           ? "The membership updates when Stripe confirms the charge. Mike still confirms the visit time. This page does not start the plan by itself."
-          : "No charge was confirmed on this page. You can return to the membership request or open billing if a plan is already paid."}
+          : "No charge was confirmed on this page. You can return to the membership request or open billing if a plan is already paid."
+      }
+    />
+  );
+}
+
+function ConfirmedBody({ title, body }: { title: string; body: string }) {
+  return (
+    <>
+      <PageHero eyebrow="Memberships" title={title}>
+        {body}
       </PageHero>
       <section className="py-16">
         <Container className="max-w-3xl space-y-4 text-base leading-7 text-muted">

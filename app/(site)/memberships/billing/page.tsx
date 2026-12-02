@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Membership billing",
-  "Cancel a Buzz Boxx PXV membership or update the card. Cancellation is online and stops the next monthly charge.",
+  "Cancel a Philly Fades Buzz Boxx membership or update the card. Cancellation is online and stops the next monthly charge.",
   "/memberships/billing",
 );
 
