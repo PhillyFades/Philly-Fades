@@ -42,7 +42,7 @@ async function EventsAdmin() {
                 </AdminForm>
               </div>
             </div>
-            <p className="mt-2 text-sm text-white">{item.event_date || "Date not set"}</p>
+            <p className="mt-2 text-sm text-[#1c1915]">{item.event_date || "Date not set"}</p>
             {item.location ? <p className="mt-1 line-clamp-1 text-sm text-muted">{item.location}</p> : null}
             <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted">{item.description}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">

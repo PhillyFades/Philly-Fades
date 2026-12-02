@@ -5,6 +5,8 @@ const paths = [
   "/",
   "/memberships",
   "/memberships/request",
+  "/memberships/terms",
+  "/memberships/billing",
   "/events",
   "/book",
   "/about",

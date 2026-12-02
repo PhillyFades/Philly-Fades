@@ -1,19 +1,19 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageHeading } from "@/components/admin/ui";
 
-export function PageHeading({ title, lede, action }: { title: string; lede?: string; action?: ReactNode }) {
+export { PageHeading };
+
+export function RecordName({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="font-display text-3xl leading-none">{title}</h1>
-        {lede ? <p className="mt-1.5 max-w-2xl text-sm leading-5 text-muted">{lede}</p> : null}
-      </div>
-      {action}
-    </div>
+    <Link href={href} className="font-display text-2xl leading-none tracking-tight text-[#1c1915] hover:text-[#8a5a12]">
+      {children}
+    </Link>
   );
 }
 
 export function RecordCard({ children }: { children: ReactNode }) {
-  return <article className="flex flex-col rounded-xl border border-white/10 bg-card p-3">{children}</article>;
+  return <article className="flex flex-col rounded-xl border border-[#e4dfd6] bg-white p-4">{children}</article>;
 }
 
 export function RecordGrid({ children }: { children: ReactNode }) {
@@ -28,19 +28,19 @@ export function ReadOnlyField({ label, value, wide }: { label: string; value?: R
   const empty = value == null || value === "";
   return (
     <div className={wide ? "col-span-2 lg:col-span-3" : "min-w-0"}>
-      <dt className="text-[10px] uppercase tracking-[0.14em] text-gold">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm leading-5 text-white">{empty ? "—" : value}</dd>
+      <dt className="text-xs text-[#6b645c]">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm leading-5 text-[#1c1915]">{empty ? "—" : value}</dd>
     </div>
   );
 }
 
 export function Badge({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "sun" | "muted" }) {
   const tones = {
-    gold: "border-gold/40 text-gold",
-    sun: "border-sun/40 text-sun",
-    muted: "border-white/15 text-muted",
+    gold: "bg-[#f3ead7] text-[#6a5428]",
+    sun: "bg-[#fff3cc] text-[#6b4e10]",
+    muted: "bg-[#f1efe9] text-[#6b645c]",
   };
-  return <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 export function AdminFields({ children }: { children: ReactNode }) {
@@ -53,7 +53,7 @@ export function AdminCheckRow({ children }: { children: ReactNode }) {
 
 export function AdminCheck({ name, label, defaultChecked }: { name: string; label: string; defaultChecked?: boolean }) {
   return (
-    <label className="inline-flex items-center gap-2 text-sm text-white">
+    <label className="inline-flex items-center gap-2 text-sm text-[#1c1915]">
       <input type="checkbox" name={name} defaultChecked={defaultChecked} />
       {label}
     </label>
@@ -99,7 +99,7 @@ export function AdminField({
   const widthClass = width === "narrow" ? "max-w-[9.5rem]" : "";
   const controlled = value !== undefined;
   return (
-    <label className={`block text-xs text-muted ${spanClass} ${widthClass}`}>
+    <label className={`block text-xs text-[#6b645c] ${spanClass} ${widthClass}`}>
       {label}
       {options ? (
         <select name={name} defaultValue={defaultValue == null ? "" : String(defaultValue)} required={required} className="mt-1">

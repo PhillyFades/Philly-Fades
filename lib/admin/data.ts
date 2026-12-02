@@ -1,4 +1,4 @@
-import { createdInWeek, newYorkToday, weekBounds } from "@/lib/admin/dates";
+import { createdInWeek, formatRange, formatWhen, newYorkToday, weekBounds } from "@/lib/admin/dates";
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
@@ -14,7 +14,10 @@ import { ensureSampleDesk, isSampleId, sampleBlocks, sampleBookings, sampleMembe
 const setupMessage =
   "Admin tables are not available yet. Apply supabase/migrations/20261115220000_admin.sql in the Supabase SQL editor, then sign in again.";
 
-export type BookingRow = ReturnType<typeof sampleBookings>[number];
+export type BookingRow = ReturnType<typeof sampleBookings>[number] & {
+  google_event_id?: string | null;
+  google_event_url?: string | null;
+};
 export type MembershipRow = ReturnType<typeof sampleMemberships>[number];
 export type RequestRow = ReturnType<typeof sampleRequests>[number];
 export type BlockRow = ReturnType<typeof sampleBlocks>[number];
@@ -55,7 +58,7 @@ export async function loadDashboard(): Promise<{
     return {
       email: session.email,
       mustChangePassword: session.mustChangePassword,
-      weekLabel: `${bounds.start} to ${bounds.end}`,
+      weekLabel: formatRange(bounds.start, bounds.end),
       counts: { bookings: bookings.length, memberships: memberships.length, requests: requests.length },
       upcoming: upcomingFrom(sampleBookings(), sampleRequests()),
       sample: false,
@@ -75,7 +78,7 @@ export async function loadDashboard(): Promise<{
   return {
     email: session.email,
     mustChangePassword: session.mustChangePassword,
-    weekLabel: `${bounds.start} to ${bounds.end}`,
+    weekLabel: formatRange(bounds.start, bounds.end),
     counts: {
       bookings: bookingRows.filter((row) => createdInWeek(row.created_at, bounds)).length,
       memberships: ((memberships.data ?? []) as { created_at: string }[]).filter((row) => createdInWeek(row.created_at, bounds)).length,
@@ -124,7 +127,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
   return [...visits, ...slots]
     .sort((a, b) => `${a.when}${a.time}`.localeCompare(`${b.when}${b.time}`))
     .slice(0, 8)
-    .map((row) => ({ href: row.href, title: row.title, when: `${row.when} ${row.time}`, status: row.status }));
+    .map((row) => ({ href: row.href, title: row.title, when: formatWhen(row.when, row.time), status: row.status }));
 }
 
 function matchesBooking(row: BookingRow, filters: { status?: string; from?: string; to?: string }) {
@@ -145,7 +148,7 @@ export async function loadBookings(filters: { status?: string; from?: string; to
   return { rows, warning: warn(result.error) };
 }
 
-export async function loadBooking(id: string) {
+export async function loadBooking(id: string): Promise<BookingRow | null> {
   const session = await db();
   if (session.preview) return sampleBookings().find((row) => row.id === id) ?? null;
   const { data } = await session.supabase!.from("bookings").select("*").eq("id", id).maybeSingle();

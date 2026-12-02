@@ -42,7 +42,7 @@ function CopyCard({ row }: { row: CopyRow }) {
           </AdminForm>
         </EditDrawer>
       </div>
-      <p className="mt-2 line-clamp-3 text-sm leading-5 text-white">{row.value}</p>
+      <p className="mt-2 line-clamp-3 text-sm leading-5 text-[#1c1915]">{row.value}</p>
     </RecordCard>
   );
 }

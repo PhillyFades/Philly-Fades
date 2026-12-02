@@ -2,9 +2,11 @@
 // Do not invent a number. Public pages use Instagram and the host shop instead.
 
 export const site = {
-  name: "Buzz Boxx PXV",
+  name: "Philly Fades Buzz Boxx",
+  nameLead: "Philly Fades",
+  nameAccent: "Buzz Boxx",
   legalName: "Philly Fades Haircuts LLC",
-  dba: "Philly Fades Haircuts LLC d/b/a Buzz Boxx PXV",
+  dba: "Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx",
   barber: "Mike Webb Jr",
   instagramUrl: "https://www.instagram.com/philly_fades_ig/",
   instagramHandle: "@philly_fades_ig",
@@ -27,10 +29,10 @@ export function siteUrl() {
     try {
       return new URL(raw).origin;
     } catch {
-      return "https://buzzboxxpxv.com";
+      return "https://phillyfadesbuzzboxx.com";
     }
   }
-  return "https://buzzboxxpxv.com";
+  return "https://phillyfadesbuzzboxx.com";
 }
 
 export const demographics = [
@@ -54,9 +56,9 @@ export const referrerRoles = [
 
 export const van = {
   src: "/images/mobile-van.jpg",
-  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open showing the barber chair inside",
+  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open, parked by the Ben Franklin Bridge and the Philadelphia skyline at sunset",
   width: 1024,
-  height: 683,
+  height: 682,
 } as const;
 
 export const eligibilityAttestation =
@@ -98,6 +100,6 @@ export const howItWorks = [
   {
     step: "04",
     title: "You know the plan",
-    body: "Before he leaves the shop you have the window, how payment works, and who will be home. Nothing is charged from the website.",
+    body: "Before he leaves the shop you have the window, how payment works, and who will be home. A membership is billed monthly on Stripe only after you accept the terms. A single house call is not charged on the website.",
   },
 ] as const;

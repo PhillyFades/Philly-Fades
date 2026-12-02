@@ -113,6 +113,54 @@ textarea::placeholder {
   color: #a3a3a3;
 }
 
+.admin-ui {
+  color-scheme: light;
+  background: #f4f1ea;
+  color: #1c1915;
+}
+
+.admin-ui .text-muted {
+  color: #6b645c;
+}
+
+.admin-ui .text-sun,
+.admin-ui .text-gold {
+  color: #8a5a12;
+}
+
+.admin-ui .bg-card,
+.admin-ui .bg-ink {
+  background-color: #ffffff;
+}
+
+.admin-ui .bg-white\/10 {
+  background-color: #e7eef6;
+}
+
+.admin-ui .border-white\/10,
+.admin-ui .border-white\/15,
+.admin-ui .border-white\/20,
+.admin-ui .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e4dfd6;
+}
+
+.admin-ui .hover\:bg-white\/5:hover {
+  background-color: #faf8f4;
+}
+
+.admin-ui .hover\:text-white:hover,
+.admin-ui .hover\:text-sun:hover {
+  color: #1c1915;
+}
+
+.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-ui select,
+.admin-ui textarea {
+  background: #ffffff;
+  color: #1c1915;
+  border-color: #e0dbd2;
+}
+
 .admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .admin-ui select {
   height: 36px;

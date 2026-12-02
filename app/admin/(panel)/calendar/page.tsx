@@ -8,6 +8,7 @@ import { deleteBlock, saveBlock } from "@/lib/admin/actions";
 import { loadCalendar } from "@/lib/admin/data";
 import { newYorkToday } from "@/lib/admin/dates";
 import type { ScheduleBlock } from "@/lib/availability";
+import { googleDeskLabel } from "@/lib/google";
 
 export default function CalendarPage() {
   return (
@@ -55,6 +56,7 @@ async function Calendar() {
         }
       />
       <Warning message={warning} />
+      <p className="mb-4 max-w-2xl text-sm leading-5 text-muted">{googleDeskLabel()}</p>
       <CalendarBoard items={items} initialDate={newYorkToday()} blocks={blocks.map(toBlock)} />
       <h2 className="mb-2 mt-8 font-display text-xl leading-none">Availability and blackout dates</h2>
       <p className="mb-3 max-w-2xl text-sm leading-5 text-muted">
@@ -66,7 +68,7 @@ async function Calendar() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Badge tone={block.kind === "blackout" ? "gold" : "sun"}>{block.kind}</Badge>
-                <p className="mt-2 text-sm text-white">
+                <p className="mt-2 text-sm text-[#1c1915]">
                   {block.starts_on} to {block.ends_on}
                 </p>
                 {block.note ? <p className="mt-1 text-sm text-muted">{block.note}</p> : null}

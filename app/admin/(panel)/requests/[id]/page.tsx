@@ -87,7 +87,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           row.slots.map((slot) => (
             <RecordCard key={slot.id}>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm text-white">
+                <p className="text-sm text-[#1c1915]">
                   {slot.slot_date} · {String(slot.start_time).slice(0, 5)}–{String(slot.end_time).slice(0, 5)}
                 </p>
                 <AdminForm action={deleteSlot} confirmText="Remove this slot?" submitLabel="Delete" tone="danger" compact>

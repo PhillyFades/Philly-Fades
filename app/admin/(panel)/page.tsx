@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
-import { StatusBadge, Warning } from "@/components/admin/ui";
+import { EmptyState, Notice, StatusBadge, Warning } from "@/components/admin/ui";
 import { removeSampleRecords } from "@/lib/admin/actions";
 import { dismissPasskeyPrompt } from "@/lib/admin/auth-actions";
 import { PROMPT_COOKIE } from "@/lib/admin/cookies";
@@ -24,62 +24,62 @@ async function Dashboard() {
   return (
     <>
       {data.mustChangePassword ? (
-        <p className="mb-4 rounded-xl border border-sun/50 bg-sun/10 px-3 py-2 text-sm leading-5 text-white">
-          When you have a minute, choose a password only you know.{" "}
-          <Link href={adminPath("/account")} className="text-sun underline decoration-sun decoration-2 underline-offset-4">
-            Update it on your account page.
+        <Notice>
+          Choose a password only you know.{" "}
+          <Link href={adminPath("/account")} className="font-medium text-[#8a5a12] underline underline-offset-4">
+            Open Account
           </Link>
-        </p>
+        </Notice>
       ) : null}
       {promptPasskey ? (
-        <div className="mb-4 rounded-xl border border-sun/50 bg-sun/10 px-3 py-2 text-sm leading-5 text-white">
+        <Notice>
           <p>
             This sign-in used a password from a device that is not remembered.{" "}
-            <Link href={adminPath("/account")} className="text-sun underline decoration-sun decoration-2 underline-offset-4">
+            <Link href={adminPath("/account")} className="font-medium text-[#8a5a12] underline underline-offset-4">
               Add a passkey
             </Link>
-            .
           </p>
           <form action={dismissPasskeyPrompt} className="mt-2">
-            <button type="submit" className="text-xs text-sun underline decoration-sun underline-offset-4">
+            <button type="submit" className="text-sm font-medium text-[#8a5a12] underline underline-offset-4">
               Dismiss
             </button>
           </form>
-        </div>
+        </Notice>
       ) : null}
-      <PageHeading title="This week" lede={`New requests from ${data.weekLabel}, America/New_York.`} />
+      <PageHeading title="This week" lede={`${data.weekLabel}. The numbers are new records. Coming up is the next visit.`} />
       {data.sample ? (
-        <div className="mb-4 rounded-xl border border-white/15 bg-card px-3 py-3 text-sm leading-5 text-white">
+        <Notice tone="plain">
           <p>These are sample records so you can open every screen. The names, phones, and emails are made up.</p>
           <form action={removeSampleRecords} className="mt-2">
-            <button type="submit" className="inline-flex min-h-11 items-center text-sun underline decoration-sun decoration-2 underline-offset-4">
+            <button type="submit" className="rounded-lg bg-[#1c1915] px-3 py-2 text-sm font-medium text-white">
               Remove sample records
             </button>
           </form>
-        </div>
+        </Notice>
       ) : null}
       <Warning message={data.warning} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {[
-          ["Bookings", data.counts.bookings, adminPath("/bookings")],
-          ["Memberships", data.counts.memberships, adminPath("/memberships")],
-          ["Event and program requests", data.counts.requests, adminPath("/requests")],
-        ].map(([label, count, href]) => (
-          <Link key={String(href)} href={String(href)} className="rounded-xl border border-white/10 bg-card p-3 hover:border-sun/50">
-            <p className="font-display text-4xl leading-none text-sun">{count}</p>
-            <p className="mt-1.5 text-sm text-white">{label}</p>
+          ["House calls", "New this week", data.counts.bookings, adminPath("/bookings")],
+          ["Memberships", "New this week", data.counts.memberships, adminPath("/memberships")],
+          ["Requests", "Events and programs", data.counts.requests, adminPath("/requests")],
+        ].map(([label, hint, count, href]) => (
+          <Link key={String(href)} href={String(href)} className="rounded-xl border border-[#e4dfd6] bg-white p-4 hover:border-[#1c1915]">
+            <p className="font-display text-4xl leading-none text-[#1c1915]">{count}</p>
+            <p className="mt-2 text-sm font-medium">{label}</p>
+            <p className="text-sm text-[#6b645c]">{hint}</p>
           </Link>
         ))}
       </div>
-      <h2 className="mb-4 mt-10 font-display text-2xl leading-none">Upcoming visits</h2>
+      <h2 className="mb-3 mt-8 font-display text-2xl leading-none">Coming up</h2>
       {data.upcoming.length ? (
-        <ul className="divide-y divide-white/10 rounded-2xl border border-white/10">
+        <ul className="divide-y divide-[#e4dfd6] overflow-hidden rounded-xl border border-[#e4dfd6] bg-white">
           {data.upcoming.map((item) => (
             <li key={`${item.href}-${item.when}`}>
-              <Link href={item.href} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-white/5">
+              <Link href={item.href} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#faf8f4]">
                 <span>
-                  <span className="block text-white">{item.title}</span>
-                  <span className="text-sm text-muted">{item.when}</span>
+                  <span className="block font-medium text-[#1c1915]">{item.title}</span>
+                  <span className="text-sm text-[#6b645c]">{item.when}</span>
                 </span>
                 <StatusBadge status={item.status} />
               </Link>
@@ -87,7 +87,7 @@ async function Dashboard() {
           ))}
         </ul>
       ) : (
-        <p className="text-muted">Nothing scheduled ahead of today.</p>
+        <EmptyState>Nothing is scheduled after today.</EmptyState>
       )}
     </>
   );

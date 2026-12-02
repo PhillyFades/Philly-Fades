@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { van } from "@/content/site";
+import { site, van } from "@/content/site";
 
 export function pageMeta(title: string, description: string, path: string): Metadata {
   return {
@@ -10,7 +10,7 @@ export function pageMeta(title: string, description: string, path: string): Meta
       title,
       description,
       url: path,
-      siteName: "Buzz Boxx PXV",
+      siteName: site.name,
       type: "website",
       images: [{ url: van.src, width: van.width, height: van.height, alt: van.alt }],
     },

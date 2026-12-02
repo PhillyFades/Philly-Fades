@@ -6,7 +6,6 @@ import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { Button, Container, Eyebrow, Gold, Section } from "@/components/ui";
 import { eventPartners, eventTypes } from "@/content/events";
 import { requestPath } from "@/content/requests";
-import { buzzBoxxInstagram } from "@/src/data/instagram";
 import { site, van } from "@/content/site";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
@@ -47,6 +46,7 @@ export default async function EventsPage({
           alt={van.alt}
           fill
           priority
+          unoptimized
           className="object-cover object-[38%_center]"
           sizes="100vw"
         />
@@ -119,8 +119,8 @@ export default async function EventsPage({
         ) : (
           <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">
             New dates posted soon.{" "}
-            <a href={buzzBoxxInstagram} target="_blank" rel="noreferrer" className="text-sun hover:underline">
-              Follow @buzzboxxpxv
+            <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
+              Follow {site.instagramHandle}
             </a>
           </p>
         )}
@@ -133,6 +133,7 @@ export default async function EventsPage({
               src={van.src}
               alt={van.alt}
               fill
+              unoptimized
               className="object-cover object-[38%_center]"
               sizes="(min-width: 1024px) 55vw, 100vw"
             />

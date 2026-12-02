@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatClock } from "@/lib/admin/dates";
 import { useMemo, useState } from "react";
 import type { ScheduleBlock } from "@/lib/availability";
 
@@ -15,9 +16,9 @@ export type CalendarEntry = {
 };
 
 const tones = {
-  booking: "bg-sun/15 text-sun hover:bg-sun hover:text-ink",
-  membership: "bg-gold/20 text-gold hover:bg-gold hover:text-ink",
-  event: "bg-white/10 text-white hover:bg-white hover:text-ink",
+  booking: "bg-[#fff3cc] text-[#6b4e10] hover:bg-[#ffc72c] hover:text-[#1c1915]",
+  membership: "bg-[#f3ead7] text-[#6a5428] hover:bg-[#c5a059] hover:text-[#1c1915]",
+  event: "bg-[#e7eef6] text-[#1e3a5f] hover:bg-[#c5d4ea] hover:text-[#1c1915]",
 };
 
 function parseDate(iso: string) {
@@ -73,13 +74,13 @@ export function CalendarBoard({
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
-          <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm" onClick={() => shift(-1)}>
+          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm" onClick={() => shift(-1)}>
             Previous
           </button>
-          <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm" onClick={() => setCursor(parseDate(initialDate))}>
+          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm" onClick={() => setCursor(parseDate(initialDate))}>
             Today
           </button>
-          <button type="button" className="rounded-full border border-white/15 px-3 py-2 text-sm" onClick={() => shift(1)}>
+          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm" onClick={() => shift(1)}>
             Next
           </button>
         </div>
@@ -90,7 +91,7 @@ export function CalendarBoard({
               key={value}
               type="button"
               onClick={() => setMode(value)}
-              className={`rounded-full px-3 py-2 text-sm capitalize ${mode === value ? "bg-sun text-ink" : "border border-white/15"}`}
+              className={`rounded-lg px-3 py-2 text-sm capitalize ${mode === value ? "bg-[#1c1915] text-white" : "border border-[#e4dfd6] bg-white"}`}
             >
               {value}
             </button>
@@ -98,12 +99,12 @@ export function CalendarBoard({
         </div>
       </div>
       <div className="mb-3 flex flex-wrap gap-3 text-xs">
-        <Legend swatch="bg-sun" label="House call" />
-        <Legend swatch="bg-gold" label="Membership" />
-        <Legend swatch="bg-white" label="Event" />
-        <Legend swatch="bg-gold/40" label="Closed" />
+        <Legend swatch="bg-[#c5922a]" label="House call" />
+        <Legend swatch="bg-[#8a5a12]" label="Membership" />
+        <Legend swatch="bg-[#1e3a5f]" label="Event" />
+        <Legend swatch="bg-[#e7d7a8]" label="Closed" />
       </div>
-      <div className="grid grid-cols-7 gap-2 text-center text-xs uppercase tracking-wide text-gold">
+      <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-[#6b645c]">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
           <p key={day}>{day}</p>
         ))}
@@ -115,16 +116,16 @@ export function CalendarBoard({
           const today = key === initialDate;
           const closed = blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
           return (
-            <div key={key} className={`min-h-28 rounded-xl border p-2 ${today ? "border-sun bg-sun/10" : closed ? "border-gold/40 bg-gold/5" : "border-white/10 bg-card"}`}>
-              <p className={`text-xs ${today ? "font-semibold text-sun" : "text-muted"}`}>
+            <div key={key} className={`min-h-28 rounded-xl border p-2 ${today ? "border-[#c5922a] bg-[#fff8e8]" : closed ? "border-[#e7d7a8] bg-[#fbf6ea]" : "border-[#e4dfd6] bg-white"}`}>
+              <p className={`text-xs ${today ? "font-semibold text-[#8a5a12]" : "text-[#6b645c]"}`}>
                 {day.getDate()}
                 {today ? <span className="ml-1">Today</span> : null}
-                {closed ? <span className="ml-1 text-gold">Closed</span> : null}
+                {closed ? <span className="ml-1 text-[#8a5a12]">Closed</span> : null}
               </p>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
                   <Link key={entry.id} href={entry.href} className={`block rounded-lg px-1.5 py-1 text-left text-xs leading-4 ${tones[entry.kind]}`}>
-                    <span className="block font-semibold">{entry.start || "Visit"}{entry.end ? `–${entry.end}` : ""}</span>
+                    <span className="block font-semibold">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
                     <span className="block truncate">{entry.title}</span>
                   </Link>
                 ))}

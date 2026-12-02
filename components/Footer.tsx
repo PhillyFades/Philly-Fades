@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { HiddenAdminEntry } from "@/components/HiddenAdminEntry";
 import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
+import { Wordmark } from "@/components/ui";
 import { communityLinks, nav, site } from "@/content/site";
 import { adminPath } from "@/lib/admin/path";
 import type { PublicSettings } from "@/lib/cms";
@@ -16,9 +17,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             <HiddenAdminEntry href={adminPath("/login")}>
               <Logo className="h-12 w-24" />
             </HiddenAdminEntry>
-            <p className="font-display text-xl leading-none">
-              Buzz Boxx <span className="text-sun">PXV</span>
-            </p>
+            <Wordmark className="text-xl" />
           </div>
           <p className="mt-4 max-w-sm text-base leading-7 text-muted">
             {site.dba}. Premium traveling haircuts by {site.barber}, dispatched from {site.dispatchShop}.

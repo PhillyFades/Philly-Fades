@@ -10,8 +10,9 @@ import { isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
 import { deviceLabel } from "@/lib/admin/device-cookie";
 import { LOCKED_MESSAGE, logAttempt, loginGate } from "@/lib/admin/rate-limit";
 import { createServiceRole } from "@/lib/admin/service";
+import { site } from "@/content/site";
 
-const RP_NAME = "Buzz Boxx PXV";
+const RP_NAME = site.name;
 const CHALLENGE_MS = 5 * 60 * 1000;
 const MAX_PASSKEYS = 10;
 
