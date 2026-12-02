@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
-import { communityLinks, nav } from "@/content/site";
+import { Wordmark } from "@/components/ui";
+import { communityLinks, nav, site } from "@/content/site";
 
 function PrimaryLinks({ active }: { active: boolean }) {
   if (!active) {
@@ -83,11 +84,9 @@ export function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition ${scrolled ? "glass border-b border-white/10" : "bg-transparent"}`}>
       <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-4 px-5">
-        <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Buzz Boxx PXV home">
+        <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label={`${site.name} home`}>
           <Logo priority className="h-9 w-[4.5rem] shrink-0 sm:h-11 sm:w-[5.5rem]" />
-          <span className="whitespace-nowrap font-display text-sm leading-none tracking-tight text-white sm:text-lg">
-            Buzz Boxx <span className="text-sun">PXV</span>
-          </span>
+          <Wordmark stacked className="text-[0.72rem] text-white sm:text-sm" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">

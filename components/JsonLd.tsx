@@ -7,7 +7,7 @@ export function JsonLd() {
     "@type": "BarberShop",
     name: site.name,
     legalName: site.legalName,
-    alternateName: ["Philly Fades", "Buzz Boxx PXV"],
+    alternateName: [site.nameLead, site.nameAccent, site.legalName],
     description:
       "Traveling barber and house-call haircuts for people who are homebound, ill, or unable to get to a shop in Philadelphia, Montgomery, and Chester Counties. Visits leave from Barbers on Broad at 1220 N Broad St Ste 3, Philadelphia, PA 19121. Sensory-safe haircuts, homebound senior grooming, adaptive barber services, and veteran community outreach by Mike Webb Jr.",
     url,

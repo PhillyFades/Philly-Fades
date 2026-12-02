@@ -2,9 +2,11 @@
 // Do not invent a number. Public pages use Instagram and the host shop instead.
 
 export const site = {
-  name: "Buzz Boxx PXV",
+  name: "Philly Fades Buzz Boxx",
+  nameLead: "Philly Fades",
+  nameAccent: "Buzz Boxx",
   legalName: "Philly Fades Haircuts LLC",
-  dba: "Philly Fades Haircuts LLC d/b/a Buzz Boxx PXV",
+  dba: "Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx",
   barber: "Mike Webb Jr",
   instagramUrl: "https://www.instagram.com/philly_fades_ig/",
   instagramHandle: "@philly_fades_ig",
@@ -54,9 +56,9 @@ export const referrerRoles = [
 
 export const van = {
   src: "/images/mobile-van.jpg",
-  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open showing the barber chair inside",
+  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open, parked by the Philadelphia skyline at sunset",
   width: 1024,
-  height: 683,
+  height: 682,
 } as const;
 
 export const eligibilityAttestation =

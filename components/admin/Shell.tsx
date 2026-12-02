@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { Wordmark } from "@/components/ui";
 import { signOut } from "@/lib/admin/actions";
 
 const sections = [
@@ -25,9 +26,7 @@ export function AdminShell({ email, basePath, children }: { email: string; baseP
     <div className="admin-ui min-h-screen bg-ink lg:grid lg:grid-cols-[240px_1fr]">
       <aside className={`${open ? "block" : "hidden"} border-b border-white/10 bg-card lg:block lg:border-b-0 lg:border-r`}>
         <div className="px-5 py-6">
-          <p className="font-display text-xl leading-none">
-            Buzz Boxx <span className="text-sun">PXV</span>
-          </p>
+          <Wordmark stacked className="text-lg" />
           <p className="mt-2 text-xs uppercase tracking-[0.16em] text-gold">Admin</p>
         </div>
         <nav className="flex flex-col gap-1 px-3 pb-6">
