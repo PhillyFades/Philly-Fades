@@ -56,7 +56,7 @@ export const referrerRoles = [
 
 export const van = {
   src: "/images/mobile-van.jpg",
-  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open, parked by the Philadelphia skyline at sunset",
+  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open, parked by the Ben Franklin Bridge and the Philadelphia skyline at sunset",
   width: 1024,
   height: 682,
 } as const;
