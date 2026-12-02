@@ -2,7 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { eligibilityAttestation, site } from "@/content/site";
+import { eligibilityAttestation, site, siteUrl } from "@/content/site";
+import { portalForCustomer } from "@/lib/billing";
 import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
@@ -23,7 +24,7 @@ import {
 } from "@/lib/schedule";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
-export type AdminResult = { ok: boolean; message: string };
+export type AdminResult = { ok: boolean; message: string; href?: string };
 
 const bookingStatuses = new Set(["new", "confirmed", "scheduled", "completed", "cancelled", "pending_payment", "requested", "dispatched"]);
 const membershipStatuses = new Set(["pending", "active", "paused", "cancelled", "pending_payment", "requested"]);
@@ -90,6 +91,18 @@ export async function saveBooking(formData: FormData): Promise<AdminResult> {
   revalidatePath("/admin/calendar");
   revalidatePath("/admin/memberships");
   return { ok: true, message: `Saved${note}` };
+}
+
+export async function openMemberBilling(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  if (current.preview) return { ok: false, message: "Preview cannot open Stripe." };
+  const { data, error } = await current.supabase!.from("membership_signups").select("stripe_customer_id").eq("id", id).maybeSingle();
+  const customerId = !error && data ? String(data.stripe_customer_id ?? "") : "";
+  if (!customerId) return { ok: false, message: "This membership has no Stripe customer yet." };
+  const portal = await portalForCustomer(customerId, `${siteUrl()}${adminPath(`/memberships/${id}`)}`);
+  if (!portal.url) return { ok: false, message: portal.message };
+  return { ok: true, message: "Opening billing.", href: portal.url };
 }
 
 export async function saveMembership(formData: FormData): Promise<AdminResult> {

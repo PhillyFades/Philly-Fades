@@ -21,7 +21,11 @@ export default function PrivacyPage() {
             A house call, membership, or event form stores the name, phone, email, address, date, plan, and notes you type. House-call and membership forms also ask two optional questions: whether the person receiving the cut is a veteran, and whether they have a disability. Those answers can be left blank or marked “prefer not to say.” They are not a diagnosis, and this site does not publish them.
           </p>
           <p>
-            The host shop is {site.dispatchShop}, {site.dispatchAddress}. In-shop chairs are booked on that shop’s own site. This website does not charge a card. Mike confirms the time and the price before anyone is billed.
+            The host shop is {site.dispatchShop}, {site.dispatchAddress}. In-shop chairs are booked on that shop’s own site. A membership is billed monthly by Stripe after you accept the terms. This site does not store the card number. Invoice, voucher, and single house-call requests are not charged here. Mike confirms the visit time. You can cancel a paid membership on the{" "}
+            <Link href="/memberships/billing" className="text-sun hover:underline">
+              billing page
+            </Link>
+            .
           </p>
           <p>
             Phone and email for the business are not listed here yet. To ask about a request, message{" "}

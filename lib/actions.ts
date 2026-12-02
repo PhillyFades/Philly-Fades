@@ -11,6 +11,7 @@ import { loadDesk } from "@/lib/holds";
 import { newYorkToday } from "@/lib/admin/dates";
 import { scheduleRefusal } from "@/lib/schedule";
 import { eligibilityAttestation, site } from "@/content/site";
+import { TERMS_VERSION } from "@/lib/billing";
 import { startCheckout } from "@/lib/payments";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { NOT_CONFIGURED_MESSAGE, type ActionResult, type FieldErrors } from "@/lib/types";
@@ -53,6 +54,35 @@ async function publishVisit(row: Parameters<typeof noticeFromBooking>[0], detail
   if (supabase) await saveGoogleEvent(supabase, row.id, google);
   const sentence = googlePublicSentence(google);
   return sentence ? `${detail} ${sentence}` : detail;
+}
+
+async function membershipCheckout(input: {
+  membershipId: string | null;
+  planId: string;
+  email: string;
+  name: string;
+  amountCents: number;
+  consent: boolean;
+  detail: string;
+}) {
+  if (!input.membershipId || !input.consent) return { detail: input.detail, checkoutUrl: null as string | null };
+  const checkout = await startCheckout({
+    kind: "membership",
+    referenceId: input.membershipId,
+    amountCents: input.amountCents,
+    description: input.name,
+    customerEmail: input.email,
+    customerName: input.name,
+    planId: input.planId,
+    consent: true,
+  });
+  if (checkout.mode === "stripe") {
+    return {
+      detail: `${input.detail} The next screen is Stripe, where the monthly plan is billed.`,
+      checkoutUrl: checkout.url,
+    };
+  }
+  return { detail: `${input.detail} Card billing is not connected, so you have not been charged.`, checkoutUrl: null };
 }
 
 function refreshDesk() {
@@ -212,6 +242,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
       ...addressColumns(parsed.value),
       is_veteran: parsed.value.isVeteran,
       has_disability: parsed.value.hasDisability,
+      ...(parsed.value.billingConsent ? { billing_consent_at: new Date().toISOString(), billing_terms_version: TERMS_VERSION } : {}),
     });
     if (!membership.ok) return membership;
     createdMembershipId = membership.id;
@@ -235,6 +266,19 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
   }
   detail = await publishVisit({ ...bookingRow, id: stored.id, membership_id: membershipId }, detail);
   refreshDesk();
+
+  if (prepared?.action === "create" && membershipPlan && parsed.value.billingConsent) {
+    const billed = await membershipCheckout({
+      membershipId,
+      planId: membershipPlan.id,
+      email: parsed.value.clientEmail,
+      name: parsed.value.clientName,
+      amountCents: membershipPlan.priceCents,
+      consent: true,
+      detail,
+    });
+    return { ...stored, detail: billed.detail, checkoutUrl: billed.checkoutUrl };
+  }
 
   if (paymentMethod !== "pending_card") return { ...stored, detail };
 
@@ -311,6 +355,8 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     status: "pending_payment",
     eligibility_confirmed: true,
     eligibility_basis: eligibilityAttestation,
+    billing_consent_at: new Date().toISOString(),
+    billing_terms_version: TERMS_VERSION,
   };
   const supabase = getSupabaseAdmin();
   let membershipId = prepared.membershipId;
@@ -387,14 +433,16 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
   refreshDesk();
   if (prepared.action === "use") return { ok: true, id: visit.id, checkoutUrl: null, detail };
 
-  const checkout = await startCheckout({
-    kind: "membership",
-    referenceId: membershipId || visit.id,
+  const billed = await membershipCheckout({
+    membershipId,
+    planId: tier.id,
+    email: parsed.value.email,
+    name: parsed.value.fullName,
     amountCents: tier.priceMonthlyCents,
-    description: `${tier.name} membership`,
-    customerEmail: parsed.value.email,
+    consent: parsed.value.billingConsent,
+    detail,
   });
-  return { ok: true, id: visit.id, checkoutUrl: checkout.url, detail };
+  return { ok: true, id: visit.id, checkoutUrl: billed.checkoutUrl, detail: billed.detail };
 }
 
 export async function submitEvent(raw: unknown): Promise<ActionResult> {

@@ -97,7 +97,10 @@ function QueryPrefill({ fields }: { fields: { id: string; param: string; allowed
       const value = params.get(field.param) ?? "";
       if (!field.allowed.includes(value)) continue;
       const element = document.getElementById(field.id);
-      if (element instanceof HTMLSelectElement || element instanceof HTMLInputElement) element.value = value;
+      if (element instanceof HTMLSelectElement || element instanceof HTMLInputElement) {
+        element.value = value;
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     }
   }, [params, fields, signature]);
   return null;
@@ -112,12 +115,40 @@ function MinToday({ id }: { id: string }) {
   return null;
 }
 
-function FormFoot({ pending, label }: { pending: boolean; label: string }) {
+function BillingConsent({ error }: { error?: string }) {
+  return (
+    <div>
+      <label className="check-row text-sm leading-6 text-white" htmlFor="billingConsent">
+        <input
+          id="billingConsent"
+          name="billingConsent"
+          type="checkbox"
+          className="mt-1 h-5 w-5 shrink-0 accent-sun"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "billingConsent-error" : undefined}
+        />
+        <span>
+          I agree this membership renews every month at the price shown until I cancel, and that I can cancel online before the next charge.{" "}
+          <Link href="/memberships/terms" className="text-sun hover:underline">
+            Membership terms
+          </Link>
+        </span>
+      </label>
+      {error ? (
+        <p id="billingConsent-error" className="mt-2 pl-8 text-sm text-[#ffb4b4]">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function FormFoot({ pending, label, note }: { pending: boolean; label: string; note?: string }) {
   return (
     <div className="space-y-3">
       <p className="text-sm leading-6 text-muted">{site.cancellation}</p>
       <p className="text-sm leading-6 text-muted">
-        Nothing is charged from this form. Mike confirms the time and the price first.{" "}
+        {note ?? "Nothing is charged from this form. Mike confirms the time and the price first."}{" "}
         <Link href="/privacy" className="text-sun hover:underline">
           Privacy policy
         </Link>
@@ -338,6 +369,7 @@ export function BookingForm({
   const choices = plans ?? feePlans.map((plan) => ({ id: plan.id, label: plan.label }));
   const planIds = membershipIds ?? memberships.map((tier) => tier.id);
   const [onBehalf, setOnBehalf] = useState(false);
+  const [membershipPlan, setMembershipPlan] = useState(false);
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
   const [addressReset, setAddressReset] = useState(0);
@@ -352,7 +384,7 @@ export function BookingForm({
     },
   );
   return (
-    <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
@@ -388,7 +420,12 @@ export function BookingForm({
       <div className="grid gap-5 md:grid-cols-2">
         <DemographicSelect error={errors.demographicCategory} />
         <Field label="Fee or plan" name="feePlan" error={errors.feePlan}>
-          <select {...inputProps("feePlan", errors.feePlan)} defaultValue="" required>
+          <select
+            {...inputProps("feePlan", errors.feePlan)}
+            defaultValue=""
+            required
+            onChange={(event) => setMembershipPlan(planIds.includes(event.target.value))}
+          >
             <option value="" disabled>
               Choose a plan
             </option>
@@ -404,6 +441,7 @@ export function BookingForm({
         The Lineup, The Rotation, and The Residence put this visit on that membership and on the calendar. Later visits use the same email. A single house call stays off a membership, and the calendar still holds its time.
       </p>
       <EligibilityBox error={errors.eligibilityConfirmed} />
+      {membershipPlan && !onBehalf ? <BillingConsent error={errors.billingConsent} /> : null}
       <label className="check-row text-sm leading-6" htmlFor="bookingOnBehalf">
         <input
           id="bookingOnBehalf"
@@ -463,7 +501,11 @@ export function BookingForm({
       <Field label="Notes for Mike" name="notes" error={errors.notes}>
         <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Access notes, sensory needs, who will be home." />
       </Field>
-      <FormFoot pending={pending} label="Request this house call" />
+      <FormFoot
+        pending={pending}
+        label="Request this house call"
+        note="A single house call is not charged on this form. A monthly plan continues to Stripe after you accept the terms. Mike still confirms the visit time."
+      />
     </form>
   );
 }
@@ -500,7 +542,7 @@ export function MembershipForm({
   );
 
   return (
-    <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
@@ -558,7 +600,12 @@ export function MembershipForm({
         <textarea {...inputProps("householdNotes", errors.householdNotes)} rows={3} placeholder="Who else may use an add-on, and any access notes." />
       </Field>
       <EligibilityBox error={errors.eligibilityConfirmed} />
-      <FormFoot pending={pending} label="Request this membership" />
+      <BillingConsent error={errors.billingConsent} />
+      <FormFoot
+        pending={pending}
+        label="Request this membership"
+        note="After you accept the terms, Stripe bills the first month and renews it every month until you cancel. Mike still confirms the visit time."
+      />
     </form>
   );
 }
@@ -590,7 +637,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
     setAddressReset((value) => value + 1);
   });
   return (
-    <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
@@ -708,7 +755,7 @@ export function ReferralForm({ configured }: { configured: boolean }) {
   });
 
   return (
-    <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <div>
         <h2 className="font-display text-3xl leading-none tracking-tight">
           {selected?.heading ?? "Caregiver or facility request"}
@@ -782,7 +829,7 @@ export function ReferralForm({ configured }: { configured: boolean }) {
 export function VendorForm({ configured }: { configured: boolean }) {
   const { errors, result, pending, onSubmit } = useForm(validateVendor, submitVendor);
   return (
-    <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />

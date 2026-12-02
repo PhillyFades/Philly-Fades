@@ -13,7 +13,7 @@ export default function MembershipRequestPage() {
   return (
     <>
       <PageHero eyebrow="Memberships" title={<>Request a <Gold>membership</Gold>.</>}>
-        Memberships are in the home, for someone who is homebound, ill, or unable to travel to a shop. Choose a plan, or open this page from a plan card and that plan is already selected. The first visit goes on the calendar with the membership. Mike confirms it before anyone is charged.
+        Memberships are in the home, for someone who is homebound, ill, or unable to travel to a shop. Choose a plan, or open this page from a plan card and that plan is already selected. The first visit goes on the calendar with the membership. The monthly charge starts on Stripe after you accept the terms. Mike still confirms the visit time.
       </PageHero>
       <section className="py-16">
         <Container>

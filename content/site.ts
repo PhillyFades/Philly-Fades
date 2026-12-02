@@ -100,6 +100,6 @@ export const howItWorks = [
   {
     step: "04",
     title: "You know the plan",
-    body: "Before he leaves the shop you have the window, how payment works, and who will be home. Nothing is charged from the website.",
+    body: "Before he leaves the shop you have the window, how payment works, and who will be home. A membership is billed monthly on Stripe only after you accept the terms. A single house call is not charged on the website.",
   },
 ] as const;
