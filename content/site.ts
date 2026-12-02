@@ -29,10 +29,10 @@ export function siteUrl() {
     try {
       return new URL(raw).origin;
     } catch {
-      return "https://buzzboxxpxv.com";
+      return "https://phillyfadesbuzzboxx.com";
     }
   }
-  return "https://buzzboxxpxv.com";
+  return "https://phillyfadesbuzzboxx.com";
 }
 
 export const demographics = [

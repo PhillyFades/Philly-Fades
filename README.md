@@ -81,7 +81,7 @@ Do not auto-charge from the current forms. Self-pay rows stay `pending_payment`.
 
 ## Still to confirm
 
-Membership prices in `content/pricing.ts` are the rates shown on the site. Confirm them with the client before treating them as final. Event dates are not priced on the site; Mike prices them after an inquiry. A public phone and email are not listed until the client provides them. The default canonical host is `https://buzzboxxpxv.com` unless `NEXT_PUBLIC_SITE_URL` is set. The PDFs in `public/docs/` are stand-ins.
+Membership prices in `content/pricing.ts` are the rates shown on the site. Confirm them with the client before treating them as final. Event dates are not priced on the site; Mike prices them after an inquiry. A public phone and email are not listed until the client provides them. The default canonical host is `https://phillyfadesbuzzboxx.com` unless `NEXT_PUBLIC_SITE_URL` is set. The PDFs in `public/docs/` are stand-ins.
 
 ## Scripts
 

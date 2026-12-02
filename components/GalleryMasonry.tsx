@@ -36,7 +36,7 @@ export function GalleryMasonry({
     const fromSrc = instagramEmbedSrc(photo.src) ? photo.src : "";
     addPost(fromField || fromSrc, photo.alt);
   }
-  for (const url of buzzBoxxInstagramPosts) addPost(url, "From @buzzboxxpxv");
+  for (const url of buzzBoxxInstagramPosts) addPost(url, "From Instagram");
 
   const pictures: Cell[] = photos
     .filter((photo) => photo.src && !instagramEmbedSrc(photo.src) && !instagramEmbedSrc(photo.instagramUrl ?? ""))

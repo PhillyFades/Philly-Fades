@@ -1,5 +1,5 @@
-/** Official @buzzboxxpxv posts. Add a URL here to show it in the gallery. */
-export const buzzBoxxInstagram = "https://www.instagram.com/buzzboxxpxv/";
+/** Instagram posts shown in the gallery. Add a URL here to show it. */
+export const buzzBoxxInstagram = "https://www.instagram.com/philly_fades_ig/";
 
 export const buzzBoxxInstagramPosts = [
   "https://www.instagram.com/buzzboxxpxv/reel/DZuboJGhTh-/",
