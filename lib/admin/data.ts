@@ -1,4 +1,4 @@
-import { createdInWeek, newYorkToday, weekBounds } from "@/lib/admin/dates";
+import { createdInWeek, formatRange, formatWhen, newYorkToday, weekBounds } from "@/lib/admin/dates";
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
@@ -58,7 +58,7 @@ export async function loadDashboard(): Promise<{
     return {
       email: session.email,
       mustChangePassword: session.mustChangePassword,
-      weekLabel: `${bounds.start} to ${bounds.end}`,
+      weekLabel: formatRange(bounds.start, bounds.end),
       counts: { bookings: bookings.length, memberships: memberships.length, requests: requests.length },
       upcoming: upcomingFrom(sampleBookings(), sampleRequests()),
       sample: false,
@@ -78,7 +78,7 @@ export async function loadDashboard(): Promise<{
   return {
     email: session.email,
     mustChangePassword: session.mustChangePassword,
-    weekLabel: `${bounds.start} to ${bounds.end}`,
+    weekLabel: formatRange(bounds.start, bounds.end),
     counts: {
       bookings: bookingRows.filter((row) => createdInWeek(row.created_at, bounds)).length,
       memberships: ((memberships.data ?? []) as { created_at: string }[]).filter((row) => createdInWeek(row.created_at, bounds)).length,
@@ -127,7 +127,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
   return [...visits, ...slots]
     .sort((a, b) => `${a.when}${a.time}`.localeCompare(`${b.when}${b.time}`))
     .slice(0, 8)
-    .map((row) => ({ href: row.href, title: row.title, when: `${row.when} ${row.time}`, status: row.status }));
+    .map((row) => ({ href: row.href, title: row.title, when: formatWhen(row.when, row.time), status: row.status }));
 }
 
 function matchesBooking(row: BookingRow, filters: { status?: string; from?: string; to?: string }) {

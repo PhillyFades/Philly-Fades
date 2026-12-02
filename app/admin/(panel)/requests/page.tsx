@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
-import { StatusBadge, Warning } from "@/components/admin/ui";
+import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
+import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
+import { formatClock, formatWhen } from "@/lib/admin/dates";
 import { loadRequests } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 
@@ -17,22 +17,23 @@ async function Requests() {
   const { rows, warning } = await loadRequests();
   return (
     <>
-      <PageHeading title="Requests" lede="Event and program requests, with the slots and quote once Mike sets them." />
+      <PageHeading title="Requests" lede="Open a name to set the slots and the quote." />
       <Warning message={warning} />
+      {rows.length ? null : <EmptyState>No event or program requests yet.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
-              <Link href={adminPath(`/requests/${row.id}`)} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
-                {row.organization || row.contact_name}
-              </Link>
+              <RecordName href={adminPath(`/requests/${row.id}`)}>{row.organization || row.contact_name}</RecordName>
               <StatusBadge status={row.status} />
             </div>
-            <p className="mt-2 text-sm text-white">{row.package_name}</p>
+            <p className="mt-2 text-sm text-[#1c1915]">{row.package_name}</p>
             <p className="mt-1 line-clamp-2 text-sm text-muted">
-              {row.slots?.length ? row.slots.map((slot) => `${slot.slot_date} ${slot.start_time}–${slot.end_time}`).join(", ") : "No slots yet"}
+              {row.slots?.length
+                ? row.slots.map((slot) => `${formatWhen(slot.slot_date, slot.start_time)}–${formatClock(slot.end_time)}`).join(", ")
+                : "No slots yet"}
             </p>
-            <p className="mt-1 text-sm text-white">{row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}</p>
+            <p className="mt-1 text-sm text-[#1c1915]">{row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}</p>
           </RecordCard>
         ))}
       </RecordGrid>

@@ -68,7 +68,7 @@ async function Calendar() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <Badge tone={block.kind === "blackout" ? "gold" : "sun"}>{block.kind}</Badge>
-                <p className="mt-2 text-sm text-white">
+                <p className="mt-2 text-sm text-[#1c1915]">
                   {block.starts_on} to {block.ends_on}
                 </p>
                 {block.note ? <p className="mt-1 text-sm text-muted">{block.note}</p> : null}

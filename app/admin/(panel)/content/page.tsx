@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AdminTitle } from "@/components/admin/ui";
+import { PageHeading } from "@/components/admin/ui";
 import { adminPath } from "@/lib/admin/path";
 
 const sections = [
@@ -13,12 +13,12 @@ const sections = [
 export default function ContentPage() {
   return (
     <>
-      <AdminTitle title="Content" lede="Edits publish to the public pages. If the tables are not there yet, the site keeps the current copy." />
-      <div className="grid gap-4 md:grid-cols-2">
+      <PageHeading title="Content" lede="Pick one area. A save publishes to the public site. If a table is missing, the site keeps the current copy." />
+      <div className="grid gap-3 md:grid-cols-2">
         {sections.map(([title, href, body]) => (
-          <Link key={href} href={adminPath(href)} className="rounded-xl border border-white/10 bg-card p-3 hover:border-sun/50">
-            <h2 className="font-display text-xl leading-none">{title}</h2>
-            <p className="mt-1.5 text-sm leading-5 text-muted">{body}</p>
+          <Link key={href} href={adminPath(href)} className="rounded-xl border border-[#e4dfd6] bg-white p-4 hover:border-[#1c1915]">
+            <h2 className="font-display text-2xl leading-none">{title}</h2>
+            <p className="mt-2 text-sm leading-6 text-[#6b645c]">{body}</p>
           </Link>
         ))}
       </div>

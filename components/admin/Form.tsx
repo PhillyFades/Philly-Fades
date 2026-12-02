@@ -56,11 +56,11 @@ export function AdminForm({
           {pending ? "Saving…" : submitLabel}
         </button>
         {cancelHref ? (
-          <Link href={cancelHref} className="inline-flex h-9 items-center text-sm text-muted hover:text-white">
+          <Link href={cancelHref} className="inline-flex h-9 items-center text-sm text-[#6b645c] hover:text-[#1c1915]">
             Cancel
           </Link>
         ) : closeDrawer && tone !== "danger" ? (
-          <button type="button" onClick={closeDrawer} className="inline-flex h-9 items-center text-sm text-muted hover:text-white">
+          <button type="button" onClick={closeDrawer} className="inline-flex h-9 items-center text-sm text-[#6b645c] hover:text-[#1c1915]">
             Cancel
           </button>
         ) : null}
@@ -78,5 +78,5 @@ export function AdminForm({
 }
 
 export function QuietLabel({ children }: { children: ReactNode }) {
-  return <span className="mb-2 block text-sm text-white">{children}</span>;
+  return <span className="mb-2 block text-sm text-[#1c1915]">{children}</span>;
 }

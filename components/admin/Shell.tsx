@@ -6,59 +6,89 @@ import { useState, type ReactNode } from "react";
 import { Wordmark } from "@/components/ui";
 import { signOut } from "@/lib/admin/actions";
 
-const sections = [
-  ["", "Dashboard"],
-  ["/bookings", "Bookings"],
-  ["/memberships", "Memberships"],
-  ["/requests", "Requests"],
-  ["/calendar", "Calendar"],
-  ["/content", "Content"],
-  ["/prices", "Prices"],
-  ["/account", "Account"],
+const groups = [
+  {
+    label: "Schedule",
+    items: [
+      ["", "This week"],
+      ["/calendar", "Calendar"],
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      ["/bookings", "House calls"],
+      ["/memberships", "Memberships"],
+      ["/requests", "Requests"],
+    ],
+  },
+  {
+    label: "Site",
+    items: [
+      ["/content", "Content"],
+      ["/prices", "Prices"],
+      ["/account", "Account"],
+    ],
+  },
 ] as const;
 
 export function AdminShell({ email, basePath, children }: { email: string; basePath: string; children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const links = sections.map(([suffix, label]) => ({ href: `${basePath}${suffix}`, label }));
+  const links = groups.flatMap((group) => group.items.map(([suffix, label]) => ({ href: `${basePath}${suffix}`, label, group: group.label })));
+  const current = links.find((link) => (link.href === basePath ? pathname === basePath : pathname === link.href || pathname.startsWith(`${link.href}/`)));
 
   return (
-    <div className="admin-ui min-h-screen bg-ink lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className={`${open ? "block" : "hidden"} border-b border-white/10 bg-card lg:block lg:border-b-0 lg:border-r`}>
-        <div className="px-5 py-6">
-          <Wordmark stacked className="text-lg" />
-          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-gold">Admin</p>
+    <div className="admin-ui min-h-screen bg-[#f4f1ea] text-[#1c1915] lg:grid lg:grid-cols-[232px_1fr]">
+      <aside className={`${open ? "fixed inset-0 z-40 block overflow-y-auto" : "hidden"} bg-white lg:static lg:z-auto lg:block lg:overflow-visible lg:border-r lg:border-[#e4dfd6]`}>
+        <div className="flex items-start justify-between px-5 py-5">
+          <div>
+            <Wordmark stacked className="text-lg text-[#1c1915]" />
+            <p className="mt-1 text-xs text-[#6b645c]">Desk</p>
+          </div>
+          <button type="button" className="rounded-lg border border-[#e4dfd6] px-3 py-2 text-sm lg:hidden" onClick={() => setOpen(false)}>
+            Close
+          </button>
         </div>
-        <nav className="flex flex-col gap-1 px-3 pb-6">
-          {links.map((link) => {
-            const active = link.href === basePath ? pathname === basePath : pathname === link.href || pathname.startsWith(`${link.href}/`);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                onClick={() => setOpen(false)}
-                className={`rounded-xl px-3 py-2 text-sm ${active ? "bg-sun/15 text-sun underline decoration-sun decoration-2 underline-offset-4" : "text-white/85 hover:text-sun"}`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+        <nav className="flex flex-col px-3 pb-6" aria-label="Desk">
+          {groups.map((group) => (
+            <div key={group.label} className="mt-3 first:mt-0">
+              <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wide text-[#8a8175]">{group.label}</p>
+              {group.items.map(([suffix, label]) => {
+                const href = `${basePath}${suffix}`;
+                const active = href === basePath ? pathname === basePath : pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-lg px-3 py-2 text-sm ${active ? "bg-[#1c1915] font-medium text-white" : "text-[#1c1915] hover:bg-[#f4f1ea]"}`}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </aside>
       <div>
-        <header className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
-          <button type="button" className="text-sm text-sun lg:hidden" onClick={() => setOpen((value) => !value)}>
-            {open ? "Close menu" : "Menu"}
+        <header className="flex items-center justify-between gap-4 border-b border-[#e4dfd6] bg-[#f4f1ea] px-5 py-3">
+          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm lg:hidden" onClick={() => setOpen(true)}>
+            Menu
           </button>
-          <p className="truncate text-sm text-muted">{email}</p>
-          <form action={signOut}>
-            <button type="submit" className="text-sm text-white hover:text-sun">
-              Sign out
-            </button>
-          </form>
+          <p className="min-w-0 truncate text-sm font-medium">{current?.label ?? "Desk"}</p>
+          <div className="ml-auto flex items-center gap-3">
+            <p className="hidden truncate text-sm text-[#6b645c] sm:block">{email}</p>
+            <form action={signOut}>
+              <button type="submit" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm hover:border-[#1c1915]">
+                Sign out
+              </button>
+            </form>
+          </div>
         </header>
-        <main id="main" className="px-4 py-5 sm:px-5">
+        <main id="main" className="px-4 py-6 sm:px-6">
           {children}
         </main>
       </div>

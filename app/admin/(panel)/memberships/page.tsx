@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
-import { StatusBadge, Warning } from "@/components/admin/ui";
+import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
+import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMemberships } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
@@ -32,8 +31,9 @@ async function Memberships() {
   });
   return (
     <>
-      <PageHeading title="Memberships" lede="In-home plans and the visits they have left. Each visit is also on the calendar." />
+      <PageHeading title="Memberships" lede="Open a name to see the plan and the visits left this month." />
       <Warning message={warning} />
+      {rows.length ? null : <EmptyState>No memberships yet.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => {
           const linked = visitsForMember(row, stamps);
@@ -42,12 +42,10 @@ async function Memberships() {
           return (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
-              <Link href={adminPath(`/memberships/${row.id}`)} className="font-display text-xl leading-none text-sun underline decoration-sun decoration-2 underline-offset-4">
-                {row.full_name}
-              </Link>
+              <RecordName href={adminPath(`/memberships/${row.id}`)}>{row.full_name}</RecordName>
               <StatusBadge status={row.status} />
             </div>
-            <p className="mt-2 text-sm text-white">
+            <p className="mt-2 text-sm text-[#1c1915]">
               {row.tier_name} · ${Math.round(row.price_cents / 100)}/mo
             </p>
             <p className="mt-1 text-sm text-muted">{usageSentence(used, allowed, today)}</p>

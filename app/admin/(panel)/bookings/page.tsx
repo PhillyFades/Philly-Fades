@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
-import { StatusBadge, Warning } from "@/components/admin/ui";
+import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
+import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { loadBookings } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { visitPlace, visitWhen } from "@/lib/admin/visit";
@@ -23,9 +22,9 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
   const { rows, warning } = await loadBookings(filters);
   return (
     <>
-      <PageHeading title="House calls" lede="Who, what, where, and when for each visit." />
+      <PageHeading title="House calls" lede="Open a name to see the visit. Filter when the list is longer than this week." />
       <Warning message={warning} />
-      <form className="mb-4 grid grid-cols-2 items-end gap-2 sm:grid-cols-4" action={adminPath("/bookings")}>
+      <form className="mb-4 grid grid-cols-2 items-end gap-2 rounded-xl border border-[#e4dfd6] bg-white p-3 sm:grid-cols-4" action={adminPath("/bookings")}>
         <label className="text-xs text-muted">
           Status
           <select name="status" defaultValue={filters.status || ""} className="mt-1">
@@ -45,10 +44,11 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
           To
           <input type="date" name="to" defaultValue={filters.to || ""} className="mt-1" />
         </label>
-        <button type="submit" className="inline-flex h-9 items-center justify-center rounded-full border border-white/20 px-3 text-sm">
-          Filter
+        <button type="submit" className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1c1915] px-3 text-sm font-medium text-white">
+          Show
         </button>
       </form>
+      {rows.length ? null : <EmptyState>No house calls match this filter.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => {
           const when = visitWhen(row);
@@ -56,9 +56,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
           return (
             <RecordCard key={row.id}>
               <div className="flex items-start justify-between gap-3">
-                <Link href={adminPath(`/bookings/${row.id}`)} className="font-display text-2xl leading-none text-white underline decoration-white/30 decoration-2 underline-offset-4">
-                  {row.client_name}
-                </Link>
+                <RecordName href={adminPath(`/bookings/${row.id}`)}>{row.client_name}</RecordName>
                 <StatusBadge status={row.status} />
               </div>
               <dl className="mt-3 space-y-2">
@@ -78,7 +76,7 @@ function Fact({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div>
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-sm leading-5 text-white">
+      <dd className="text-sm leading-5 text-[#1c1915]">
         {value}
         {note ? <span className="mt-0.5 block text-muted">{note}</span> : null}
       </dd>

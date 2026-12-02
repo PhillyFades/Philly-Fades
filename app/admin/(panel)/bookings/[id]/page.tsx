@@ -7,6 +7,7 @@ import { AdminField, AdminFields, PageHeading } from "@/components/admin/fields"
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { saveBooking } from "@/lib/admin/actions";
+import { statusLabel } from "@/components/admin/design";
 import { formatStamp } from "@/lib/admin/dates";
 import { loadBooking, type BookingRow } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
@@ -33,8 +34,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const fee = row.fee_cents == null ? "Fee confirmed before the visit" : formatDollars(row.fee_cents);
   return (
     <>
-      <Link href={adminPath("/bookings")} className="text-xs text-muted hover:text-white">
-        All bookings
+      <Link href={adminPath("/bookings")} className="text-xs text-muted hover:text-[#1c1915]">
+        House calls
       </Link>
       <PageHeading
         title={row.client_name}
@@ -50,7 +51,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                   width="narrow"
                   defaultValue={row.status}
                   options={[
-                    ...statuses.map((status) => ({ value: status, label: status })),
+                    ...statuses.map((status) => ({ value: status, label: statusLabel(status) })),
                     ...(statuses.includes(row.status) ? [] : [{ value: row.status, label: row.status }]),
                   ]}
                 />
@@ -64,8 +65,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <KeyFact label="Who">
-          <p className="text-lg leading-6 text-white">{row.client_name}</p>
-          <p className="mt-1 text-sm leading-5 text-white">{[row.client_phone, row.client_email].filter(Boolean).join(" · ") || "No phone or email"}</p>
+          <p className="text-lg leading-6 text-[#1c1915]">{row.client_name}</p>
+          <p className="mt-1 text-sm leading-5 text-[#1c1915]">{[row.client_phone, row.client_email].filter(Boolean).join(" · ") || "No phone or email"}</p>
           {row.booking_on_behalf ? (
             <p className="mt-2 text-sm leading-5 text-muted">
               Booked by {row.referrer_name}
@@ -76,10 +77,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         </KeyFact>
         <KeyFact label="What">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg leading-6 text-white">{row.fee_plan}</p>
+            <p className="text-lg leading-6 text-[#1c1915]">{row.fee_plan}</p>
             <StatusBadge status={row.status} />
           </div>
-          <p className="mt-1 text-sm leading-5 text-white">{fee}</p>
+          <p className="mt-1 text-sm leading-5 text-[#1c1915]">{fee}</p>
           <p className="mt-1 text-sm text-muted">{paymentLabel(row.payment_method)}</p>
           {row.membership_id ? (
             <p className="mt-2 text-sm">
@@ -90,11 +91,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           ) : null}
         </KeyFact>
         <KeyFact label="Where">
-          <p className="text-lg leading-6 text-white">{place.line}</p>
+          <p className="text-lg leading-6 text-[#1c1915]">{place.line}</p>
           <p className="mt-1 text-sm text-muted">{place.county} County</p>
         </KeyFact>
         <KeyFact label="When">
-          <p className="text-lg leading-6 text-white">{when.primary}</p>
+          <p className="text-lg leading-6 text-[#1c1915]">{when.primary}</p>
           <p className="mt-1 text-sm text-muted">{when.note}</p>
           {googleUrl ? (
             <p className="mt-2 text-sm">
@@ -112,7 +113,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
 function KeyFact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-white/10 bg-card p-4">
+    <section className="rounded-xl border border-[#e4dfd6] bg-white p-4">
       <h2 className="text-sm text-muted">{label}</h2>
       <div className="mt-2">{children}</div>
     </section>
@@ -137,7 +138,7 @@ function More({ row }: { row: BookingRow }) {
         {lines.map(([label, value]) => (
           <div key={label} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr]">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="text-sm leading-5 text-white/80">{value}</dd>
+            <dd className="text-sm leading-5 text-[#6b645c]">{value}</dd>
           </div>
         ))}
       </dl>

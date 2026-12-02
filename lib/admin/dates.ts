@@ -39,15 +39,31 @@ export function formatStamp(iso?: string | null) {
   }).format(date);
 }
 
+export function formatClock(time?: string | null) {
+  if (!time) return "";
+  const match = /^(\d{1,2}):(\d{2})/.exec(time.trim());
+  if (!match) return time;
+  const hour = Number(match[1]);
+  const minute = match[2];
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const hour12 = hour % 12 || 12;
+  return `${hour12}:${minute} ${suffix}`;
+}
+
 export function formatWhen(date: string, time?: string | null) {
   if (!date) return "Date not set";
   const [year, month, day] = date.split("-").map(Number);
   if (!year || !month || !day) return date;
   const label = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
     month: "short",
     day: "numeric",
-    year: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, day)));
-  return time ? `${label} · ${time.slice(0, 5)}` : label;
+  const clock = formatClock(time);
+  return clock ? `${label} · ${clock}` : label;
+}
+
+export function formatRange(start: string, end: string) {
+  return `${formatWhen(start)} – ${formatWhen(end)}`;
 }
