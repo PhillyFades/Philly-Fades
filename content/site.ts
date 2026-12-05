@@ -22,6 +22,16 @@ export const site = {
   serviceArea: "Philadelphia, Montgomery, and Chester Counties",
 };
 
+export const canonicalHost = "phillyfadesbuzzboxx.com";
+
+// Old site hosts, plus www on the new domain. Requests keep their path and query.
+export const redirectHosts = ["phillyfades.com", "www.phillyfades.com", "www.phillyfadesbuzzboxx.com"] as const;
+
+export function redirectHostPattern(hosts: readonly string[] = redirectHosts) {
+  const body = hosts.map((host) => host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return `(?:${body})`;
+}
+
 // PLACEHOLDER site URL - confirm with client. Override with NEXT_PUBLIC_SITE_URL.
 export function siteUrl() {
   const raw = process.env.NEXT_PUBLIC_SITE_URL;
@@ -29,10 +39,10 @@ export function siteUrl() {
     try {
       return new URL(raw).origin;
     } catch {
-      return "https://phillyfadesbuzzboxx.com";
+      return `https://${canonicalHost}`;
     }
   }
-  return "https://phillyfadesbuzzboxx.com";
+  return `https://${canonicalHost}`;
 }
 
 export const demographics = [

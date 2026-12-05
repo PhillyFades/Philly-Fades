@@ -1,7 +1,17 @@
 import type { NextConfig } from "next";
+import { canonicalHost, redirectHostPattern } from "./content/site";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: redirectHostPattern() }],
+        destination: `https://${canonicalHost}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
