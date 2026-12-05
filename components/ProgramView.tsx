@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Button, Container, Eyebrow, Gold } from "@/components/ui";
 import { requestPath } from "@/content/requests";
+import { site } from "@/content/site";
 
 export function ProgramView({
   eyebrow,
@@ -76,14 +77,14 @@ export function ProgramView({
               </div>
             ))}
             <p className="text-sm leading-6 text-muted">
-              Looking for the chair at the shop instead?{" "}
+              Looking for an appointment inside the barbershop instead?{" "}
               <a
-                href="https://barbers-on-broad-llc.square.site"
+                href={site.inShopUrl}
                 className="text-sun hover:underline"
                 target="_blank"
                 rel="noreferrer"
               >
-                Book an in-shop chair in North Philly
+                Book with {site.dispatchShop}
               </a>
               .
             </p>

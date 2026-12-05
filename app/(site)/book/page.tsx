@@ -6,16 +6,16 @@ import { isIntakeConfigured } from "@/lib/supabase";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "Book a house call haircut",
-  "Request a mobile barber house call with Mike Webb Jr. in Philadelphia, Montgomery, or Chester County. Tell us who the cut is for and where to come.",
+  "Request a house call",
+  "Request an out-of-shop house call with Mike Webb Jr. for someone who is homebound, ill, or unable to travel to a shop in Philadelphia, Montgomery, or Chester County. The visit is sent from Barbers on Broad.",
   "/book",
 );
 
 export default function BookPage() {
   return (
     <>
-      <PageHero eyebrow="House calls" title={<>Request the chair at <Gold>your</Gold> address.</>}>
-        A house call is for someone who is homebound, ill, or unable to get to a shop. Case managers, nurses, VA coordinators, and family caregivers can book for that person and pay by invoice or voucher. For a monthly plan use memberships. For a van day use the event form. For a chair inside the shop, book Barbers on Broad.
+      <PageHero eyebrow="House calls" title={<>Request a <Gold>house call</Gold>.</>}>
+        For someone who is homebound, ill, or unable to travel to a shop. This is an out-of-shop barber visit from Barbers on Broad, the licensed shop this work is sent from. Case managers, nurses, VA coordinators, and family caregivers can request it for that person and pay by invoice or voucher. For a monthly plan, use memberships. For a community day or event, use the event form. For an appointment inside the barbershop, book with Barbers on Broad.
       </PageHero>
       <section className="py-16">
         <Container className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
@@ -52,7 +52,7 @@ export default function BookPage() {
                 </li>
                 <li>
                   <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
-                    In-shop chair at {site.dispatchShop}
+                    Appointment at {site.dispatchShop}
                   </a>
                 </li>
               </ul>

@@ -15,4 +15,4 @@ export type ActionResult =
     };
 
 export const NOT_CONFIGURED_MESSAGE =
-  "This form cannot save a request yet. Reach Mike on Instagram, or book an in-shop chair at Barbers on Broad.";
+  "This form cannot save a request yet. Reach Mike on Instagram, or book an appointment at Barbers on Broad.";

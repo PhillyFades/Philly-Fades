@@ -11,7 +11,7 @@ export const site = {
   instagramUrl: "https://www.instagram.com/philly_fades_ig/",
   instagramHandle: "@philly_fades_ig",
   inShopUrl: "https://barbers-on-broad-llc.square.site",
-  inShopLabel: "Book In-Shop Chair (North Philly)",
+  inShopLabel: "Book an appointment at Barbers on Broad",
   communityCareCutsUrl: "https://communitycarecuts.org/",
   dispatchShop: "Barbers on Broad",
   dispatchOwner: "Ruben",

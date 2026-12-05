@@ -7,7 +7,7 @@ const sections = [
   ["Events", "/content/events", "Past and upcoming days, with an Instagram link and image."],
   ["Gallery", "/content/gallery", "Upload to site-media, or paste an image or Instagram URL."],
   ["Copy", "/content/copy", "Hero lines and the intros on home, about, programs, and events."],
-  ["Settings", "/content/settings", "Phone, email, social links, the in-shop chair, and the house-call fee."],
+  ["Settings", "/content/settings", "Phone, email, social links, the in-shop appointment, and the house-call fee."],
 ];
 
 export default function ContentPage() {

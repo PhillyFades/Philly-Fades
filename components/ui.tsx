@@ -169,7 +169,7 @@ export function PageHero({
 export function DispatchNote() {
   return (
     <p className="rounded-2xl border border-white/10 bg-card px-4 py-3 text-sm leading-6 text-muted">
-      House calls leave from Barbers on Broad, a wheelchair-accessible shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. In-shop chairs book separately.
+      House calls leave from Barbers on Broad, a wheelchair-accessible shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. An appointment inside that shop is booked with Barbers on Broad.
     </p>
   );
 }

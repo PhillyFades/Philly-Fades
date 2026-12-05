@@ -221,10 +221,10 @@ export default async function HomePage() {
             House calls leave from <Gold>Barbers on Broad</Gold>.
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-white/85">
-            {site.dispatchAddress}. Wheelchair-accessible host shop. In-shop chairs book separately.
+            {site.dispatchAddress}. Wheelchair-accessible host shop. An appointment inside the barbershop is booked with Barbers on Broad.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/book">Request a traveling cut</Button>
+            <Button href="/book">Request a house call</Button>
             <Button href={catalog.settings.inShopUrl} variant="ghost" external>
               {catalog.settings.inShopLabel}
             </Button>
