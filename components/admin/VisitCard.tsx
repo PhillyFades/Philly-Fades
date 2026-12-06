@@ -25,10 +25,14 @@ export function VisitCard({ row }: { row: BookingRow }) {
           <StatusBadge status={row.status} />
         </div>
 
-        <Link href={adminPath(`/bookings/${row.id}`)} className="mt-3 block hover:text-[#8a5a12]">
+        <Link href={adminPath(`/bookings/${row.id}`)} className="mt-3 block hover:text-[#6b3f05]">
           <span className="block font-display text-xl leading-tight tracking-tight text-[#1c1915]">{when.primary}</span>
-          <span className="text-xs text-[#6b645c]">{when.note}</span>
+          <span className="text-xs text-[#4a443d]">{when.note}</span>
         </Link>
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span className="font-semibold text-[#1c1915]">{planText(row.fee_plan)}</span>
+          {row.fee_cents != null ? <span className="text-[#4a443d]">{formatDollars(row.fee_cents)}</span> : null}
+        </p>
 
         <div className="mt-3 border-t border-[#1c1915]/10 pt-3">
           <Link
@@ -39,12 +43,12 @@ export function VisitCard({ row }: { row: BookingRow }) {
           </Link>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
             {tel ? (
-              <a href={tel} className="text-[#8a5a12] hover:underline">
+              <a href={tel} className="text-[#6b3f05] hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="truncate text-[#8a5a12] hover:underline">
+              <a href={`mailto:${row.client_email}`} className="truncate text-[#6b3f05] hover:underline">
                 {row.client_email}
               </a>
             ) : null}
@@ -57,20 +61,18 @@ export function VisitCard({ row }: { row: BookingRow }) {
           rel="noreferrer"
           className="mt-3 flex items-start gap-2 rounded-2xl bg-white/65 px-3 py-2 text-sm leading-5 text-[#1c1915] hover:bg-white/90"
         >
-          <span aria-hidden className="mt-0.5 text-[#8a5a12]">⌖</span>
+          <span aria-hidden className="mt-0.5 text-[#6b3f05]">⌖</span>
           <span>
             {place.line}
-            <span className="block text-xs text-[#6b645c]">
+            <span className="block text-xs text-[#4a443d]">
               {[addressType, place.county ? `${place.county} County` : ""].filter(Boolean).join(" · ")} · Open in Google Maps
             </span>
           </span>
         </a>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6b645c]">
-          <span className="font-medium text-[#1c1915]">{planText(row.fee_plan)}</span>
-          {row.fee_cents != null ? <span>{formatDollars(row.fee_cents)}</span> : null}
-          {reason ? <span>{reason}</span> : <span className="text-[#9a5b12]">No qualifying reason on file</span>}
-        </div>
+        <p className="mt-3 text-xs text-[#4a443d]">
+          {reason ? reason : <span className="font-medium text-[#8a4b0a]">No qualifying reason on file</span>}
+        </p>
       </div>
     </article>
   );

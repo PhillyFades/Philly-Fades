@@ -87,12 +87,12 @@ Frosted glass only works if something real sits behind it. Both surfaces use a f
 | `.admin-canvas` | Admin, behind everything | The same photo, covered by a canvas gradient from 90% to 96% |
 | `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .55)`, `blur(24px) saturate(170%)` |
 | admin panels | `section.rounded-xl`, `.rounded-xl.bg-white`, `.rounded-2xl.bg-white` | 24px radius, `rgb(255 255 255 / .6)`, `blur(24px) saturate(170%)`, white inset highlight, soft warm shadow |
-| `.frost-tint` + `.tint-single` / `.tint-care_plan` / `.tint-referral` | Admin visit cards | Same glass as admin panels, tinted with the booking type at 72%: gold `rgb(250 236 205)`, violet `rgb(232 227 250)`, teal `rgb(220 241 235)`, with a matching border at 30 to 35% |
+| `.frost-tint` + `.tint-single` / `.tint-care_plan` / `.tint-referral` | Admin visit cards | Same glass as admin panels, tinted with the booking type at 82%: gold `rgb(244 215 152)`, violet `rgb(214 204 247)`, teal `rgb(190 229 218)`, with a matching border at 50 to 55%. Secondary text on cards is `#4a443d` and links `#6b3f05` so they pass 4.5:1 on every tint |
 
 The rules:
 
 - Keep the blur between 16 and 24px. Admin panels use 24px and a 24px radius.
-- Visit card tints are pale on purpose, so ink text (`#1c1915`) stays well above 4.5:1 contrast. Don't darken them; use the bar and chip for strong color.
+- Visit card tints are clearly colored but light enough that ink text (`#1c1915`) and the darker card text colors stay above 4.5:1. Don't darken them further.
 - Don't stack more than two frosted layers.
 - Use a 1px hairline border (`border-white/10` dark, `#e4dfd6` light) rather than heavy shadows.
 - Never use gradient text, glow effects, neon, emoji icons or decorative blobs. These were removed on purpose because they made the site look machine-made.
@@ -121,9 +121,10 @@ The rules:
 - **`VisitCard`** (`VisitCard.tsx`) shows information in this order, top to bottom:
   1. service type chip and status
   2. date and time, which links to the visit
-  3. client name, which links to the client profile, with tap-to-call and email
-  4. address block, which opens Google Maps in a new tab
-  5. plan, price and qualifying reason. A missing reason shows in amber.
+  3. the service (plan or "Single home visit") and price, directly under the date
+  4. client name, which links to the client profile, with tap-to-call and email
+  5. address block, which opens Google Maps in a new tab
+  6. qualifying reason. A missing reason shows in amber.
 
   Cancelled and completed visits are dimmed to 75%.
 - **Client profile** (`app/admin/(panel)/clients/[key]/page.tsx`): stat tiles, then Contact, Eligibility and Care plan panels, then upcoming visits, history and notes.
