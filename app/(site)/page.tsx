@@ -209,7 +209,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden">
         <Image
           src="/images/mike-work-02.webp"
-          alt=""
+          alt="A tight skin fade with a short beard, cut by Mike Webb Jr."
           fill
           className="object-cover"
           sizes="100vw"
@@ -221,7 +221,7 @@ export default async function HomePage() {
             House calls leave from <Gold>Barbers on Broad</Gold>.
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-white/85">
-            {site.dispatchAddress}. Wheelchair-accessible host shop. In-shop chairs book separately.
+            {site.dispatchAddress}. Wheelchair-accessible host shop. A house call brings Mike to your address. To come to the shop instead, book an in-shop chair below.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/book">Request a traveling cut</Button>

@@ -221,7 +221,7 @@ async function loadCachedCatalog(): Promise<PublicCatalog> {
     ? fallback.gallery
     : (galleryResult.data ?? []).map((row) => ({
         src: text(row.image_url),
-        alt: text(row.alt) || "Philly Fades Buzz Boxx",
+        alt: text(row.alt) || "A haircut by Mike Webb Jr. of Philly Fades Buzz Boxx",
         width: Number(row.width) || 1200,
         height: Number(row.height) || 1500,
         instagramUrl: text(row.instagram_url),

@@ -119,7 +119,7 @@ export function Wordmark({
   if (stacked) {
     return (
       <span className={cn("font-display leading-[1.05] tracking-tight", className)}>
-        <span className="block">{site.nameLead}</span>
+        <span className="block">{site.nameLead}</span>{" "}
         <span className="block text-sun">{site.nameAccent}</span>
       </span>
     );

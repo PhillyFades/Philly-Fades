@@ -39,6 +39,9 @@ export default function BookPage() {
             </div>
             <nav className="rounded-2xl border border-white/10 bg-card p-6 text-sm leading-6" aria-label="Other ways to book">
               <p className="font-medium text-white">Other ways to book</p>
+              <p className="mt-2 text-muted">
+                This form brings Mike to your address. To sit in a chair at the shop instead, book {site.dispatchShop} on its own booking page.
+              </p>
               <ul className="mt-3 space-y-2">
                 <li>
                   <Link href="/memberships/request" className="text-sun hover:underline">

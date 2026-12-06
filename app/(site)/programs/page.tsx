@@ -188,7 +188,7 @@ export default async function ProgramsPage() {
       </section>
 
       <section className="relative overflow-hidden">
-        <Image src="/images/mike-work-02.webp" alt="" fill className="object-cover" sizes="100vw" />
+        <Image src="/images/mike-work-02.webp" alt="A tight skin fade with a short beard, cut by Mike Webb Jr." fill className="object-cover" sizes="100vw" />
         <div className="absolute inset-0 bg-ink/80" />
         <Container className="relative py-24">
           <Eyebrow>Start a visit</Eyebrow>

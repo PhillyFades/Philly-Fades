@@ -17,7 +17,7 @@ export const site = {
   dispatchOwner: "Ruben",
   dispatchAddress: "1220 N Broad St Ste 3, Philadelphia, PA 19121",
   cancellation:
-    "Cancel or reschedule at least 24 hours before the appointment. A missed visit, or a cancellation inside 24 hours, is charged in full for the service that was booked.",
+    "Cancel or reschedule at least 24 hours before the appointment. A missed single house call, or one cancelled inside 24 hours, is charged in full. For a member, a missed visit or one cancelled inside 24 hours counts as one of that month's included cuts.",
   counties: ["Philadelphia", "Montgomery", "Chester"] as const,
   serviceArea: "Philadelphia, Montgomery, and Chester Counties",
 };
