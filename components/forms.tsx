@@ -160,6 +160,11 @@ function FormFoot({
   return (
     <div className="space-y-3">
       <p className="text-sm leading-6 text-muted">{site.cancellation}</p>
+      {locked !== undefined && lockedNote ? (
+        <p className="text-sm leading-6 text-muted">
+          If you give a mobile number, {site.name} texts visit updates to it. Message and data rates may apply. Reply STOP to opt out.
+        </p>
+      ) : null}
       <p className="text-sm leading-6 text-muted">
         {note ?? "Nothing is charged from this form. Mike confirms the time and the price first."}{" "}
         <Link href="/privacy" className="text-sun hover:underline">

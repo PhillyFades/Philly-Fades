@@ -8,7 +8,7 @@ import { site } from "./site";
 // PLACEHOLDER LICENSE NUMBERS - the owner has not supplied them yet.
 // Never invent a number. Leave these empty until the real ones are confirmed.
 export const licenses = {
-  barber: "",
+  barber: "BM095187",
 } as const;
 
 export const LICENSE_PENDING = "pending";

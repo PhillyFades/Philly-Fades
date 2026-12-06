@@ -1,5 +1,6 @@
 import { site } from "../content/site";
 import { sanitationNote } from "../content/compliance";
+import { sendVisitSms } from "./sms";
 import { formatWhen } from "./admin/dates";
 import { addMinutes, entryKind, onCalendar, visitMoment, HOUSE_CALL_MINUTES } from "./schedule";
 
@@ -334,14 +335,19 @@ export async function syncVisit(
   previous: { status: string; date: string; time: string } | null = null,
   deps: SyncDeps = {},
 ): Promise<SyncResult> {
+  const unchanged = Boolean(
+    previous && previous.status === notice.status && previous.date === notice.date && previous.time === notice.time,
+  );
+  const kind = unchanged ? null : mailKind(previous, notice);
+  // Texts go out whether or not Google is attached.
+  if (kind && notice.phone) await sendVisitSms(notice, kind, deps);
   const account = readGoogleEnv(deps.env || process.env);
   const empty: SyncResult = { configured: false, calendar: "skipped", mailed: false, eventId: notice.eventId, eventUrl: null };
   if (!account) return empty;
   const fetchImpl = deps.fetchImpl || fetch;
-  if (previous && previous.status === notice.status && previous.date === notice.date && previous.time === notice.time) {
+  if (unchanged) {
     return { configured: true, calendar: "skipped", mailed: false, eventId: notice.eventId, eventUrl: null };
   }
-  const kind = mailKind(previous, notice);
   try {
     const token = await accessToken(account, fetchImpl, !deps.fetchImpl);
     const saved = await calendarCall(account, token, notice, fetchImpl);
