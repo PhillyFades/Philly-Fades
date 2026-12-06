@@ -147,17 +147,34 @@ textarea::placeholder {
 }
 
 .admin-frost {
-  background-color: rgb(255 255 255 / 0.62);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  background-color: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
 }
 
+/* Desk panels: rounder and frosted. Every white rounded block in admin gets the same glass. */
 .admin-ui section.rounded-xl,
-.admin-ui .rounded-xl.bg-white {
-  background-color: rgb(255 255 255 / 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+.admin-ui .rounded-xl.bg-white,
+.admin-ui .rounded-2xl.bg-white {
+  border-radius: 1.5rem;
+  border-color: rgb(255 255 255 / 0.75);
+  background-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 40px -28px rgb(60 45 20 / 0.35);
 }
+
+/* Visit cards: frosted glass tinted with the booking type. Text stays #1c1915 on all three. */
+.admin-ui .frost-tint {
+  border-radius: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 18px 40px -28px rgb(60 45 20 / 0.35);
+}
+.admin-ui .tint-single { background-color: rgb(250 236 205 / 0.72); border-color: rgb(197 146 42 / 0.35); }
+.admin-ui .tint-care_plan { background-color: rgb(232 227 250 / 0.72); border-color: rgb(109 91 208 / 0.3); }
+.admin-ui .tint-referral { background-color: rgb(220 241 235 / 0.72); border-color: rgb(47 138 122 / 0.3); }
 
 .admin-ui .text-muted {
   color: #6b645c;

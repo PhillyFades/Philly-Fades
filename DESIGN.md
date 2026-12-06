@@ -68,7 +68,7 @@ The fonts load in `app/layout.tsx` with `next/font/google`.
 
 ## 3. Spacing, radius and layout
 
-- **Radius:** pills (`rounded-full`) for buttons and chips. `rounded-2xl` (16px) for cards and panels. `rounded-xl` (12px) for inputs and inner blocks. Admin inputs are 8px.
+- **Radius:** pills (`rounded-full`) for buttons and chips. `rounded-2xl` (16px) for public cards and panels, and 24px for every admin panel and visit card (set in `globals.css`). `rounded-xl` (12px) for inputs and inner blocks. Admin inputs are 8px.
 - **Card padding:** `p-6 md:p-8` on public cards and `p-4` on admin cards.
 - **Grids:** admin card grids are `gap-3 sm:grid-cols-2 xl:grid-cols-3`.
 - **Width:** public pages use `Container` in `components/ui.tsx`. Admin pages sit inside `AdminShell`, with a 240px sidebar on desktop.
@@ -85,12 +85,14 @@ Frosted glass only works if something real sits behind it. Both surfaces use a f
 | `.bg-card` | Public cards | Same blur as `.panel`, with only the inset highlight |
 | `.glass` | Header, ghost buttons | `rgb(14 14 15 / .62)`, `blur(22px) saturate(150%)` |
 | `.admin-canvas` | Admin, behind everything | The same photo, covered by a canvas gradient from 90% to 96% |
-| `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .62)`, `blur(20px) saturate(160%)` |
-| admin panels | `section.rounded-xl`, `.rounded-xl.bg-white` | `rgb(255 255 255 / .78)`, `blur(16px) saturate(150%)` |
+| `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .55)`, `blur(24px) saturate(170%)` |
+| admin panels | `section.rounded-xl`, `.rounded-xl.bg-white`, `.rounded-2xl.bg-white` | 24px radius, `rgb(255 255 255 / .6)`, `blur(24px) saturate(170%)`, white inset highlight, soft warm shadow |
+| `.frost-tint` + `.tint-single` / `.tint-care_plan` / `.tint-referral` | Admin visit cards | Same glass as admin panels, tinted with the booking type at 72%: gold `rgb(250 236 205)`, violet `rgb(232 227 250)`, teal `rgb(220 241 235)`, with a matching border at 30 to 35% |
 
 The rules:
 
-- Keep the blur between 16 and 22px.
+- Keep the blur between 16 and 24px. Admin panels use 24px and a 24px radius.
+- Visit card tints are pale on purpose, so ink text (`#1c1915`) stays well above 4.5:1 contrast. Don't darken them; use the bar and chip for strong color.
 - Don't stack more than two frosted layers.
 - Use a 1px hairline border (`border-white/10` dark, `#e4dfd6` light) rather than heavy shadows.
 - Never use gradient text, glow effects, neon, emoji icons or decorative blobs. These were removed on purpose because they made the site look machine-made.
