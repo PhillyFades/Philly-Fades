@@ -17,11 +17,11 @@ export function VisitCard({ row }: { row: BookingRow }) {
   const addressType = addressTypeLabel(row.service_address_type);
   const muted = row.status === "cancelled" || row.status === "completed";
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-2xl border border-white/70 bg-white ${muted ? "opacity-75" : ""}`}>
-      <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${style.bar}`} />
+    <article className={`frost-tint tint-${type} relative flex flex-col overflow-hidden ${muted ? "opacity-75" : ""}`}>
+      <span aria-hidden className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full ${style.bar}`} />
       <div className="flex flex-1 flex-col p-4 pl-5">
         <div className="flex items-center justify-between gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${style.chip}`}>{style.label}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${style.chip} ring-1 ring-white/70`}>{style.label}</span>
           <StatusBadge status={row.status} />
         </div>
 
@@ -30,7 +30,7 @@ export function VisitCard({ row }: { row: BookingRow }) {
           <span className="text-xs text-[#6b645c]">{when.note}</span>
         </Link>
 
-        <div className="mt-3 border-t border-[#efeae1] pt-3">
+        <div className="mt-3 border-t border-[#1c1915]/10 pt-3">
           <Link
             href={adminPath(`/clients/${bookingKey(row)}`)}
             className="text-base font-semibold text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
@@ -55,7 +55,7 @@ export function VisitCard({ row }: { row: BookingRow }) {
           href={mapsUrl(place.line)}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 flex items-start gap-2 rounded-xl bg-[#f7f4ee] px-3 py-2 text-sm leading-5 text-[#1c1915] hover:bg-[#f0ebe2]"
+          className="mt-3 flex items-start gap-2 rounded-2xl bg-white/65 px-3 py-2 text-sm leading-5 text-[#1c1915] hover:bg-white/90"
         >
           <span aria-hidden className="mt-0.5 text-[#8a5a12]">⌖</span>
           <span>
