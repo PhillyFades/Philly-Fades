@@ -1,9 +1,10 @@
 import { Suspense } from "react";
-import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
-import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
+import { PageHeading } from "@/components/admin/fields";
+import { ServiceLegend, VisitCard } from "@/components/admin/VisitCard";
+import { newYorkToday } from "@/lib/admin/dates";
+import { EmptyState, Warning } from "@/components/admin/ui";
 import { loadBookings } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
-import { visitPlace, visitWhen } from "@/lib/admin/visit";
 
 export default function BookingsPage({
   searchParams,
@@ -20,11 +21,18 @@ export default function BookingsPage({
 async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string; from?: string; to?: string }> }) {
   const filters = await searchParams;
   const { rows, warning } = await loadBookings(filters);
+  const today = newYorkToday();
+  const dateOf = (row: (typeof rows)[number]) => row.scheduled_date || row.requested_date;
+  const closed = (row: (typeof rows)[number]) => row.status === "cancelled" || row.status === "completed" || dateOf(row) < today;
+  const sorted = [...rows].sort((a, b) => {
+    if (closed(a) !== closed(b)) return closed(a) ? 1 : -1;
+    return closed(a) ? dateOf(b).localeCompare(dateOf(a)) : dateOf(a).localeCompare(dateOf(b));
+  });
   return (
     <>
       <PageHeading
         title="Home visits"
-        lede="Open a name to see the visit and its dispatch log. Filter when the list is longer than this week."
+        lede="Upcoming visits first. Tap the date for the visit and its dispatch log, the name for the client profile, and the address for directions."
         action={
           <a href={adminPath("/dispatch-log")} className="inline-flex h-9 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-sm font-medium text-[#1c1915] hover:bg-[#faf8f4]">
             Download dispatch log
@@ -57,37 +65,17 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         </button>
       </form>
       {rows.length ? null : <EmptyState>No home visits match this filter.</EmptyState>}
-      <RecordGrid>
-        {rows.map((row) => {
-          const when = visitWhen(row);
-          const place = visitPlace(row);
-          return (
-            <RecordCard key={row.id}>
-              <div className="flex items-start justify-between gap-3">
-                <RecordName href={adminPath(`/bookings/${row.id}`)}>{row.client_name}</RecordName>
-                <StatusBadge status={row.status} />
-              </div>
-              <dl className="mt-3 space-y-2">
-                <Fact label="When" value={when.primary} note={when.note} />
-                <Fact label="What" value={row.membership_id || row.payment_method === "membership" ? `${row.fee_plan} · Membership` : row.fee_plan} />
-                <Fact label="Where" value={place.line} />
-              </dl>
-            </RecordCard>
-          );
-        })}
-      </RecordGrid>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-[#6b645c]">
+          {rows.length} {rows.length === 1 ? "visit" : "visits"}, soonest first
+        </p>
+        <ServiceLegend />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {sorted.map((row) => (
+          <VisitCard key={row.id} row={row} />
+        ))}
+      </div>
     </>
-  );
-}
-
-function Fact({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-sm leading-5 text-[#1c1915]">
-        {value}
-        {note ? <span className="mt-0.5 block text-muted">{note}</span> : null}
-      </dd>
-    </div>
   );
 }

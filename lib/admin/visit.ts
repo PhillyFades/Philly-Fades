@@ -26,7 +26,7 @@ const payments: Record<string, string> = {
   pending_card: "Card, not charged yet",
   invoice: "Invoice",
   voucher: "Voucher",
-  membership: "Membership",
+  membership: "Care plan",
   sponsor: "Sponsor",
 };
 

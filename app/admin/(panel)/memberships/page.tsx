@@ -8,7 +8,7 @@ import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMem
 
 export default function MembershipsPage() {
   return (
-    <Suspense fallback={<p className="text-muted">Loading memberships…</p>}>
+    <Suspense fallback={<p className="text-muted">Loading care plans…</p>}>
       <Memberships />
     </Suspense>
   );
@@ -33,7 +33,7 @@ async function Memberships() {
     <>
       <PageHeading title="Care plans" lede="Open a name to see the plan and the visits left, including cuts carried over." />
       <Warning message={warning} />
-      {rows.length ? null : <EmptyState>No memberships yet.</EmptyState>}
+      {rows.length ? null : <EmptyState>No care plans yet.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => {
           const linked = visitsForMember(row, stamps);
