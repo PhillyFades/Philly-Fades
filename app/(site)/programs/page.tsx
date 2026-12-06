@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Community programs for partners",
-  "Mike Webb Jr. brings the chair to senior buildings, shelters, schools, veteran groups, and the case managers who support them. Warm visits, an easy setup, and sponsored cuts when a partner covers the chair.",
+  "Mike Webb Jr. brings the chair to senior buildings, shelters, schools, and veteran groups when a shop visit is not possible.",
   "/programs",
 );
 

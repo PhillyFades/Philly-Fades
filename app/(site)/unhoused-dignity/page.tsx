@@ -6,7 +6,7 @@ const program = programs.unhoused;
 
 export const metadata = pageMeta(
   "Dignity cuts for unhoused neighbors",
-  "Mobile barber pop-ups at Philadelphia shelters, food pantries, and behavioral health centers. Sponsor a Cut or request a site visit from Mike Webb Jr., dispatched from Barbers on Broad.",
+  "Mobile barber pop-ups at Philadelphia shelters and pantries. Sponsor a Cut or request a site visit from Mike Webb Jr.",
   program.path,
 );
 

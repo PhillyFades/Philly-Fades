@@ -7,6 +7,7 @@ export const metadata = pageMeta(
   "Membership billing",
   "Cancel a Philly Fades Buzz Boxx membership or update the card. Cancellation is online and stops the next monthly charge.",
   "/memberships/billing",
+  false,
 );
 
 export default function MembershipBillingPage() {

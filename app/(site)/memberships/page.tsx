@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "House-call haircut memberships",
-  "Monthly traveling haircut memberships from Mike Webb Jr. Recurring house calls across Philadelphia, Montgomery, and Chester Counties, with priority scheduling and household add-ons.",
+  "Monthly house-call haircut memberships from Mike Webb Jr. across Philadelphia, Montgomery, and Chester Counties.",
   "/memberships",
 );
 

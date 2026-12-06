@@ -6,7 +6,7 @@ const program = programs.seniors;
 
 export const metadata = pageMeta(
   "Homebound senior grooming in Pennsylvania",
-  "Homebound senior grooming in PA from a mobile barber. Caregiver scheduling, hospital-grade sanitation, and fewer trips that raise fall risk. Dispatched from Barbers on Broad in Philadelphia.",
+  "Homebound senior grooming in Pennsylvania. Caregiver scheduling and in-home cuts from a Philadelphia mobile barber.",
   program.path,
 );
 

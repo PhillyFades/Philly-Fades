@@ -1,6 +1,11 @@
 // Phone and email are intentionally not published until the client provides them.
 // Do not invent a number. Public pages use Instagram and the host shop instead.
 
+const dispatchStreet = "1220 N Broad St Ste 3";
+const dispatchCity = "Philadelphia";
+const dispatchRegion = "PA";
+const dispatchPostalCode = "19121";
+
 export const site = {
   name: "Philly Fades Buzz Boxx",
   nameLead: "Philly Fades",
@@ -15,7 +20,11 @@ export const site = {
   communityCareCutsUrl: "https://communitycarecuts.org/",
   dispatchShop: "Barbers on Broad",
   dispatchOwner: "Ruben",
-  dispatchAddress: "1220 N Broad St Ste 3, Philadelphia, PA 19121",
+  dispatchStreet,
+  dispatchCity,
+  dispatchRegion,
+  dispatchPostalCode,
+  dispatchAddress: `${dispatchStreet}, ${dispatchCity}, ${dispatchRegion} ${dispatchPostalCode}`,
   cancellation:
     "Cancel or reschedule at least 24 hours before the appointment. A missed visit, or a cancellation inside 24 hours, is charged in full for the service that was booked.",
   counties: ["Philadelphia", "Montgomery", "Chester"] as const,

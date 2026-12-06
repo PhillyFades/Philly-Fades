@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Book a house call haircut",
-  "Request a mobile barber house call with Mike Webb Jr. in Philadelphia, Montgomery, or Chester County. Tell us who the cut is for and where to come.",
+  "Request a house call haircut with Mike Webb Jr. in Philadelphia, Montgomery, or Chester County.",
   "/book",
 );
 

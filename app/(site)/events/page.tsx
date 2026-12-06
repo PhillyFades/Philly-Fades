@@ -12,7 +12,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Bring the chair to the room",
-  "Book Mike Webb Jr.’s mobile barber van in 4-hour slots. Community pop-ups, workplaces, schools, shelters, teams, and private parties. Mike plans the crew and the price after you inquire.",
+  "Book the mobile barber van for community pop-ups, workplaces, schools, shelters, and private parties in Philadelphia.",
   "/events",
 );
 

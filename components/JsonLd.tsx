@@ -1,65 +1,13 @@
-import { site, siteUrl, van } from "@/content/site";
+import { siteUrl } from "@/content/site";
+import type { PublicSettings } from "@/lib/cms";
+import { businessJsonLd } from "@/lib/seo";
 
-export function JsonLd() {
-  const url = siteUrl();
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "BarberShop",
-    name: site.name,
-    legalName: site.legalName,
-    alternateName: [site.nameLead, site.nameAccent, site.legalName],
-    description:
-      "Traveling barber and house-call haircuts for people who are homebound, ill, or unable to get to a shop in Philadelphia, Montgomery, and Chester Counties. Visits leave from Barbers on Broad at 1220 N Broad St Ste 3, Philadelphia, PA 19121. Sensory-safe haircuts, homebound senior grooming, adaptive barber services, and veteran community outreach by Mike Webb Jr.",
-    url,
-    image: `${url}${van.src}`,
-    priceRange: "$$",
-    sameAs: [site.instagramUrl],
-    areaServed: [
-      { "@type": "AdministrativeArea", name: "Philadelphia County, Pennsylvania" },
-      { "@type": "AdministrativeArea", name: "Montgomery County, Pennsylvania" },
-      { "@type": "AdministrativeArea", name: "Chester County, Pennsylvania" },
-    ],
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "1220 N Broad St Ste 3",
-      addressLocality: "Philadelphia",
-      addressRegion: "PA",
-      postalCode: "19121",
-      addressCountry: "US",
-    },
-    location: {
-      "@type": "Place",
-      name: "Dispatched via Barbers on Broad",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "1220 N Broad St Ste 3",
-        addressLocality: "Philadelphia",
-        addressRegion: "PA",
-        postalCode: "19121",
-        addressCountry: "US",
-      },
-    },
-    employee: {
-      "@type": "Person",
-      name: site.barber,
-      jobTitle: "Owner and barber",
-    },
-    knowsAbout: [
-      "Philadelphia barber",
-      "mobile barber",
-      "house call haircuts",
-      "sensory-safe haircuts Philadelphia",
-      "homebound senior grooming PA",
-      "adaptive barber services",
-      "veteran community outreach Philly",
-      "special needs mobile barber",
-    ],
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
+export function JsonLd({ settings }: { settings: PublicSettings }) {
+  const data = businessJsonLd({
+    url: siteUrl(),
+    phone: settings.phone,
+    email: settings.email,
+    instagramUrl: settings.instagramUrl,
+  });
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }

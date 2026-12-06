@@ -22,11 +22,13 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           <p className="mt-4 max-w-sm text-base leading-7 text-muted">
             {site.dba}. Premium traveling haircuts by {site.barber}, dispatched from {site.dispatchShop}.
           </p>
-          <p className="mt-4 text-sm leading-6 text-muted">
+          <address className="mt-4 text-sm leading-6 text-muted not-italic">
             {site.dispatchShop}
             <br />
-            {site.dispatchAddress}
-          </p>
+            {site.dispatchStreet}
+            <br />
+            {site.dispatchCity}, {site.dispatchRegion} {site.dispatchPostalCode}
+          </address>
           {settings.phone ? (
             <a href={`tel:${settings.phone}`} className="mt-2 block text-sm text-white">
               {settings.phone}

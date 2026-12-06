@@ -5,13 +5,9 @@ import { Button, Container, Eyebrow, Gold, IconTile, Section } from "@/component
 import { communityLinks, howItWorks, site, van } from "@/content/site";
 import { formatDollars } from "@/content/pricing";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
-import { pageMeta } from "@/lib/seo";
+import { homeDescription, pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta(
-  "Traveling barber for house call haircuts in Philadelphia",
-  "Premium mobile barber and house call haircuts from Mike Webb Jr. Memberships, community events, sensory-safe visits, and homebound senior grooming across Philadelphia, Montgomery, and Chester Counties. Dispatched from Barbers on Broad.",
-  "/",
-);
+export const metadata = pageMeta("House call barber in Philadelphia", homeDescription, "/");
 
 export default async function HomePage() {
   const catalog = await getPublicCatalog();

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { JsonLd } from "@/components/JsonLd";
 import { getPublicCatalog } from "@/lib/cms";
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
@@ -13,6 +14,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       >
         Skip to content
       </a>
+      <JsonLd settings={catalog.settings} />
       <Header />
       <main id="main">{children}</main>
       <Footer settings={catalog.settings} />

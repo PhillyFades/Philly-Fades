@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Mike Webb Jr. haircut gallery",
-  "Haircuts by Philadelphia barber Mike Webb Jr. of Philly Fades Buzz Boxx, plus posts from Instagram. Fades, beards, the van, and community cuts.",
+  "Haircuts by Philadelphia barber Mike Webb Jr. Fades, beards, the van, and community cuts.",
   "/gallery",
 );
 
