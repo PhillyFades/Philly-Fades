@@ -2,6 +2,10 @@
 
 @AGENTS.md
 
+## Design system
+
+Before changing any styles, components or site wording, read [DESIGN.md](DESIGN.md). It holds the colors, type, frosted-panel recipe, components and voice rules, and says where each lives in the code. Update it when you change them.
+
 ## Look up current library docs first
 
 Before writing code, config or commands that use a library or service (Next.js, Stripe, Twilio, Supabase or any other), look up its current docs with Context7 if the Context7 tools are available. Your training data can be out of date. If Context7 is not available or has no match, check the docs in `node_modules` or the library's official site, and say what you did not check.

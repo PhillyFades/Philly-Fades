@@ -1,0 +1,171 @@
+# Philly Fades Buzz Boxx design guide
+
+This is the design system for the public site and the admin desk. The redesign was made directly in code, so the code is the source of truth. This file says what the rules are and where each one lives. Update it when you change a token or add a component.
+
+There are two surfaces with one shared identity:
+
+- **The public site** is dark, black and gold, with frosted glass panels over a dimmed photo of Mike's work.
+- **The admin desk** is a light, warm work surface with white frosted panels over a faded version of the same photo.
+
+## 1. Colors
+
+### Public site (dark)
+
+Tokens are in `app/globals.css` under `@theme inline`. Use them as Tailwind classes (`bg-ink`, `text-gold`, `border-line` and so on).
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `ink` | `#0b0b0c` | Page background, text on gold buttons |
+| `card` | `rgb(30 30 32 / 0.55)` | Frosted card fill (`bg-card`) |
+| `line` | `rgb(255 255 255 / 0.1)` | Hairline borders and rules |
+| `gold` | `#c9a45c` | Eyebrows, step labels, icon tiles, hover borders |
+| `sun` | `#ffc72c` | Primary buttons, focus ring, selection, checkbox accent |
+| `muted` | `#a8a6a1` | Secondary text |
+| Body text | `#f5f3ee` | Default text color |
+| Error border | `#ffb4b4` | Inputs with `aria-invalid="true"` |
+
+Sun is the one action color. Use it for the main call to action on a screen, not for decoration. Gold is the quiet accent.
+
+### Admin desk (light)
+
+Tokens are in `components/admin/design.ts` (`desk`) and are applied by the `.admin-ui` overrides in `app/globals.css`.
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| canvas | `#f4f1ea` | Page background |
+| surface | `#ffffff` | Cards and panels |
+| ink | `#1c1915` | Text, dark buttons, selected nav item |
+| muted | `#6b645c` | Labels and secondary text |
+| line | `#e4dfd6` | Borders and dividers |
+| accent | `#8a5a12` | Links, phone and email, the "sun" and "gold" text in admin |
+
+**Status colors.** Each color has one job. Don't add a new color for a single page. The status mapping is in `statusTone()` in `components/admin/design.ts`.
+
+| Tone | Background / text | Statuses |
+| --- | --- | --- |
+| attention | `#fff6e0` / `#6b4e10` | new, requested, pending payment |
+| good | `#e5f4e8` / `#1d6b3a` | confirmed, scheduled, active, published |
+| quiet | `#f1efe9` / `#3d3a34` | completed, paid |
+| muted | outline only | anything else (cancelled, dispatched, paused) |
+
+**Service type colors.** Home visit cards are colored by the kind of visit. These are set in `serviceStyle` in `lib/admin/clients.ts` and shown in a legend above the grid.
+
+| Type | Bar | Chip | Meaning |
+| --- | --- | --- | --- |
+| Home visit | `#c5922a` gold | `#fbf1dc` / `#7a5310` | Single paid home visit |
+| Care plan visit | `#6d5bd0` violet | `#eeebfb` / `#45389a` | A visit on a client's recurring care plan |
+| Caregiver or agency | `#2f8a7a` teal | `#e2f3ef` / `#1d5f53` | Booked on someone's behalf, invoiced or by voucher |
+
+## 2. Typography
+
+The fonts load in `app/layout.tsx` with `next/font/google`.
+
+- **Display:** Space Grotesk (`font-display`). Use it for page titles, hero headings, dates on visit cards and big numbers.
+- **Body:** Inter (`font-sans`). Public body text is `text-lg` at `leading-[1.6]`. Admin body text is `text-sm`.
+- **Eyebrow / step label:** 12px, semibold, uppercase, letter-spacing 0.16 to 0.2em, in gold. See `Eyebrow` in `components/ui.tsx` and `.step-label` in `globals.css`.
+- **Admin page title:** `font-display text-[2rem] leading-none tracking-tight` (`PageHeading` in `components/admin/ui.tsx`).
+- Inputs are always 16px on the public site, so iOS does not zoom in on them.
+
+## 3. Spacing, radius and layout
+
+- **Radius:** pills (`rounded-full`) for buttons and chips. `rounded-2xl` (16px) for cards and panels. `rounded-xl` (12px) for inputs and inner blocks. Admin inputs are 8px.
+- **Card padding:** `p-6 md:p-8` on public cards and `p-4` on admin cards.
+- **Grids:** admin card grids are `gap-3 sm:grid-cols-2 xl:grid-cols-3`.
+- **Width:** public pages use `Container` in `components/ui.tsx`. Admin pages sit inside `AdminShell`, with a 240px sidebar on desktop.
+- **Buttons:** minimum height 48px (`min-h-12`) on the public site and 36px in admin. Both are comfortable touch targets.
+
+## 4. Frosted panel recipe
+
+Frosted glass only works if something real sits behind it. Both surfaces use a fixed photo, dimmed by a gradient, so text never sits on the bare photo.
+
+| Class | Where | Recipe |
+| --- | --- | --- |
+| `.site-backdrop` | Public, behind everything | `mike-work-02.webp`, covered by an ink gradient from 86% to 98% |
+| `.panel` | Public feature panels | `rgb(30 30 32 / .55)`, `blur(20px) saturate(140%)`, inset top highlight, soft drop shadow |
+| `.bg-card` | Public cards | Same blur as `.panel`, with only the inset highlight |
+| `.glass` | Header, ghost buttons | `rgb(14 14 15 / .62)`, `blur(22px) saturate(150%)` |
+| `.admin-canvas` | Admin, behind everything | The same photo, covered by a canvas gradient from 90% to 96% |
+| `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .62)`, `blur(20px) saturate(160%)` |
+| admin panels | `section.rounded-xl`, `.rounded-xl.bg-white` | `rgb(255 255 255 / .78)`, `blur(16px) saturate(150%)` |
+
+The rules:
+
+- Keep the blur between 16 and 22px.
+- Don't stack more than two frosted layers.
+- Use a 1px hairline border (`border-white/10` dark, `#e4dfd6` light) rather than heavy shadows.
+- Never use gradient text, glow effects, neon, emoji icons or decorative blobs. These were removed on purpose because they made the site look machine-made.
+
+## 5. Components
+
+### Public (`components/ui.tsx`, `components/forms.tsx`)
+
+- **`Button`:** `solid` (sun fill, ink text, lighter sun on hover) or `ghost` (glass, white border that turns gold on hover). Always a pill. Focus shows a 2px sun ring.
+- **`Card`:** frosted `bg-card`, hairline border, and a gold border on hover (`.lift`). Motion is turned off for reduced-motion users.
+- **`Eyebrow`, `IconTile`, `Gold`, `PageHero`, `Section`, `Container`, `Wordmark`:** layout and type helpers.
+- **`ComplianceNotice` / `DispatchNote`:** the State Board statement and the homebound eligibility note. Their wording comes from `content/compliance.ts`.
+- **Booking and care plan forms:**
+  - Step 1 is the eligibility intake: qualifying reason, address type and attestation.
+  - Step 2 stays disabled until Step 1 is complete.
+  - The "Confirm Appointment" button is locked until the attestation box is checked.
+  - The attestation box uses `.attest` (a sun-tinted outline).
+- **Inputs:** 12px radius, dark fill, and a sun border on focus. Invalid inputs get a pink border, and the error text sits under the field.
+
+### Admin (`components/admin/`)
+
+- **`AdminShell` (`Shell.tsx`):** the sidebar has three groups. Schedule holds This week and Calendar. People holds Home visits, Clients, Care plans and Requests. Site holds Content, Prices and Account. The selected item is ink-filled.
+- **`PageHeading`, `StatusBadge`, `EmptyState`, `Warning`, `Notice`, `DataTable`** (`ui.tsx`).
+- **`RecordCard`, `RecordGrid`, `ReadOnlyField`, `AdminField`, `Badge`** (`fields.tsx`).
+- **`EditDrawer`** (`drawer.tsx`): every edit happens in a side drawer, so pages stay read-first.
+- **`VisitCard`** (`VisitCard.tsx`) shows information in this order, top to bottom:
+  1. service type chip and status
+  2. date and time, which links to the visit
+  3. client name, which links to the client profile, with tap-to-call and email
+  4. address block, which opens Google Maps in a new tab
+  5. plan, price and qualifying reason. A missing reason shows in amber.
+
+  Cancelled and completed visits are dimmed to 75%.
+- **Client profile** (`app/admin/(panel)/clients/[key]/page.tsx`): stat tiles, then Contact, Eligibility and Care plan panels, then upcoming visits, history and notes.
+
+**Component states**
+
+- Hover: links underline, cards get a gold border on the public site, and admin rows turn `#faf8f4`.
+- Focus: a 2px sun outline offset by 3px everywhere.
+- Disabled: 50% opacity with a not-allowed cursor, plus a sentence saying what unlocks it.
+- Empty: an `EmptyState` sentence that says what will appear here. Never leave a blank area.
+
+## 6. Voice and wording
+
+The site's wording is part of its compliance. Wording strings live in `content/` (`site.ts`, `compliance.ts`, `pricing.ts`, `programs.ts`, `events.ts`, `requests.ts`) and in the `site_copy` table that the admin Content page edits.
+
+- Say **"home visit"**, never "house call". The internal column names (`house_call_fee_cents`) stay as they are and are never shown to anyone.
+- Say **"care plan"** for recurring memberships. Care plans are for eligible clients only.
+- Frame the service as a **licensed mobile and homebound dispatch service** for people who cannot get to a shop, such as people with a chronic illness, a physical disability, recovery after surgery, sensory or neurodivergent needs, or confinement to a facility.
+- **Never quote or cite actual laws.** Refer only to "Pennsylvania State Board of Barber Examiners requirements". The statements are in `complianceStatement()` and `eligibilityStatement` in `content/compliance.ts`.
+- The barber license number is `licenses.barber` in `content/compliance.ts` (currently BM095187).
+- School, National Guard and Adopt-a-Box work sits under **"Community & Institutional Partnerships"**.
+- The sanitation note (`sanitationNote`) goes in every confirmation email and text.
+- **Prices:** "Home visits start at $100". Distance and time of day can add to the total, which is confirmed before the visit. Cancelling inside 24 hours costs half the booking. A no-show is charged the full price. Unused care plan cuts carry over.
+- **Tone:** plain, warm and specific. Short sentences, full words, no hype, no emoji and no exclamation marks. Write as Mike talking to a family member or caregiver.
+- **Contact:** contact@phillyfadesbuzzboxx.com, 267-699-7633 (`content/site.ts`).
+
+## 7. Where things live
+
+| What | File |
+| --- | --- |
+| Color and font tokens, frosted classes, input styles, admin overrides | `app/globals.css` |
+| Font loading | `app/layout.tsx` |
+| Public components | `components/ui.tsx`, `components/forms.tsx`, `components/Header.tsx`, `components/Footer.tsx` |
+| Admin tokens and status colors | `components/admin/design.ts` |
+| Admin components | `components/admin/*.tsx` |
+| Service-type colors, client keys, Maps links | `lib/admin/clients.ts` |
+| Business details (name, phone, email, starting price) | `content/site.ts` |
+| Compliance wording, qualifying reasons, address types, license | `content/compliance.ts` |
+| Photos and logo | `public/images/` |
+
+## 8. Changing the theme safely
+
+1. Change a token in one place: `@theme` in `globals.css` for the public site, or `desk` in `design.ts` plus the `.admin-ui` overrides for admin.
+2. Check text contrast. Body text needs at least 4.5:1 against its panel, and the frosted fills are tuned so that it passes.
+3. Run `npx tsc --noEmit -p .`, `npx eslint app components lib content` and `npm run build`.
+4. Look at the home page, booking form, the admin Home visits page and a client profile, on both desktop and phone widths.
+5. Update this file.
