@@ -10,6 +10,7 @@ import { openMemberBilling, saveMembership, scheduleMembershipVisit } from "@/li
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { memberKey } from "@/lib/admin/clients";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -44,14 +45,19 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
   return (
     <>
-      <Link href={adminPath("/memberships")} className="text-xs text-sun hover:underline">
-        All memberships
-      </Link>
+      <div className="flex gap-4 text-xs">
+        <Link href={adminPath("/memberships")} className="text-sun hover:underline">
+          All care plans
+        </Link>
+        <Link href={adminPath(`/clients/${memberKey(row)}`)} className="text-sun hover:underline">
+          Client profile
+        </Link>
+      </div>
       <PageHeading
         title={row.full_name}
         lede={`${row.tier_name} · ${formatDollars(row.price_cents)}/mo`}
         action={
-          <EditDrawer title="Edit membership">
+          <EditDrawer title="Edit care plan">
             <AdminForm action={saveMembership}>
               <input type="hidden" name="id" value={row.id} />
               <AdminFields>

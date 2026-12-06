@@ -9,6 +9,7 @@ import {
   previewPlans,
   previewSettings,
 } from "@/lib/admin/preview";
+import { bookingKey, clientRecords, memberKey } from "@/lib/admin/clients";
 import { ensureSampleDesk, isSampleId, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 
 const setupMessage =
@@ -17,6 +18,11 @@ const setupMessage =
 export type BookingRow = ReturnType<typeof sampleBookings>[number] & {
   google_event_id?: string | null;
   google_event_url?: string | null;
+  membership_id?: string | null;
+  qualifying_reason?: string | null;
+  service_address_type?: string | null;
+  attested_at?: string | null;
+  barber_license?: string | null;
 };
 export type MembershipRow = ReturnType<typeof sampleMemberships>[number];
 export type RequestRow = ReturnType<typeof sampleRequests>[number];
@@ -269,4 +275,40 @@ export async function loadSettings(): Promise<{ row: SettingsRow; warning: strin
   if (session.preview) return { row: previewSettings, warning: null };
   const result = await session.supabase!.from("site_settings").select("*").eq("id", 1).maybeSingle();
   return { row: (result.data as SettingsRow | null) ?? previewSettings, warning: warn(result.error) };
+}
+
+export async function loadClient(key: string) {
+  const session = await db();
+  if (session.preview) return clientRecords(key, sampleBookings() as BookingRow[], sampleMemberships());
+  const [bookings, members] = await Promise.all([
+    session.supabase!.from("bookings").select("*").order("created_at", { ascending: false }).limit(2000),
+    session.supabase!.from("membership_signups").select("*").order("created_at", { ascending: false }).limit(1000),
+  ]);
+  return clientRecords(key, (bookings.data ?? []) as BookingRow[], (members.data ?? []) as MembershipRow[]);
+}
+
+export async function loadClients() {
+  const session = await db();
+  const [bookings, members] = session.preview
+    ? [sampleBookings() as BookingRow[], sampleMemberships()]
+    : await Promise.all([
+        session.supabase!.from("bookings").select("*").order("created_at", { ascending: false }).limit(2000).then((r) => (r.data ?? []) as BookingRow[]),
+        session.supabase!.from("membership_signups").select("*").order("created_at", { ascending: false }).limit(1000).then((r) => (r.data ?? []) as MembershipRow[]),
+      ]);
+  const map = new Map<string, { key: string; name: string; phone: string; email: string; visits: number; plans: number; last: string; address: string }>();
+  for (const row of bookings) {
+    const key = bookingKey(row);
+    const entry = map.get(key) ?? { key, name: row.client_name, phone: row.client_phone || "", email: row.client_email || "", visits: 0, plans: 0, last: "", address: row.service_address };
+    entry.visits += 1;
+    const date = row.scheduled_date || row.requested_date;
+    if (date > entry.last) entry.last = date;
+    map.set(key, entry);
+  }
+  for (const row of members) {
+    const key = memberKey(row);
+    const entry = map.get(key) ?? { key, name: row.full_name, phone: row.phone || "", email: row.email || "", visits: 0, plans: 0, last: "", address: row.service_address };
+    entry.plans += 1;
+    map.set(key, entry);
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

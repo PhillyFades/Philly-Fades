@@ -14,6 +14,7 @@ import { adminPath } from "@/lib/admin/path";
 import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 import { safeGoogleUrl } from "@/lib/google";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
+import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
 
@@ -66,8 +67,22 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <KeyFact label="Who">
-          <p className="text-lg leading-6 text-[#1c1915]">{row.client_name}</p>
-          <p className="mt-1 text-sm leading-5 text-[#1c1915]">{[row.client_phone, row.client_email].filter(Boolean).join(" · ") || "No phone or email"}</p>
+          <Link href={adminPath(`/clients/${bookingKey(row)}`)} className="text-lg leading-6 text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
+            {row.client_name}
+          </Link>
+          <p className="mt-1 flex flex-wrap gap-x-3 text-sm leading-5">
+            {telHref(row.client_phone) ? (
+              <a href={telHref(row.client_phone)!} className="text-[#8a5a12] hover:underline">
+                {row.client_phone}
+              </a>
+            ) : null}
+            {row.client_email ? (
+              <a href={`mailto:${row.client_email}`} className="text-[#8a5a12] hover:underline">
+                {row.client_email}
+              </a>
+            ) : null}
+            {!row.client_phone && !row.client_email ? <span className="text-muted">No phone or email</span> : null}
+          </p>
           {row.booking_on_behalf ? (
             <p className="mt-2 text-sm leading-5 text-muted">
               Booked by {row.referrer_name}
@@ -78,7 +93,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         </KeyFact>
         <KeyFact label="What">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg leading-6 text-[#1c1915]">{row.fee_plan}</p>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${serviceStyle[serviceType(row)].chip}`}>{serviceStyle[serviceType(row)].label}</span>
+            <p className="text-lg leading-6 text-[#1c1915]">{planText(row.fee_plan)}</p>
             <StatusBadge status={row.status} />
           </div>
           <p className="mt-1 text-sm leading-5 text-[#1c1915]">{fee}</p>
@@ -86,14 +102,23 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           {row.membership_id ? (
             <p className="mt-2 text-sm">
               <Link href={adminPath(`/memberships/${row.membership_id}`)} className="text-sun underline">
-                Open the membership
+                Open the care plan
               </Link>
             </p>
           ) : null}
         </KeyFact>
         <KeyFact label="Where">
-          <p className="text-lg leading-6 text-[#1c1915]">{place.line}</p>
-          <p className="mt-1 text-sm text-muted">{place.county} County</p>
+          <a href={mapsUrl(place.line)} target="_blank" rel="noreferrer" className="text-lg leading-6 text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
+            {place.line}
+          </a>
+          <p className="mt-1 text-sm text-muted">
+            {[addressTypeLabel(row.service_address_type), place.county ? `${place.county} County` : ""].filter(Boolean).join(" · ")}
+          </p>
+          <p className="mt-2 text-sm">
+            <a href={mapsUrl(place.line)} target="_blank" rel="noreferrer" className="text-sun underline">
+              Directions in Google Maps
+            </a>
+          </p>
         </KeyFact>
         <KeyFact label="When">
           <p className="text-lg leading-6 text-[#1c1915]">{when.primary}</p>
@@ -110,6 +135,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <More row={row} />
     </>
   );
+}
+
+function disability(value: string | null | undefined) {
+  const text = String(value ?? "").replaceAll("_", " ").trim();
+  return text ? text[0].toUpperCase() + text.slice(1) : "";
 }
 
 function KeyFact({ label, children }: { label: string; children: ReactNode }) {
@@ -134,7 +164,7 @@ function More({ row }: { row: BookingRow }) {
     ["Certified", log.attested_at ? formatStamp(log.attested_at) : row.eligibility_confirmed ? "Yes, at booking" : ""],
     ["Barber license", log.barber_license || "Pending"],
     ["Veteran", row.is_veteran == null ? "" : row.is_veteran ? "Yes" : "No"],
-    ["Disability", row.has_disability ? row.has_disability.replaceAll("_", " ") : ""],
+    ["Disability", disability(row.has_disability)],
     ["Barber", row.barber_name],
     ["Leaves from", row.dispatched_from],
     ["Logged", formatStamp(row.created_at)],
