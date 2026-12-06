@@ -130,6 +130,17 @@ export async function applyStripeEvent(event: Stripe.Event) {
   if (!noted.supabase) return { status: 503, body: "Billing storage is not configured." };
   if (noted.duplicate) return { status: 200, body: "Already recorded." };
   const supabase = noted.supabase;
+  try {
+    return await processStripeEvent(supabase, event);
+  } catch (error) {
+    // Forget the event so Stripe's retry is processed instead of skipped as a duplicate.
+    await supabase.from("stripe_events").delete().eq("id", event.id);
+    console.error("Stripe event failed", event.type, error instanceof Error ? error.message : error);
+    return { status: 500, body: "Event failed; Stripe will retry." };
+  }
+}
+
+async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, event: Stripe.Event) {
   const stripe = stripeClient();
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded" || event.type === "checkout.session.async_payment_failed") {
@@ -154,7 +165,9 @@ export async function applyStripeEvent(event: Stripe.Event) {
       : object.id;
     const customerId = idOf(object.customer);
     const membershipId = await membershipIdFor(supabase, {
-      membershipId: object.metadata?.membership_id,
+      membershipId: event.type.startsWith("invoice")
+        ? (object as Stripe.Invoice).parent?.subscription_details?.metadata?.membership_id
+        : object.metadata?.membership_id,
       subscriptionId,
       customerId,
     });
