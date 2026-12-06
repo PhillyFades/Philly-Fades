@@ -28,9 +28,13 @@ export default function PrivacyPage() {
             .
           </p>
           <p>
-            Phone and email for the business are not listed here yet. To ask about a request, message{" "}
-            <a href={site.instagramUrl} className="text-sun hover:underline">
-              {site.instagramHandle}
+            To ask about a request or your data, call{" "}
+            <a href={site.phoneHref} className="text-sun hover:underline">
+              {site.phone}
+            </a>{" "}
+            or email{" "}
+            <a href={`mailto:${site.email}`} className="text-sun hover:underline">
+              {site.email}
             </a>
             .
           </p>

@@ -4,12 +4,12 @@ import { findMembership, formatDollars, memberships } from "../content/pricing";
 import { updateFlexible } from "./connect";
 import { getSupabaseAdmin } from "./supabase";
 
-export const TERMS_VERSION = "2026-12-01";
+export const TERMS_VERSION = "2026-12-06";
 const API_VERSION = "2026-11-18.endive";
 
 export function renewalTerms(plan: { name: string; priceMonthlyCents: number; cuts: string }) {
   const price = formatDollars(plan.priceMonthlyCents);
-  return `${plan.name} is ${price} every month until you cancel. That month includes ${plan.cuts}. The first charge happens on the Stripe page, then the same amount renews each month. Cancel on the billing page before the next charge and later months stop. A month already paid is not refunded automatically. If the first visit cannot be scheduled, cancel and ask Mike for that month back. A missed visit, or a cancellation inside 24 hours, can still be charged as a visit.`;
+  return `${plan.name} is ${price} every month until you cancel. That month includes ${plan.cuts}. The first charge happens on the Stripe page, then the same amount renews each month. Cancel on the billing page before the next charge and later months stop. A month already paid is not refunded automatically. If the first visit cannot be scheduled, cancel and ask Mike for that month back. Unused cuts carry over to later months while the plan is active. A member visit cancelled inside 24 hours is charged half the booking total, and a no-show is charged the full booking price.`;
 }
 
 export function stripeClient(env: Record<string, string | undefined> = process.env) {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const noSubscribe = () => () => {};
 
 /** Direct embed URL for a post or reel. Reels use /reel/<code>/embed/; posts use /p/<code>/embed/. */
 export function instagramEmbedSrc(url: string): string | null {
@@ -59,10 +61,17 @@ export function InstagramEmbed({ url, caption }: { url: string; caption?: string
   const frame = useRef<HTMLIFrameElement>(null);
   const loaded = useRef(false);
   const [failed, setFailed] = useState(src == null);
+  // The frame is created on the client only, so its load event can never fire before
+  // the listener below exists.
+  const mounted = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     const node = frame.current;
-    if (!node || !src) return;
+    if (!mounted || !node || !src) return;
     let timer = 0;
     const markLoaded = () => {
       loaded.current = true;
@@ -74,7 +83,7 @@ export function InstagramEmbed({ url, caption }: { url: string; caption?: string
         if (timer || loaded.current || !entries.some((entry) => entry.isIntersecting)) return;
         timer = window.setTimeout(() => {
           if (!loaded.current) setFailed(true);
-        }, 12000);
+        }, 20000);
       },
       { rootMargin: "240px" },
     );
@@ -84,22 +93,24 @@ export function InstagramEmbed({ url, caption }: { url: string; caption?: string
       window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [src]);
+  }, [mounted, src]);
 
   if (failed || !src) return <InstagramFallback url={url} caption={caption} />;
 
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden bg-ink">
-      <iframe
-        ref={frame}
-        src={src}
-        title={caption?.trim() || "Instagram post"}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full border-0 bg-ink"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allow="encrypted-media; picture-in-picture; web-share"
-        onError={() => setFailed(true)}
-      />
+      {mounted ? (
+        <iframe
+          ref={frame}
+          src={src}
+          title={caption?.trim() || "Instagram post"}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full border-0 bg-ink"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture; web-share"
+          onError={() => setFailed(true)}
+        />
+      ) : null}
     </div>
   );
 }
