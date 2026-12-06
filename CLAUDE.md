@@ -2,6 +2,10 @@
 
 @AGENTS.md
 
+## Look up current library docs first
+
+Before writing code, config or commands that use a library or service (Next.js, Stripe, Twilio, Supabase or any other), look up its current docs with Context7 if the Context7 tools are available. Your training data can be out of date. If Context7 is not available or has no match, check the docs in `node_modules` or the library's official site, and say what you did not check.
+
 ## Ponytail: write the least code that fully works
 
 These rules come from [Ponytail](https://github.com/DietrichGebert/ponytail) v5.3.3 by Dietrich Gebert, used under the MIT license (Copyright (c) 2026 DietrichGebert). Follow them on every coding task in this repo.
