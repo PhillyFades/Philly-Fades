@@ -39,14 +39,14 @@ function MobileLinks({ active }: { active: boolean }) {
             {item.label}
           </StaticLink>
         ))}
-        <p className="pt-2 text-sm uppercase tracking-[0.16em] text-gold">Community</p>
+        <p className="pt-2 text-sm uppercase tracking-[0.16em] text-gold">Partnerships</p>
         {communityLinks.map((item) => (
           <StaticLink key={item.href} href={item.href} variant="mobile-sub">
             {item.label}
           </StaticLink>
         ))}
         <StaticLink href="/request" variant="mobile">
-          Partner with us
+          Partnership inquiry
         </StaticLink>
       </>
     );
@@ -58,14 +58,14 @@ function MobileLinks({ active }: { active: boolean }) {
           {item.label}
         </NavLink>
       ))}
-      <p className="pt-2 text-sm uppercase tracking-[0.16em] text-gold">Community</p>
+      <p className="pt-2 text-sm uppercase tracking-[0.16em] text-gold">Partnerships</p>
       {communityLinks.map((item) => (
         <NavLink key={item.href} href={item.href} variant="mobile-sub">
           {item.label}
         </NavLink>
       ))}
       <NavLink href="/request" variant="mobile">
-        Partner with us
+        Partnership inquiry
       </NavLink>
     </>
   );
@@ -100,7 +100,7 @@ export function Header() {
             href="/book"
             className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-sun px-4 text-sm font-semibold text-ink hover:bg-[#ffd45a] sm:px-5"
           >
-            Book Now
+            Check eligibility
           </Link>
           <details className="relative lg:hidden">
             <summary className="inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 [&::-webkit-details-marker]:hidden">
@@ -124,7 +124,7 @@ export function Header() {
                   href="/book"
                   className="mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-5 font-semibold text-ink"
                 >
-                  Book Now
+                  Check eligibility
                 </Link>
               </div>
             </nav>

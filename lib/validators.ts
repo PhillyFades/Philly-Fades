@@ -1,9 +1,10 @@
 import { stateCode, type AddressInput } from "@/lib/address";
 import { isDateOpen, type ScheduleBlock } from "@/lib/availability";
-import { demographics, referrerRoles, site } from "@/content/site";
+import { referrerRoles, site } from "@/content/site";
 import { findRequestKind, requestKinds } from "@/content/requests";
 import { feePlans, memberships } from "@/content/pricing";
 import type { FieldErrors } from "@/lib/types";
+import { addressTypes, demographicForReason, qualifyingReasons, type AddressType, type QualifyingReason } from "@/content/compliance";
 
 export type BookingInput = AddressInput & {
   clientName: string;
@@ -15,6 +16,8 @@ export type BookingInput = AddressInput & {
   demographicCategory: string;
   feePlan: string;
   eligibilityConfirmed: boolean;
+  qualifyingReason: QualifyingReason;
+  serviceAddressType: AddressType;
   bookingOnBehalf: boolean;
   referrerName: string;
   referrerOrganization: string;
@@ -39,6 +42,8 @@ export type MembershipInput = AddressInput & {
   firstVisitTime: string;
   householdNotes: string;
   eligibilityConfirmed: boolean;
+  qualifyingReason: QualifyingReason;
+  serviceAddressType: AddressType;
   billingConsent: boolean;
   isVeteran: boolean | null;
   hasDisability: "yes" | "no" | "prefer_not_to_say" | null;
@@ -93,7 +98,6 @@ export type VendorInput = {
 type Ok<T> = { ok: true; value: T };
 type Err = { ok: false; fieldErrors: FieldErrors };
 
-const demographicIds = new Set<string>(demographics.map((item) => item.id));
 const roleIds = new Set<string>(referrerRoles.map((item) => item.id));
 const countyIds = new Set<string>(site.counties);
 const feeIds = new Set(feePlans.map((item) => item.id));
@@ -126,6 +130,23 @@ function optionalPerson(data: Record<string, unknown>, errors: FieldErrors) {
     errors.hasDisability = "Choose an answer.";
   }
   return { isVeteran, hasDisability };
+}
+
+const reasonIds = new Set<string>(qualifyingReasons.map((item) => item.id));
+const addressTypeIds = new Set<string>(addressTypes.map((item) => item.id));
+
+function readIntake(data: Record<string, unknown>, errors: FieldErrors) {
+  const qualifyingReason = text(data.qualifyingReason, 40);
+  const serviceAddressType = text(data.serviceAddressType, 40);
+  if (!reasonIds.has(qualifyingReason)) errors.qualifyingReason = "Choose the qualifying reason.";
+  if (!addressTypeIds.has(serviceAddressType)) errors.serviceAddressType = "Choose the service address type.";
+  if (!checked(data.eligibilityConfirmed)) {
+    errors.eligibilityConfirmed = "The client or caregiver certification is required to book.";
+  }
+  return {
+    qualifyingReason: qualifyingReason as QualifyingReason,
+    serviceAddressType: serviceAddressType as AddressType,
+  };
 }
 
 function digits(value: string) {
@@ -188,7 +209,10 @@ export function validateBooking(
   const requestedTime = text(data.requestedTime, 20);
   const address = readAddress(data, errors);
   const serviceCounty = text(data.serviceCounty, 40);
-  const demographicCategory = text(data.demographicCategory, 40);
+  const intake = readIntake(data, errors);
+  const demographicCategory = reasonIds.has(intake.qualifyingReason)
+    ? demographicForReason(intake.qualifyingReason)
+    : "prefer_not_to_say";
   const feePlan = text(data.feePlan, 40);
   const bookingOnBehalf = checked(data.bookingOnBehalf);
   const referrerName = text(data.referrerName, 120);
@@ -212,9 +236,6 @@ export function validateBooking(
   dateOk(requestedDate, errors, "requestedDate", "visit date");
   if (!timeOk(requestedTime)) errors.requestedTime = "Choose a time.";
   if (!countyIds.has(serviceCounty)) errors.serviceCounty = "Choose Philadelphia, Montgomery, or Chester.";
-  if (!demographicIds.has(demographicCategory)) {
-    errors.demographicCategory = "Choose who the cut is for.";
-  }
   const allowedFees = new Set(options?.feeIds ?? [...feeIds]);
   if (!allowedFees.has(feePlan)) errors.feePlan = "Choose a plan.";
   rejectClosed(requestedDate, errors, "requestedDate", options?.blocks);
@@ -223,9 +244,6 @@ export function validateBooking(
     if (!emailOk(clientEmail)) errors.clientEmail = "Add the member’s email so this visit stays on the membership.";
     if (digits(clientPhone).length < 10) errors.clientPhone = "Add a phone number so the membership can be confirmed.";
     if (!checked(data.billingConsent)) errors.billingConsent = "Accept the monthly price and the cancellation terms.";
-  }
-  if (!checked(data.eligibilityConfirmed)) {
-    errors.eligibilityConfirmed = "Confirm that the person cannot travel to a shop.";
   }
   if (bookingOnBehalf) {
     if (referrerName.length < 2) errors.referrerName = "Enter the referrer’s name.";
@@ -252,6 +270,7 @@ export function validateBooking(
       demographicCategory,
       feePlan,
       eligibilityConfirmed: true,
+      ...intake,
       bookingOnBehalf,
       referrerName,
       referrerOrganization,
@@ -292,9 +311,7 @@ export function validateMembership(
   dateOk(firstVisitDate, errors, "firstVisitDate", "first visit date");
   if (!timeOk(firstVisitTime)) errors.firstVisitTime = "Choose a time.";
   rejectClosed(firstVisitDate, errors, "firstVisitDate", options?.blocks);
-  if (!checked(data.eligibilityConfirmed)) {
-    errors.eligibilityConfirmed = "Confirm that the person cannot travel to a shop.";
-  }
+  const intake = readIntake(data, errors);
   if (!checked(data.billingConsent)) errors.billingConsent = "Accept the monthly price and the cancellation terms.";
   const person = optionalPerson(data, errors);
 
@@ -313,6 +330,7 @@ export function validateMembership(
       firstVisitTime,
       householdNotes,
       eligibilityConfirmed: true,
+      ...intake,
       billingConsent: true,
       isVeteran: person.isVeteran,
       hasDisability: person.hasDisability,

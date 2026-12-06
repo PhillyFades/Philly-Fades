@@ -1,4 +1,5 @@
 import { site } from "../content/site";
+import { sanitationNote } from "../content/compliance";
 import { formatWhen } from "./admin/dates";
 import { addMinutes, entryKind, onCalendar, visitMoment, HOUSE_CALL_MINUTES } from "./schedule";
 
@@ -166,13 +167,27 @@ function whenLabel(notice: VisitNotice) {
 export function clientLetter(notice: VisitNotice, kind: MailKind) {
   const when = whenLabel(notice);
   const lead = {
-    requested: `Your ${site.name} visit is requested for ${when}. Mike confirms the time before anyone is charged.`,
-    scheduled: `Your ${site.name} visit is set for ${when}.`,
-    confirmed: `Your ${site.name} visit is confirmed for ${when}.`,
-    rescheduled: `Your ${site.name} visit moved to ${when}.`,
-    cancelled: `Your ${site.name} visit on ${when} is cancelled.`,
+    requested: `We received your homebound visit request for ${when}. Mike reviews the eligibility intake and confirms the time and total before anyone is charged.`,
+    scheduled: `Your homebound visit is scheduled for ${when}.`,
+    confirmed: `Your homebound visit is confirmed for ${when}.`,
+    rescheduled: `Your homebound visit has moved to ${when}.`,
+    cancelled: `Your homebound visit on ${when} is cancelled.`,
   }[kind];
-  return [headerSafe(notice.name) ? `${headerSafe(notice.name)},` : "Hello,", "", lead, "", notice.plan, notice.address, "", site.cancellation].join("\n");
+  const setup = kind === "cancelled" ? [] : ["Before the visit", sanitationNote, ""];
+  return [
+    headerSafe(notice.name) ? `${headerSafe(notice.name)},` : "Hello,",
+    "",
+    lead,
+    "",
+    notice.plan,
+    notice.address,
+    "",
+    ...setup,
+    site.cancellation,
+    "",
+    `Questions: ${site.phone} · ${site.email}`,
+    `${site.name}, dispatched from ${site.dispatchShop}, ${site.dispatchAddress}`,
+  ].join("\n");
 }
 
 export function deskLetter(notice: VisitNotice, kind: MailKind) {

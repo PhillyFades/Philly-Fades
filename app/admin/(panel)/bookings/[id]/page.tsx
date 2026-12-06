@@ -13,6 +13,7 @@ import { loadBooking, type BookingRow } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 import { safeGoogleUrl } from "@/lib/google";
+import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
 
@@ -121,7 +122,17 @@ function KeyFact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function More({ row }: { row: BookingRow }) {
+  const log = row as BookingRow & {
+    qualifying_reason?: string | null;
+    service_address_type?: string | null;
+    attested_at?: string | null;
+    barber_license?: string | null;
+  };
   const lines = [
+    ["Qualifying reason", reasonLabel(log.qualifying_reason) || "Not recorded (booked before the intake)"],
+    ["Address type", addressTypeLabel(log.service_address_type) || "Not recorded"],
+    ["Certified", log.attested_at ? formatStamp(log.attested_at) : row.eligibility_confirmed ? "Yes, at booking" : ""],
+    ["Barber license", log.barber_license || "Pending"],
     ["Veteran", row.is_veteran == null ? "" : row.is_veteran ? "Yes" : "No"],
     ["Disability", row.has_disability ? row.has_disability.replaceAll("_", " ") : ""],
     ["Barber", row.barber_name],
@@ -133,7 +144,7 @@ function More({ row }: { row: BookingRow }) {
   if (!lines.length) return null;
   return (
     <section className="mt-6">
-      <h2 className="text-sm text-muted">Other details</h2>
+      <h2 className="text-sm text-muted">Dispatch log</h2>
       <dl className="mt-2 divide-y divide-white/10">
         {lines.map(([label, value]) => (
           <div key={label} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr]">

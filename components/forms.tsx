@@ -7,7 +7,8 @@ import { defaultPartnerIntro, partnerRequests } from "@/content/programs";
 import { requestKinds } from "@/content/requests";
 import { AddressFields } from "@/components/AddressFields";
 import { describeBlocks, type ScheduleBlock } from "@/lib/availability";
-import { demographics, referrerRoles, site } from "@/content/site";
+import { referrerRoles, site } from "@/content/site";
+import { addressTypes, attestationLabel, attestationText, qualifyingReasons } from "@/content/compliance";
 import { feePlans, formatDollars, memberships } from "@/content/pricing";
 import {
   submitBooking,
@@ -143,7 +144,19 @@ function BillingConsent({ error }: { error?: string }) {
   );
 }
 
-function FormFoot({ pending, label, note }: { pending: boolean; label: string; note?: string }) {
+function FormFoot({
+  pending,
+  label,
+  note,
+  locked = false,
+  lockedNote,
+}: {
+  pending: boolean;
+  label: string;
+  note?: string;
+  locked?: boolean;
+  lockedNote?: string;
+}) {
   return (
     <div className="space-y-3">
       <p className="text-sm leading-6 text-muted">{site.cancellation}</p>
@@ -155,11 +168,17 @@ function FormFoot({ pending, label, note }: { pending: boolean; label: string; n
       </p>
       <button
         type="submit"
-        disabled={pending}
-        className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:opacity-60"
+        disabled={pending || locked}
+        aria-describedby={locked && lockedNote ? "submit-locked" : undefined}
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-45"
       >
         {pending ? "Sending…" : label}
       </button>
+      {locked && lockedNote ? (
+        <p id="submit-locked" className="text-sm leading-6 text-muted">
+          {lockedNote}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -235,20 +254,62 @@ function CountySelect({ error, defaultValue }: { error?: string; defaultValue?: 
   );
 }
 
-function DemographicSelect({ error, defaultValue }: { error?: string; defaultValue?: string }) {
+function IntakeFields({
+  errors,
+  reason,
+  addressType,
+  onReason,
+  onAddressType,
+}: {
+  errors: FieldErrors;
+  reason: string;
+  addressType: string;
+  onReason: (value: string) => void;
+  onAddressType: (value: string) => void;
+}) {
   return (
-    <Field label="Who is this cut for?" name="demographicCategory" error={error}>
-      <select {...inputProps("demographicCategory", error)} defaultValue={defaultValue ?? ""} required>
-        <option value="" disabled>
-          Choose one
-        </option>
-        {demographics.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <fieldset className="intake space-y-5">
+      <legend className="step-label">Step 1 · Eligibility intake</legend>
+      <p className="text-sm leading-6 text-muted">
+        Out-of-shop visits are only for people who cannot get to a barbershop. Answer these two questions before choosing a time.
+      </p>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Field label="Qualifying reason" name="qualifyingReason" error={errors.qualifyingReason}>
+          <select
+            {...inputProps("qualifyingReason", errors.qualifyingReason)}
+            value={reason}
+            onChange={(event) => onReason(event.target.value)}
+            required
+          >
+            <option value="" disabled>
+              Choose one
+            </option>
+            {qualifyingReasons.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Service address type" name="serviceAddressType" error={errors.serviceAddressType}>
+          <select
+            {...inputProps("serviceAddressType", errors.serviceAddressType)}
+            value={addressType}
+            onChange={(event) => onAddressType(event.target.value)}
+            required
+          >
+            <option value="" disabled>
+              Choose one
+            </option>
+            {addressTypes.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+    </fieldset>
   );
 }
 
@@ -329,22 +390,31 @@ function DateNote({ blocks }: { blocks: ScheduleBlock[] }) {
   return <p className="mt-2 text-sm leading-6 text-muted">{notes.join(". ")}.</p>;
 }
 
-function EligibilityBox({ error }: { error?: string }) {
+function EligibilityBox({
+  error,
+  checked,
+  onChange,
+}: {
+  error?: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
   return (
-    <div>
-      <label className="check-row text-sm leading-6 text-white" htmlFor="eligibilityConfirmed">
+    <div className="attest">
+      <p className="text-sm font-semibold text-white">{attestationLabel}</p>
+      <label className="check-row mt-3 text-sm leading-6 text-white" htmlFor="eligibilityConfirmed">
         <input
           id="eligibilityConfirmed"
           name="eligibilityConfirmed"
           type="checkbox"
           className="mt-1 h-5 w-5 shrink-0 accent-sun"
           required
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "eligibilityConfirmed-error" : undefined}
         />
-        <span>
-          The person receiving this service is homebound, ill, or otherwise unable to travel to a shop.
-        </span>
+        <span>{attestationText}</span>
       </label>
       {error ? (
         <p id="eligibilityConfirmed-error" className="mt-2 pl-8 text-sm text-[#ffb4b4]">
@@ -372,7 +442,11 @@ export function BookingForm({
   const [membershipPlan, setMembershipPlan] = useState(false);
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
+  const [reason, setReason] = useState("");
+  const [addressType, setAddressType] = useState("");
+  const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
+  const screened = Boolean(reason && addressType);
   const { errors, result, pending, onSubmit } = useForm(
     (raw) => validateBooking(raw, { feeIds: choices.map((plan) => plan.id), membershipIds: planIds, blocks }),
     submitBooking,
@@ -380,131 +454,148 @@ export function BookingForm({
       setOnBehalf(false);
       setVeteran("");
       setDisability("");
+      setReason("");
+      setAddressType("");
+      setAttested(false);
       setAddressReset((value) => value + 1);
     },
   );
   return (
-    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} className="relative space-y-8" noValidate>
       <ConfigBanner configured={configured} />
       <Notice result={result} />
       <Honeypot />
-      <MinToday id="requestedDate" />
       <Suspense fallback={null}>
-        <QueryPrefill
-          fields={[
-            { id: "feePlan", param: "plan", allowed: choices.map((plan) => plan.id) },
-            { id: "demographicCategory", param: "demographic", allowed: demographics.map((item) => item.id) },
-          ]}
-        />
+        <QueryPrefill fields={[{ id: "feePlan", param: "plan", allowed: choices.map((plan) => plan.id) }]} />
       </Suspense>
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Name of the person receiving the cut" name="clientName" error={errors.clientName}>
-          <input {...inputProps("clientName", errors.clientName)} autoComplete="name" required />
-        </Field>
-        <Field label="Phone" name="clientPhone" error={errors.clientPhone}>
-          <input {...inputProps("clientPhone", errors.clientPhone)} type="tel" autoComplete="tel" />
-        </Field>
-        <Field label="Email" name="clientEmail" error={errors.clientEmail}>
-          <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
-        </Field>
-        <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
-          <input {...inputProps("requestedDate", errors.requestedDate)} type="date" required />
-          <DateNote blocks={blocks} />
-        </Field>
-        <Field label="Preferred time" name="requestedTime" error={errors.requestedTime}>
-          <input {...inputProps("requestedTime", errors.requestedTime)} type="time" required />
-        </Field>
-        <CountySelect error={errors.serviceCounty} />
-      </div>
-      <AddressFields legend="Service address" errors={errors} resetKey={addressReset} />
-      <div className="grid gap-5 md:grid-cols-2">
-        <DemographicSelect error={errors.demographicCategory} />
-        <Field label="Fee or plan" name="feePlan" error={errors.feePlan}>
-          <select
-            {...inputProps("feePlan", errors.feePlan)}
-            defaultValue=""
-            required
-            onChange={(event) => setMembershipPlan(planIds.includes(event.target.value))}
-          >
-            <option value="" disabled>
-              Choose a plan
-            </option>
-            {choices.map((plan) => (
-              <option key={plan.id} value={plan.id}>
-                {plan.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-      <p className="text-sm leading-6 text-muted">
-        The Lineup, The Rotation, and The Residence put this visit on that membership and on the calendar. Later visits use the same email. A single house call stays off a membership, and the calendar still holds its time.
-      </p>
-      <EligibilityBox error={errors.eligibilityConfirmed} />
-      {membershipPlan && !onBehalf ? <BillingConsent error={errors.billingConsent} /> : null}
-      <label className="check-row text-sm leading-6" htmlFor="bookingOnBehalf">
-        <input
-          id="bookingOnBehalf"
-          name="bookingOnBehalf"
-          type="checkbox"
-          className="mt-1 h-5 w-5 accent-sun"
-          checked={onBehalf}
-          onChange={(event) => setOnBehalf(event.target.checked)}
-        />
-        <span>I am booking on behalf of someone (case manager, social worker, nurse, VA coordinator, or family caregiver).</span>
-      </label>
-      {onBehalf ? (
-        <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4">
-          <legend className="px-2 text-[11px] uppercase tracking-[0.2em] text-gold">Referrer</legend>
+      <IntakeFields
+        errors={errors}
+        reason={reason}
+        addressType={addressType}
+        onReason={setReason}
+        onAddressType={setAddressType}
+      />
+      <fieldset className="space-y-5" disabled={!screened} aria-describedby={screened ? undefined : "step2-locked"}>
+        <legend className="step-label">Step 2 · Visit details</legend>
+        {screened ? null : (
+          <p id="step2-locked" className="text-sm leading-6 text-muted">
+            Complete the eligibility intake to open the calendar.
+          </p>
+        )}
+        <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-40"}>
+          <MinToday id="requestedDate" />
           <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Referrer name" name="referrerName" error={errors.referrerName}>
-              <input {...inputProps("referrerName", errors.referrerName)} required={onBehalf} />
+            <Field label="Name of the person receiving the service" name="clientName" error={errors.clientName}>
+              <input {...inputProps("clientName", errors.clientName)} autoComplete="name" required />
             </Field>
-            <Field label="Organization" name="referrerOrganization" error={errors.referrerOrganization}>
-              <input {...inputProps("referrerOrganization", errors.referrerOrganization)} />
+            <Field label="Phone" name="clientPhone" error={errors.clientPhone}>
+              <input {...inputProps("clientPhone", errors.clientPhone)} type="tel" autoComplete="tel" />
             </Field>
-            <Field label="Role" name="referrerRole" error={errors.referrerRole}>
-              <select {...inputProps("referrerRole", errors.referrerRole)} defaultValue="" required={onBehalf}>
-                <option value="" disabled>
-                  Choose a role
-                </option>
-                {referrerRoles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.label}
-                  </option>
-                ))}
-              </select>
+            <Field label="Email" name="clientEmail" error={errors.clientEmail}>
+              <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
             </Field>
-            <Field label="Referrer phone or email" name="referrerContact" error={errors.referrerContact}>
-              <input {...inputProps("referrerContact", errors.referrerContact)} required={onBehalf} />
+            <CountySelect error={errors.serviceCounty} />
+            <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
+              <input {...inputProps("requestedDate", errors.requestedDate)} type="date" required />
+              <DateNote blocks={blocks} />
+            </Field>
+            <Field label="Preferred time" name="requestedTime" error={errors.requestedTime}>
+              <input {...inputProps("requestedTime", errors.requestedTime)} type="time" required />
             </Field>
           </div>
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">Pay by</legend>
-            <div className="flex flex-wrap gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <input type="radio" name="paymentMethod" value="invoice" className="accent-sun" required={onBehalf} />
-                Invoice
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="paymentMethod" value="voucher" className="accent-sun" />
-                Voucher
-              </label>
-            </div>
-            {errors.paymentMethod ? <p className="mt-2 text-sm text-[#ffb4b4]">{errors.paymentMethod}</p> : null}
-          </fieldset>
-        </fieldset>
-      ) : (
-        <input type="hidden" name="paymentMethod" value="pending_card" />
-      )}
-      <PersonQuestions veteran={veteran} disability={disability} onVeteran={setVeteran} onDisability={setDisability} />
-      <Field label="Notes for Mike" name="notes" error={errors.notes}>
-        <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Access notes, sensory needs, who will be home." />
-      </Field>
+          <AddressFields legend="Service address" errors={errors} resetKey={addressReset} />
+          <Field label="Visit type" name="feePlan" error={errors.feePlan}>
+            <select
+              {...inputProps("feePlan", errors.feePlan)}
+              defaultValue=""
+              required
+              onChange={(event) => setMembershipPlan(planIds.includes(event.target.value))}
+            >
+              <option value="" disabled>
+                Choose one
+              </option>
+              {choices.map((plan) => (
+                <option key={plan.id} value={plan.id}>
+                  {plan.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <p className="text-sm leading-6 text-muted">
+            A single home visit starts at {site.houseCallFrom}. Distance and time of day can add to that, and Mike confirms the total before the visit. Choosing a care plan puts this visit on that plan.
+          </p>
+          <label className="check-row text-sm leading-6" htmlFor="bookingOnBehalf">
+            <input
+              id="bookingOnBehalf"
+              name="bookingOnBehalf"
+              type="checkbox"
+              className="mt-1 h-5 w-5 accent-sun"
+              checked={onBehalf}
+              onChange={(event) => setOnBehalf(event.target.checked)}
+            />
+            <span>I am a caregiver, case manager, social worker, nurse, or VA coordinator booking for this person.</span>
+          </label>
+          {onBehalf ? (
+            <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4">
+              <legend className="px-2 text-xs font-medium uppercase tracking-[0.16em] text-gold">Caregiver or referrer</legend>
+              <div className="grid gap-5 md:grid-cols-2">
+                <Field label="Your name" name="referrerName" error={errors.referrerName}>
+                  <input {...inputProps("referrerName", errors.referrerName)} required={onBehalf} />
+                </Field>
+                <Field label="Organization" name="referrerOrganization" error={errors.referrerOrganization}>
+                  <input {...inputProps("referrerOrganization", errors.referrerOrganization)} />
+                </Field>
+                <Field label="Role" name="referrerRole" error={errors.referrerRole}>
+                  <select {...inputProps("referrerRole", errors.referrerRole)} defaultValue="" required={onBehalf}>
+                    <option value="" disabled>
+                      Choose a role
+                    </option>
+                    {referrerRoles.map((role) => (
+                      <option key={role.id} value={role.id}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Your phone or email" name="referrerContact" error={errors.referrerContact}>
+                  <input {...inputProps("referrerContact", errors.referrerContact)} required={onBehalf} />
+                </Field>
+              </div>
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium">Pay by</legend>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="paymentMethod" value="invoice" className="accent-sun" required={onBehalf} />
+                    Invoice
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="paymentMethod" value="voucher" className="accent-sun" />
+                    Voucher
+                  </label>
+                </div>
+                {errors.paymentMethod ? <p className="mt-2 text-sm text-[#ffb4b4]">{errors.paymentMethod}</p> : null}
+              </fieldset>
+            </fieldset>
+          ) : (
+            <input type="hidden" name="paymentMethod" value="pending_card" />
+          )}
+          <PersonQuestions veteran={veteran} disability={disability} onVeteran={setVeteran} onDisability={setDisability} />
+          <Field label="Notes for the barber" name="notes" error={errors.notes}>
+            <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Room or unit, parking, sensory needs, and who will be there." />
+          </Field>
+        </div>
+      </fieldset>
+      <fieldset className="space-y-5">
+        <legend className="step-label">Step 3 · Certification</legend>
+        <EligibilityBox error={errors.eligibilityConfirmed} checked={attested} onChange={setAttested} />
+        {membershipPlan && !onBehalf ? <BillingConsent error={errors.billingConsent} /> : null}
+      </fieldset>
       <FormFoot
         pending={pending}
-        label="Request this house call"
-        note="A single house call is not charged on this form. A monthly plan continues to Stripe after you accept the terms. Mike still confirms the visit time."
+        label="Confirm Appointment"
+        locked={!attested || !screened}
+        lockedNote={!screened ? "Complete the eligibility intake first." : "Check the certification to confirm."}
+        note="Nothing is charged on this form. Mike reviews the intake and confirms the time and total first. A care plan continues to Stripe after you accept its terms."
       />
     </form>
   );
@@ -530,13 +621,20 @@ export function MembershipForm({
     }));
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
+  const [reason, setReason] = useState("");
+  const [addressType, setAddressType] = useState("");
+  const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
+  const screened = Boolean(reason && addressType);
   const { errors, result, pending, onSubmit } = useForm(
     (raw) => validateMembership(raw, { tierIds: choices.map((tier) => tier.id), blocks }),
     submitMembership,
     () => {
       setVeteran("");
       setDisability("");
+      setReason("");
+      setAddressType("");
+      setAttested(false);
       setAddressReset((value) => value + 1);
     },
   );
@@ -555,10 +653,21 @@ export function MembershipForm({
           ]}
         />
       </Suspense>
-      <Field label="Membership" name="tierId" error={errors.tierId}>
+      <IntakeFields
+        errors={errors}
+        reason={reason}
+        addressType={addressType}
+        onReason={setReason}
+        onAddressType={setAddressType}
+      />
+      <fieldset className="space-y-5" disabled={!screened}>
+      <legend className="step-label">Step 2 · Plan and first visit</legend>
+      {screened ? null : <p className="text-sm leading-6 text-muted">Complete the eligibility intake to open the calendar.</p>}
+      <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-40"}>
+      <Field label="Care plan" name="tierId" error={errors.tierId}>
         <select {...inputProps("tierId", errors.tierId)} defaultValue="" required>
           <option value="" disabled>
-            Choose a membership
+            Choose a care plan
           </option>
           {choices.map((tier) => (
             <option key={tier.id} value={tier.id}>
@@ -583,7 +692,7 @@ export function MembershipForm({
         </div>
       </fieldset>
       <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Member name" name="fullName" error={errors.fullName}>
+        <Field label="Name of the person receiving the service" name="fullName" error={errors.fullName}>
           <input {...inputProps("fullName", errors.fullName)} autoComplete="name" required />
         </Field>
         <Field label="Email" name="email" error={errors.email}>
@@ -594,16 +703,23 @@ export function MembershipForm({
         </Field>
         <CountySelect error={errors.serviceCounty} />
       </div>
-      <AddressFields legend="Home address" errors={errors} resetKey={addressReset} />
+      <AddressFields legend="Service address" errors={errors} resetKey={addressReset} />
       <PersonQuestions veteran={veteran} disability={disability} onVeteran={setVeteran} onDisability={setDisability} />
-      <Field label="Household notes" name="householdNotes" error={errors.householdNotes}>
-        <textarea {...inputProps("householdNotes", errors.householdNotes)} rows={3} placeholder="Who else may use an add-on, and any access notes." />
+      <Field label="Notes for the barber" name="householdNotes" error={errors.householdNotes}>
+        <textarea {...inputProps("householdNotes", errors.householdNotes)} rows={3} placeholder="Room or unit, parking, sensory needs, and who will be there." />
       </Field>
-      <EligibilityBox error={errors.eligibilityConfirmed} />
-      <BillingConsent error={errors.billingConsent} />
+      </div>
+      </fieldset>
+      <fieldset className="space-y-5">
+        <legend className="step-label">Step 3 · Certification</legend>
+        <EligibilityBox error={errors.eligibilityConfirmed} checked={attested} onChange={setAttested} />
+        <BillingConsent error={errors.billingConsent} />
+      </fieldset>
       <FormFoot
         pending={pending}
-        label="Request this membership"
+        locked={!attested || !screened}
+        lockedNote={!screened ? "Complete the eligibility intake first." : "Check the certification to confirm."}
+        label="Confirm Appointment"
         note="After you accept the terms, Stripe bills the first month and renews it every month until you cancel. Mike still confirms the visit time."
       />
     </form>

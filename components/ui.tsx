@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
+import { complianceStatement, complianceTitle, eligibilityStatement } from "@/content/compliance";
 
 export function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
@@ -171,5 +172,20 @@ export function DispatchNote() {
     <p className="rounded-2xl border border-white/10 bg-card px-4 py-3 text-sm leading-6 text-muted">
       House calls leave from Barbers on Broad, a wheelchair-accessible shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. In-shop chairs book separately.
     </p>
+  );
+}
+
+export function ComplianceNotice({ className, compact = false }: { className?: string; compact?: boolean }) {
+  return (
+    <aside
+      aria-labelledby="compliance-title"
+      className={cn("panel rounded-2xl border border-white/10 p-6 md:p-8", className)}
+    >
+      <h2 id="compliance-title" className="font-display text-xl leading-tight text-white md:text-2xl">
+        {complianceTitle}
+      </h2>
+      <p className="mt-3 text-base leading-7 text-white/85">{complianceStatement()}</p>
+      {compact ? null : <p className="mt-3 text-base leading-7 text-muted">{eligibilityStatement}</p>}
+    </aside>
   );
 }
