@@ -1,23 +1,26 @@
 import Link from "next/link";
 import { HouseCallForm } from "@/components/PublicForms";
-import { Container, DispatchNote, Gold, PageHero } from "@/components/ui";
+import { ComplianceNotice, Container, DispatchNote, Gold, PageHero } from "@/components/ui";
 import { site } from "@/content/site";
 import { isIntakeConfigured } from "@/lib/supabase";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "Book a house call haircut",
-  "Request a mobile barber house call with Mike Webb Jr. in Philadelphia, Montgomery, or Chester County. Tell us who the cut is for and where to come.",
+  "Homebound barber visit intake",
+  "Eligibility intake for homebound and medically necessary barber visits in Philadelphia, Montgomery, and Chester Counties.",
   "/book",
 );
 
 export default function BookPage() {
   return (
     <>
-      <PageHero eyebrow="House calls" title={<>Request the chair at <Gold>your</Gold> address.</>}>
-        A house call is for someone who is homebound, ill, or unable to get to a shop. Case managers, nurses, VA coordinators, and family caregivers can book for that person and pay by invoice or voucher. For a monthly plan use memberships. For a van day use the event form. For a chair inside the shop, book Barbers on Broad.
+      <PageHero eyebrow="Homebound dispatch intake" title={<>Eligibility first, <Gold>then</Gold> the calendar.</>}>
+        This form is for a person who cannot get to a barbershop. The client or a caregiver, case manager, nurse, or VA coordinator completes the intake and signs the certification before a time can be confirmed. School, community, and sponsored days go through partnerships instead.
       </PageHero>
-      <section className="py-16">
+      <Container className="pt-12">
+        <ComplianceNotice />
+      </Container>
+      <section className="py-12">
         <Container className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
           <div className="rounded-2xl border border-white/10 bg-card p-6 md:p-10">
             <HouseCallForm configured={isIntakeConfigured()} />
@@ -37,7 +40,7 @@ export default function BookPage() {
             <div className="rounded-2xl border border-white/10 bg-card p-6">
               <h2 className="font-display text-2xl leading-none">What we store</h2>
               <p className="mt-3 text-base leading-7 text-muted">
-                Name, date and time, service address, the plan, who the cut is for, and the optional veteran and disability answers. It is not a diagnosis, and this site never publishes it.{" "}
+                Name, service address and address type, the qualifying reason, the certification time, the visit date, and the optional veteran and disability answers. Together they form the dispatch log kept for State Board inspection. It is not a diagnosis, and this site never publishes it.{" "}
                 <Link href="/privacy" className="text-sun hover:underline">
                   Privacy policy
                 </Link>

@@ -10,7 +10,8 @@ import { googlePublicSentence, noticeFromBooking, syncVisit } from "@/lib/google
 import { loadDesk } from "@/lib/holds";
 import { newYorkToday } from "@/lib/admin/dates";
 import { scheduleRefusal } from "@/lib/schedule";
-import { eligibilityAttestation, site } from "@/content/site";
+import { site } from "@/content/site";
+import { attestationText as eligibilityAttestation, demographicForReason, dispatchRecord } from "@/content/compliance";
 import { TERMS_VERSION } from "@/lib/billing";
 import { startCheckout } from "@/lib/payments";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -219,6 +220,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     notes: withPersonNotes(parsed.value.notes, parsed.value.isVeteran, parsed.value.hasDisability),
     dispatched_from: DISPATCH_FROM,
     barber_name: site.barber,
+    ...dispatchRecord(parsed.value.qualifyingReason, parsed.value.serviceAddressType),
   };
   const supabase = getSupabaseAdmin();
   let createdMembershipId: string | null = null;
@@ -238,6 +240,8 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
       eligibility_basis: eligibilityAttestation,
       demographic_category: parsed.value.demographicCategory,
       service_location: "home",
+      qualifying_reason: parsed.value.qualifyingReason,
+      service_address_type: parsed.value.serviceAddressType,
       visits_per_month: prepared.allowed,
       ...addressColumns(parsed.value),
       is_veteran: parsed.value.isVeteran,
@@ -357,6 +361,8 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     eligibility_basis: eligibilityAttestation,
     billing_consent_at: new Date().toISOString(),
     billing_terms_version: TERMS_VERSION,
+    qualifying_reason: parsed.value.qualifyingReason,
+    service_address_type: parsed.value.serviceAddressType,
   };
   const supabase = getSupabaseAdmin();
   let membershipId = prepared.membershipId;
@@ -364,7 +370,7 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
   if (prepared.action !== "use") {
     const saved = await insertRow("membership_signups", {
       ...shared,
-      demographic_category: null,
+      demographic_category: demographicForReason(parsed.value.qualifyingReason),
       service_location: "home",
       visits_per_month: prepared.allowed,
       ...addressColumns(parsed.value),
@@ -392,7 +398,7 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     requested_time: parsed.value.firstVisitTime,
     service_address: formatAddress(parsed.value),
     service_county: parsed.value.serviceCounty,
-    demographic_category: "prefer_not_to_say",
+    demographic_category: demographicForReason(parsed.value.qualifyingReason),
     fee_plan: tier.name,
     fee_cents: tier.priceMonthlyCents,
     status: "requested",
@@ -400,9 +406,10 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     eligibility_basis: eligibilityAttestation,
     booking_on_behalf: false,
     payment_method: "membership",
-    notes: withPersonNotes("First visit for the membership.", parsed.value.isVeteran, parsed.value.hasDisability),
+    notes: withPersonNotes("First visit for the care plan.", parsed.value.isVeteran, parsed.value.hasDisability),
     dispatched_from: DISPATCH_FROM,
     barber_name: site.barber,
+    ...dispatchRecord(parsed.value.qualifyingReason, parsed.value.serviceAddressType),
     ...(membershipId ? { membership_id: membershipId } : {}),
     ...addressColumns(parsed.value),
     is_veteran: parsed.value.isVeteran,

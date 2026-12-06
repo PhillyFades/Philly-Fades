@@ -45,7 +45,9 @@ test("mail follows a new request, a move, a confirmation, and a cancellation", (
   assert.equal(mailKind({ status: "requested", date: "2026-12-02", time: "10:00" }, { ...notice, status: "confirmed" }), "confirmed");
   assert.equal(mailKind({ status: "confirmed", date: "2026-12-02", time: "10:00" }, { ...notice, status: "cancelled" }), "cancelled");
   assert.equal(mailKind({ status: "confirmed", date: "2026-12-02", time: "10:00" }, notice), null);
-  assert.match(clientLetter(notice, "requested"), /Mike confirms the time/);
+  assert.match(clientLetter(notice, "requested"), /confirms the time/);
+  assert.match(clientLetter(notice, "confirmed"), /closed, sanitized kit/);
+  assert.equal(clientLetter(notice, "cancelled").includes("sanitized kit"), false);
   assert.equal(clientLetter(notice, "requested").includes("Jordan\nLee"), false);
   assert.match(deskLetter(notice, "requested"), /215-555-0100/);
 });

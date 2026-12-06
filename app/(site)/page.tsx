@@ -1,30 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MembershipGrid } from "@/components/Offers";
-import { Button, Container, Eyebrow, Gold, IconTile, Section } from "@/components/ui";
+import { Button, ComplianceNotice, Container, Eyebrow, Gold, IconTile, Section } from "@/components/ui";
 import { communityLinks, howItWorks, site, van } from "@/content/site";
-import { formatDollars } from "@/content/pricing";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "Traveling barber for house call haircuts in Philadelphia",
-  "Premium mobile barber and house call haircuts from Mike Webb Jr. Memberships, community events, sensory-safe visits, and homebound senior grooming across Philadelphia, Montgomery, and Chester Counties. Dispatched from Barbers on Broad.",
+  "Homebound and medically necessary barber visits in Philadelphia",
+  "Licensed mobile barber visits for people who cannot get to a shop: homebound seniors, medical recovery, sensory-safe clients, and residents of hospitals and care facilities across Philadelphia, Montgomery, and Chester Counties.",
   "/",
 );
 
 export default async function HomePage() {
   const catalog = await getPublicCatalog();
-  const plans = catalog.plans.map((plan) => ({
-    id: plan.id,
-    name: plan.name,
-    priceMonthlyCents: plan.priceCents,
-    cuts: plan.cuts,
-    summary: plan.summary,
-    perks: plan.features,
-    featured: plan.featured,
-  }));
-  const fromPrice = plans.length ? Math.min(...plans.map((plan) => plan.priceMonthlyCents)) : 15000;
   return (
     <>
       <section className="relative flex min-h-[100svh] items-end overflow-hidden">
@@ -39,59 +27,39 @@ export default async function HomePage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink from-10% via-ink/80 via-42% to-ink/15" />
         <Container className="relative pb-16 pt-32">
-          <Eyebrow>Traveling barber · Philadelphia</Eyebrow>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(3.2rem,8vw,6.4rem)] leading-[0.92] tracking-tight">
+          <Eyebrow>Licensed homebound barber service · Philadelphia</Eyebrow>
+          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.95] tracking-tight">
             {copyOf(catalog, "home.hero.lead")} <Gold>{copyOf(catalog, "home.hero.accent")}</Gold>.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-[1.6] text-white/85">{copyOf(catalog, "home.hero.subheadline")}</p>
           <p className="mt-3 max-w-xl text-base leading-7 text-white/80">
-            House calls are for someone who is homebound, ill, or unable to get to a shop.
+            Out-of-shop visits are reserved for people who cannot get to a barbershop because of illness, disability, injury, sensory needs, age-related mobility limits, or confinement to a home or care facility.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/book">Book a house call</Button>
-            <Button href="/memberships" variant="ghost">
-              See memberships
+            <Button href="/book">Check eligibility and book</Button>
+            <Button href="/services" variant="ghost">
+              Who we serve
             </Button>
           </div>
         </Container>
       </section>
 
-      <section className="border-y border-white/10 bg-card">
-        <Container className="grid gap-6 py-8 sm:grid-cols-3">
-          {[
-            ["3", "Counties on the route"],
-            ["7", "Days, by request"],
-            [formatDollars(fromPrice), "Memberships from"],
-          ].map(([stat, label]) => (
-            <p key={label}>
-              <span className="block font-display text-4xl text-sun">{stat}</span>
-              <span className="mt-1 block text-sm text-muted">{label}</span>
-            </p>
-          ))}
-        </Container>
-      </section>
-
-      <Section id="memberships">
-        <Eyebrow>Memberships</Eyebrow>
-        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
-          The chair, on a <Gold>monthly</Gold> rhythm.
-        </h2>
-        <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">{copyOf(catalog, "home.memberships.intro")}</p>
-        <div className="mt-10">
-          <MembershipGrid plans={plans} />
-        </div>
+      <Section className="!pb-0">
+        <ComplianceNotice />
       </Section>
 
       <Section className="bg-[#111]">
-        <Eyebrow>Events</Eyebrow>
+        <Eyebrow>Community &amp; Institutional Partnerships</Eyebrow>
         <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
-          Four-hour slots. <Gold>Mike prices the day.</Gold>
+          Sponsored days, <Gold>kept separate</Gold>.
         </h2>
-        <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">{copyOf(catalog, "home.events.intro")}</p>
+        <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">
+          School, National Guard, foundation, and Adopt-a-Box days run under an organizational or sponsorship agreement, not as individual paid bookings.
+        </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {[
-            ["Four hours", "Each event slot"],
-            ["Confirmed first", "Crew and price, before the date is held"],
+            ["Agreement first", "Scope, sponsor, and staffing set before the date"],
+            ["Four-hour blocks", "Back-to-back or with more than one chair"],
             ["Three counties", site.serviceArea],
           ].map(([title, body]) => (
             <article key={title} className="rounded-2xl border border-white/10 bg-card p-5">
@@ -101,9 +69,9 @@ export default async function HomePage() {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/request?type=community-event">Plan an event</Button>
-          <Button href="/events" variant="ghost">
-            See events
+          <Button href="/programs">See partnerships</Button>
+          <Button href="/request" variant="ghost">
+            Partnership inquiry
           </Button>
         </div>
       </Section>

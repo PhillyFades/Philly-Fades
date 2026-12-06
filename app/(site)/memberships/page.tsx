@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { MembershipGrid } from "@/components/Offers";
-import { Container, Gold, PageHero } from "@/components/ui";
+import { ComplianceNotice, Container, Gold, PageHero } from "@/components/ui";
 import { site } from "@/content/site";
 import { getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "House-call haircut memberships",
-  "Monthly traveling haircut memberships from Mike Webb Jr. Recurring house calls across Philadelphia, Montgomery, and Chester Counties, with priority scheduling and household add-ons.",
+  "Recurring care plans for eligible homebound clients",
+  "Monthly recurring barber visits for clients who cannot travel to a shop, in Philadelphia, Montgomery, and Chester Counties. Every plan goes through the same eligibility intake.",
   "/memberships",
 );
 
@@ -24,15 +24,16 @@ export default async function MembershipsPage() {
   }));
   return (
     <>
-      <PageHero eyebrow="Memberships" title={<>A standing <Gold>house call</Gold>, billed monthly.</>}>
-        Three plans for someone who cannot get to a shop and wants Mike on a rhythm. Each plan renews every month at the price shown until you cancel online. Stripe bills the first month after you accept the terms. Mike still confirms the visit time.
+      <PageHero eyebrow="Recurring care plans" title={<>Regular visits for <Gold>eligible</Gold> clients.</>}>
+        For clients who qualify for out-of-shop service and need a barber on a regular schedule. Every plan goes through the same eligibility intake and certification as a single visit. Each plan renews monthly at the price shown until you cancel online, and unused cuts carry over.
       </PageHero>
       <section className="py-16">
         <Container>
+          <ComplianceNotice className="mb-12" />
           <MembershipGrid plans={plans} />
           <p className="mt-8 max-w-3xl text-sm leading-6 text-muted">{site.cancellation}</p>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
-            <Link href="/memberships/terms" className="text-sun hover:underline">Membership terms</Link>
+            <Link href="/memberships/terms" className="text-sun hover:underline">Care plan terms</Link>
             {" · "}
             <Link href="/memberships/billing" className="text-sun hover:underline">Cancel or update a card</Link>
           </p>

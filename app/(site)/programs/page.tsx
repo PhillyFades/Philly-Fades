@@ -8,7 +8,7 @@ import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "Community programs for partners",
+  "Community & Institutional Partnerships",
   "Mike Webb Jr. brings the chair to senior buildings, shelters, schools, veteran groups, and the case managers who support them. Warm visits, an easy setup, and sponsored cuts when a partner covers the chair.",
   "/programs",
 );
@@ -68,8 +68,15 @@ export default async function ProgramsPage() {
   const catalog = await getPublicCatalog();
   return (
     <>
-      <PageHero eyebrow="For partners" title={<>A barber who comes to <Gold>your people</Gold>.</>}>
+      <PageHero eyebrow="Community & Institutional Partnerships" title={<>Sponsored and <Gold>organizational</Gold> visits.</>}>
         {copyOf(catalog, "programs.intro")}
+        <p className="mt-4">
+          School, National Guard, foundation, Adopt-a-Box, and community giveback days run under an organizational or sponsorship agreement. They are not individual paid bookings. For one person who cannot get to a shop, use the{" "}
+          <Link href="/book" className="text-sun hover:underline">
+            homebound intake
+          </Link>
+          .
+        </p>
       </PageHero>
 
       <section className="relative min-h-[62svh] overflow-hidden">
@@ -199,7 +206,7 @@ export default async function ProgramsPage() {
             Caregivers, case managers, and site leads can request a visit in a few minutes. Event organizers planning a larger day can look at community and corporate bookings too.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/request">Partner with us</Button>
+            <Button href="/request">Partnership inquiry</Button>
             <Button href="/events" variant="ghost">
               See events
             </Button>

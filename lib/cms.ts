@@ -63,18 +63,20 @@ export type PublicCatalog = {
 };
 
 export const copyFallbacks: Record<string, string> = {
-  "home.hero.lead": "We come to",
-  "home.hero.accent": "you",
+  "home.hero.lead":
+    "Barber care for people who can’t get to the",
+  "home.hero.accent":
+    "shop",
   "home.hero.subheadline":
-    "Philly Fades Buzz Boxx is Mike Webb Jr.’s house-call chair. Memberships and house calls happen in the home. The van is for community days and events across Philadelphia, Montgomery, and Chester Counties.",
+    "Philly Fades Buzz Boxx is a licensed mobile and homebound barber service led by Mike Webb Jr. Visits go to private residences, hospitals, assisted living facilities, and rehab centers across Philadelphia, Montgomery, and Chester Counties.",
   "home.memberships.intro":
-    "Recurring house-call cuts for one person or a household. Priority windows, beard and lineup work, and family add-ons as the plan grows. Mike confirms the visit before anyone is charged.",
+    "Recurring visits for eligible clients who need a barber on a regular schedule. Every plan goes through the same eligibility intake and certification as a single visit.",
   "home.events.intro":
-    "The van can sit for one slot or several, back-to-back or overlapping. Barber count, setup, and price are worked out with Mike after the inquiry.",
+    "School, National Guard, foundation, and Adopt-a-Box days run under an organizational or sponsorship agreement, not as individual paid bookings.",
   "about.intro":
     "Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx. One barber. A host shop on North Broad Street.",
   "programs.intro":
-    "Senior buildings, shelters, schools, veteran groups, case managers, nonprofits, and event organizers call Mike Webb Jr. when a haircut would help and getting to a shop is the hard part. He sets up where you already are.",
+    "Facilities, schools, veteran and National Guard units, shelters, foundations, and agencies bring Mike in for the people they serve under an organizational agreement.",
   "events.hero.lead": "Bring the chair to the",
   "events.hero.accent": "room",
   "events.intro":

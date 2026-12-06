@@ -22,7 +22,15 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
   const { rows, warning } = await loadBookings(filters);
   return (
     <>
-      <PageHeading title="House calls" lede="Open a name to see the visit. Filter when the list is longer than this week." />
+      <PageHeading
+        title="House calls"
+        lede="Open a name to see the visit and its dispatch log. Filter when the list is longer than this week."
+        action={
+          <a href={adminPath("/dispatch-log")} className="inline-flex h-9 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-sm font-medium text-[#1c1915] hover:bg-[#faf8f4]">
+            Download dispatch log
+          </a>
+        }
+      />
       <Warning message={warning} />
       <form className="mb-4 grid grid-cols-2 items-end gap-2 rounded-xl border border-[#e4dfd6] bg-white p-3 sm:grid-cols-4" action={adminPath("/bookings")}>
         <label className="text-xs text-muted">

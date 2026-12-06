@@ -65,45 +65,54 @@ export const van = {
   height: 682,
 } as const;
 
+// Same wording as attestationText in content/compliance.ts.
 export const eligibilityAttestation =
-  "The person receiving this service is homebound, ill, or otherwise unable to travel to a shop.";
+  "I certify that the individual receiving barbering services is unable to travel to a physical barbershop location due to a medical condition, physical disability, sensory need, or mobility limitation, and that this service is being requested at their residence or care facility.";
 
 export const nav = [
-  { href: "/memberships", label: "Memberships" },
-  { href: "/programs", label: "Programs" },
-  { href: "/events", label: "Events" },
+  { href: "/services", label: "Who we serve" },
+  { href: "/programs", label: "Partnerships" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
 ] as const;
 
+// Individual homebound services.
+export const serviceLinks = [
+  { href: "/seniors-homebound", label: "Homebound seniors" },
+  { href: "/special-needs-sensory", label: "Sensory-safe visits" },
+  { href: "/memberships", label: "Recurring care plans" },
+] as const;
+
+// Community & Institutional Partnerships. Sponsored or organizational work,
+// not individual retail appointments.
 export const communityLinks = [
-  { href: "/seniors-homebound", label: "Seniors & homebound" },
-  { href: "/special-needs-sensory", label: "Sensory & special needs" },
-  { href: "/veterans-outreach", label: "Veterans" },
-  { href: "/unhoused-dignity", label: "Unhoused dignity" },
-  { href: "/youth-mentorship", label: "Youth mentorship" },
-  { href: "/programs", label: "Foundations & agencies" },
+  { href: "/programs", label: "Community & Institutional Partnerships" },
+  { href: "/events", label: "Community events" },
+  { href: "/veterans-outreach", label: "Veterans & National Guard" },
+  { href: "/unhoused-dignity", label: "Shelters & dignity days" },
+  { href: "/youth-mentorship", label: "Schools & youth" },
+  { href: "/request?type=unhoused&detail=sponsor", label: "Adopt-a-Box & sponsorships" },
 ] as const;
 
 export const howItWorks = [
   {
     step: "01",
-    title: "Request the visit",
-    body: "Share who the cut is for, the address, and the membership or partner plan. Case managers can book on behalf of someone.",
+    title: "Complete the intake",
+    body: "The client or a caregiver chooses the qualifying reason and the service address type, then signs the certification. The calendar opens only after that.",
   },
   {
     step: "02",
-    title: "Confirm the visit",
-    body: "Mike checks that a house call is the right fit, then sends an arrival window and what to have ready.",
+    title: "Mike reviews it",
+    body: `He checks that an out-of-shop visit fits, then confirms the arrival window and the total. Home visits start at ${site.houseCallFrom}; distance and time of day can add to it.`,
   },
   {
     step: "03",
-    title: "Mike comes to you",
-    body: "Tools and supplies come from the host shop. The visit is held to the same sanitation standard as a cut inside Barbers on Broad.",
+    title: "The dispatch is logged",
+    body: "Every confirmed visit gets a timestamped record: client, service address, eligibility category, and the licensed barber assigned.",
   },
   {
     step: "04",
-    title: "You know the plan",
-    body: "Before he leaves the shop you have the window, how payment works, and who will be home. A membership is billed monthly on Stripe only after you accept the terms. A single house call is not charged on the website.",
+    title: "A clean, closed setup",
+    body: "The barber arrives with a closed, sanitized kit and needs a clean workspace and, if possible, a standard outlet.",
   },
 ] as const;

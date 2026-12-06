@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
 import { Wordmark } from "@/components/ui";
 import { communityLinks, nav, site } from "@/content/site";
+import { footerDisclaimer } from "@/content/compliance";
 import { adminPath } from "@/lib/admin/path";
 import type { PublicSettings } from "@/lib/cms";
 
@@ -20,7 +21,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             <Wordmark className="text-xl" />
           </div>
           <p className="mt-4 max-w-sm text-base leading-7 text-muted">
-            {site.dba}. Premium traveling haircuts by {site.barber}, dispatched from {site.dispatchShop}.
+            {site.dba}. Homebound and medically necessary barber visits by {site.barber}, a Pennsylvania licensed barber.
           </p>
           <p className="mt-4 text-sm leading-6 text-muted">
             {site.dispatchShop}
@@ -61,7 +62,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                   ))}
                   <li>
                     <StaticLink href="/book" variant="footer">
-                      Book a house call
+                      Eligibility & booking
                     </StaticLink>
                   </li>
                   <li>
@@ -86,7 +87,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
               ))}
               <li>
                 <NavLink href="/book" variant="footer">
-                  Book a house call
+                  Eligibility & booking
                 </NavLink>
               </li>
               <li>
@@ -103,7 +104,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           </ul>
         </div>
         <div>
-          <p className="text-sm uppercase tracking-[0.16em] text-gold">Community</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-gold">Partnerships</p>
           <ul className="mt-4 space-y-2">
             <Suspense
               fallback={
@@ -132,7 +133,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-6 md:flex-row md:items-center md:justify-between">
           <p className="text-sm leading-6 text-muted">
-            <Link href="/book" className="text-sun hover:underline">Book Now</Link> brings Mike to your address. To come to the shop instead, book a chair at {site.dispatchShop}.
+            <Link href="/book" className="text-sun hover:underline">The intake</Link> is for clients who cannot travel to a shop. Anyone who can come in should book a chair at {site.dispatchShop}.
           </p>
           <a
             href={settings.inShopUrl}
@@ -144,9 +145,10 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           </a>
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-8 text-sm leading-6 text-muted">
-          <p>{site.cancellation}</p>
+          <p className="text-white/80">{footerDisclaimer()}</p>
+          <p className="mt-2">{site.cancellation}</p>
           <p className="mt-2">
-            © 2026 {site.legalName}. Membership prices are the current monthly rates. Event dates are priced with Mike after the inquiry.{" "}
+            © 2026 {site.legalName}. Home visits start at {site.houseCallFrom}. Partnership days are priced under their agreement.{" "}
             <Link href="/privacy" className="text-sun hover:underline">
               Privacy
             </Link>
