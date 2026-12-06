@@ -20,11 +20,11 @@ const display = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `${site.name} | Traveling barber for house call haircuts in Philadelphia`,
+    default: `${site.name} | Homebound and medically necessary barber visits in Philadelphia`,
     template: `%s | ${site.name}`,
   },
   description:
-    `${site.name} is Mike Webb Jr.’s premium mobile barber service. House call haircuts across Philadelphia, Montgomery, and Chester Counties, dispatched from Barbers on Broad.`,
+    `${site.name} is a licensed mobile and homebound barber service led by Mike Webb Jr., for people who cannot get to a barbershop in Philadelphia, Montgomery, and Chester Counties.`,
   openGraph: {
     siteName: site.name,
     images: [

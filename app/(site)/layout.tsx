@@ -13,6 +13,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       >
         Skip to content
       </a>
+      <div aria-hidden className="site-backdrop" />
       <Header />
       <main id="main">{children}</main>
       <Footer settings={catalog.settings} />

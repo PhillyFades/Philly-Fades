@@ -11,7 +11,7 @@ import type { PublicSettings } from "@/lib/cms";
 
 export function Footer({ settings }: { settings: PublicSettings }) {
   return (
-    <footer className="border-t border-white/10 bg-ink">
+    <footer className="glass border-t border-white/10">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
@@ -67,7 +67,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                   </li>
                   <li>
                     <StaticLink href="/request" variant="footer">
-                      Partner with us
+                      Partnership inquiry
                     </StaticLink>
                   </li>
                   <li>
@@ -92,7 +92,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
               </li>
               <li>
                 <NavLink href="/request" variant="footer">
-                  Partner with us
+                  Partnership inquiry
                 </NavLink>
               </li>
               <li>

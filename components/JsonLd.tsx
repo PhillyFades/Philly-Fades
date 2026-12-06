@@ -9,7 +9,7 @@ export function JsonLd() {
     legalName: site.legalName,
     alternateName: [site.nameLead, site.nameAccent, site.legalName],
     description:
-      "Traveling barber and house-call haircuts for people who are homebound, ill, or unable to get to a shop in Philadelphia, Montgomery, and Chester Counties. Visits leave from Barbers on Broad at 1220 N Broad St Ste 3, Philadelphia, PA 19121. Sensory-safe haircuts, homebound senior grooming, adaptive barber services, and veteran community outreach by Mike Webb Jr.",
+      "Licensed homebound and medically necessary barber visits for people who are homebound, ill, or unable to get to a shop in Philadelphia, Montgomery, and Chester Counties. Visits leave from Barbers on Broad at 1220 N Broad St Ste 3, Philadelphia, PA 19121. Sensory-safe haircuts, homebound senior grooming, adaptive barber services, and veteran community outreach by Mike Webb Jr.",
     url,
     image: `${url}${van.src}`,
     priceRange: "$$",
@@ -49,7 +49,7 @@ export function JsonLd() {
     knowsAbout: [
       "Philadelphia barber",
       "mobile barber",
-      "house call haircuts",
+      "homebound barber visits",
       "sensory-safe haircuts Philadelphia",
       "homebound senior grooming PA",
       "adaptive barber services",

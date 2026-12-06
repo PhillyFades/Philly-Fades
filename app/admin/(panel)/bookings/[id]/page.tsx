@@ -36,7 +36,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <Link href={adminPath("/bookings")} className="text-xs text-muted hover:text-[#1c1915]">
-        House calls
+        Visits
       </Link>
       <PageHeading
         title={row.client_name}

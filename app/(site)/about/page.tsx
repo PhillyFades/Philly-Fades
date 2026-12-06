@@ -5,8 +5,8 @@ import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "Mike Webb Jr. and Barbers on Broad",
-  "Meet Mike Webb Jr., the barber behind Philly Fades Buzz Boxx. House calls happen in the home. The mobile van is for events. Barbers on Broad on North Broad Street in ZIP 19121 is home base. The host shop is wheelchair accessible.",
+  "About Mike Webb Jr.",
+  "Meet Mike Webb Jr., the Pennsylvania licensed barber behind Philly Fades Buzz Boxx, a homebound and medically necessary barber service in Philadelphia.",
   "/about",
 );
 
@@ -14,12 +14,12 @@ export default async function AboutPage() {
   const catalog = await getPublicCatalog();
   return (
     <>
-      <PageHero eyebrow="About" title={<><Gold>Mike</Gold> Webb Jr. The chair travels. The shop sponsors it.</>}>
+      <PageHero eyebrow="About" title={<><Gold>Mike</Gold> Webb Jr., Pennsylvania licensed barber.</>}>
         {copyOf(catalog, "about.intro")}
       </PageHero>
       <section className="py-16">
         <Container className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-3xl border border-white/10">
             <Image
               src="/images/mike-webb.webp"
               alt="Mike Webb Jr. cutting hair in black gloves, Philly Fades cape in the frame."
@@ -28,10 +28,10 @@ export default async function AboutPage() {
               sizes="(min-width: 1024px) 400px, 100vw"
             />
           </div>
-          <div className="space-y-5 text-lg leading-[1.6] text-muted">
+          <div className="space-y-5 text-lg leading-[1.65] text-white/70">
             <h2 className="font-display text-4xl leading-none text-white">The barber</h2>
             <p>
-              Mike Webb Jr. is the owner and the only barber featured here. He cuts every texture, and he will take the chair to a residence, a senior building, or a partner site when getting to a shop is the barrier.
+              Mike Webb Jr. is the owner and the only barber featured here. He cuts every texture. Out-of-shop visits are reserved for clients who cannot get to a barbershop because of illness, disability, injury, sensory needs, or mobility limits, plus partnership days arranged with organizations.
             </p>
             <p>
               The mission is a welcoming cut from ages 2 to 99+, seven days by request, including senior communities and local support programs. The vision, carried through BuzzitForward and{" "}
@@ -55,17 +55,17 @@ export default async function AboutPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/80 to-ink/20" />
         <Container className="relative flex min-h-[50svh] items-end py-12">
-          <p className="max-w-lg font-display text-3xl leading-none">House calls happen in the home. The van is for events. The shop on North Broad still sponsors the work.</p>
+          <p className="max-w-lg font-display text-3xl leading-none">Individual visits happen where the client lives or is cared for. The van is for partnership and community days.</p>
         </Container>
       </section>
-      <section className="border-y border-white/10 bg-card py-16">
+      <section className="py-16">
         <Container>
           <Eyebrow>Host shop</Eyebrow>
           <h2 className="mt-3 max-w-3xl font-display text-4xl leading-none">
             A public-private partnership with <Gold>Barbers on Broad</Gold>
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">
-            Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, at {site.dispatchAddress}. The shop sits in ZIP 19121, on the North Broad Street corridor Mike’s work is rooted in. The host shop is wheelchair accessible, and in-shop guests can book an ADA-friendly chair there. House calls are the traveling half of the same practice.
+            Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, at {site.dispatchAddress}. The shop sits in ZIP 19121, on the North Broad Street corridor Mike’s work is rooted in. The host shop is wheelchair accessible, and in-shop guests can book an ADA-friendly chair there. Anyone who can travel to a shop should book a chair there.
           </p>
           <div className="mt-6">
             <Button href={site.inShopUrl} external variant="ghost">

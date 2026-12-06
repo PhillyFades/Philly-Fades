@@ -138,13 +138,13 @@ export function fallbackCatalog(): PublicCatalog {
 export function feeChoices(plans: PublicPlan[], houseCallFeeCents: number | null): FeeChoice[] {
   const membershipFees = plans.map((plan) => ({
     id: plan.id,
-    label: `${plan.name} · ${formatDollars(plan.priceCents)}/${plan.cadence === "monthly" ? "mo" : plan.cadence}`,
+    label: `${plan.name} · ${formatDollars(plan.priceCents)}/${plan.cadence === "monthly" ? "mo" : plan.cadence} care plan`,
     cents: plan.priceCents,
   }));
   const houseCall =
     houseCallFeeCents && houseCallFeeCents > 0
-      ? `Single house call · ${formatDollars(houseCallFeeCents)}`
-      : `Single house call · from ${site.houseCallFrom}, confirmed before the visit`;
+      ? `Single home visit · ${formatDollars(houseCallFeeCents)}`
+      : `Single home visit · from ${site.houseCallFrom}, total confirmed first`;
   return [...membershipFees, { id: "single_house_call", label: houseCall, cents: houseCallFeeCents }];
 }
 
