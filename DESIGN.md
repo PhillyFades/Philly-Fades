@@ -127,6 +127,7 @@ The rules:
   6. qualifying reason. A missing reason shows in amber.
 
   Cancelled and completed visits are dimmed to 75%.
+- **Visit detail** (`app/admin/(panel)/bookings/[id]/page.tsx`): a header panel tinted with the booking color that leads with the date and time, then the service and price, then the client. Below it is an action row. The one next status step is a dark pill (Confirm visit, Mark scheduled, Mark completed). Call, Text, Email, Directions and Client profile are light pills. Cancel visit is a red outline pill on the right that asks for confirmation. Under the header are Client, Where and Payment panels, then the dispatch log, grouped as Eligibility, Dispatch and Notes. Missing compliance fields show in amber.
 - **Client profile** (`app/admin/(panel)/clients/[key]/page.tsx`): stat tiles, then Contact, Eligibility and Care plan panels, then upcoming visits, history and notes.
 
 **Component states**

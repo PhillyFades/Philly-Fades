@@ -1,4 +1,4 @@
-import { addressTypeLabel, reasonLabel } from "@/content/compliance";
+import { addressTypeLabel, licenses, reasonLabel } from "@/content/compliance";
 import { requireAdmin } from "@/lib/admin/guard";
 
 // Dispatch log export for a State Board inspection: one row per out-of-shop booking.
@@ -13,7 +13,7 @@ const columns = [
   ["Visit time", (row: Row) => row.scheduled_time || row.requested_time || ""],
   ["Status", (row: Row) => row.status],
   ["Barber", (row: Row) => row.barber_name || ""],
-  ["Barber license", (row: Row) => row.barber_license || "pending"],
+  ["Barber license", (row: Row) => row.barber_license || `${licenses.barber} (current license, not stamped at booking)`],
   ["Dispatched from", (row: Row) => row.dispatched_from || ""],
   ["Booked by", (row: Row) => (row.booking_on_behalf ? [row.referrer_name, row.referrer_organization].filter(Boolean).join(", ") : "Client")],
   ["Certification", (row: Row) => row.attestation_text || row.eligibility_basis || ""],
