@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
-import { AdminField, AdminFields, PageHeading } from "@/components/admin/fields";
+import { AdminField, AdminFields } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { saveBooking } from "@/lib/admin/actions";
@@ -13,10 +13,20 @@ import { loadBooking, type BookingRow } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 import { safeGoogleUrl } from "@/lib/google";
-import { addressTypeLabel, reasonLabel } from "@/content/compliance";
+import { addressTypeLabel, attestationText, licenses, reasonLabel } from "@/content/compliance";
 import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
+
+// The one forward step for each status, so the next action is a single tap.
+const nextStep: Record<string, { status: string; label: string }> = {
+  new: { status: "confirmed", label: "Confirm visit" },
+  requested: { status: "confirmed", label: "Confirm visit" },
+  pending_payment: { status: "confirmed", label: "Confirm visit" },
+  confirmed: { status: "scheduled", label: "Mark scheduled" },
+  scheduled: { status: "completed", label: "Mark completed" },
+  dispatched: { status: "completed", label: "Mark completed" },
+};
 
 export default function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -32,17 +42,42 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!row) notFound();
   const when = visitWhen(row);
   const place = visitPlace(row);
+  const type = serviceType(row);
+  const style = serviceStyle[type];
+  const tel = telHref(row.client_phone);
+  const sms = tel ? tel.replace("tel:", "sms:") : null;
   const googleUrl = safeGoogleUrl(row.google_event_url);
-  const fee = row.fee_cents == null ? "Fee confirmed before the visit" : formatDollars(row.fee_cents);
+  const closed = row.status === "cancelled" || row.status === "completed";
+  const next = nextStep[row.status];
+  const fee = row.fee_cents == null ? "Total confirmed before the visit" : formatDollars(row.fee_cents);
+  const profile = adminPath(`/clients/${bookingKey(row)}`);
+
   return (
     <>
-      <Link href={adminPath("/bookings")} className="text-xs text-muted hover:text-[#1c1915]">
-        Home visits
+      <Link href={adminPath("/bookings")} className="text-xs text-sun hover:underline">
+        All home visits
       </Link>
-      <PageHeading
-        title={row.client_name}
-        lede={personLabel(row.demographic_category)}
-        action={
+
+      <section className={`frost-tint tint-${type} relative mt-3 overflow-hidden p-6 pl-7 ${closed ? "opacity-80" : ""}`}>
+        <span aria-hidden className={`absolute inset-y-4 left-0 w-1.5 rounded-r-full ${style.bar}`} />
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-white/70 ${style.chip}`}>{style.label}</span>
+          <StatusBadge status={row.status} />
+        </div>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-[2.2rem] leading-none tracking-tight text-[#1c1915]">{when.primary}</h1>
+            <p className="mt-2 text-sm text-[#4a443d]">{when.note}</p>
+            <p className="mt-3 text-lg font-semibold text-[#1c1915]">
+              {planText(row.fee_plan)} <span className="font-normal text-[#4a443d]">· {fee}</span>
+            </p>
+            <p className="mt-1 text-sm text-[#4a443d]">
+              for{" "}
+              <Link href={profile} className="font-semibold text-[#1c1915] underline decoration-[#1c1915]/30 underline-offset-4 hover:decoration-[#1c1915]">
+                {row.client_name}
+              </Link>
+            </p>
+          </div>
           <EditDrawer title="Edit visit">
             <AdminForm action={saveBooking}>
               <input type="hidden" name="id" value={row.id} />
@@ -54,7 +89,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                   defaultValue={row.status}
                   options={[
                     ...statuses.map((status) => ({ value: status, label: statusLabel(status) })),
-                    ...(statuses.includes(row.status) ? [] : [{ value: row.status, label: row.status }]),
+                    ...(statuses.includes(row.status) ? [] : [{ value: row.status, label: statusLabel(row.status) }]),
                   ]}
                 />
                 <AdminField label="Scheduled date" name="scheduled_date" type="date" width="narrow" defaultValue={row.scheduled_date || ""} />
@@ -63,126 +98,182 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               </AdminFields>
             </AdminForm>
           </EditDrawer>
-        }
-      />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <KeyFact label="Who">
-          <Link href={adminPath(`/clients/${bookingKey(row)}`)} className="text-lg leading-6 text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#1c1915]/10 pt-4">
+          {next ? <StatusButton row={row} status={next.status} label={next.label} /> : null}
+          {tel ? <Pill href={tel}>Call</Pill> : null}
+          {sms ? <Pill href={sms}>Text</Pill> : null}
+          {row.client_email ? <Pill href={`mailto:${row.client_email}`}>Email</Pill> : null}
+          <Pill href={mapsUrl(place.line)} external>
+            Directions
+          </Pill>
+          <Pill href={profile}>Client profile</Pill>
+          {googleUrl ? (
+            <Pill href={googleUrl} external>
+              Google Calendar
+            </Pill>
+          ) : null}
+          {closed ? null : (
+            <span className="ml-auto">
+              <StatusButton row={row} status="cancelled" label="Cancel visit" danger />
+            </span>
+          )}
+        </div>
+      </section>
+
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        <Panel label="Client">
+          <Link href={profile} className="text-lg font-semibold text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
             {row.client_name}
           </Link>
-          <p className="mt-1 flex flex-wrap gap-x-3 text-sm leading-5">
-            {telHref(row.client_phone) ? (
-              <a href={telHref(row.client_phone)!} className="text-[#8a5a12] hover:underline">
+          <div className="mt-1 space-y-0.5 text-sm">
+            {tel ? (
+              <a href={tel} className="block text-[#6b3f05] hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="text-[#8a5a12] hover:underline">
+              <a href={`mailto:${row.client_email}`} className="block break-all text-[#6b3f05] hover:underline">
                 {row.client_email}
               </a>
             ) : null}
-            {!row.client_phone && !row.client_email ? <span className="text-muted">No phone or email</span> : null}
-          </p>
+            {!tel && !row.client_email ? <p className="text-[#4a443d]">No phone or email on file</p> : null}
+          </div>
+          {row.demographic_category ? <p className="mt-2 text-xs text-[#4a443d]">Client type: {personLabel(row.demographic_category)}</p> : null}
           {row.booking_on_behalf ? (
-            <p className="mt-2 text-sm leading-5 text-muted">
+            <p className="mt-2 text-sm leading-5 text-[#4a443d]">
               Booked by {row.referrer_name}
               {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
               {row.referrer_contact ? ` · ${row.referrer_contact}` : ""}
             </p>
           ) : null}
-        </KeyFact>
-        <KeyFact label="What">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${serviceStyle[serviceType(row)].chip}`}>{serviceStyle[serviceType(row)].label}</span>
-            <p className="text-lg leading-6 text-[#1c1915]">{planText(row.fee_plan)}</p>
-            <StatusBadge status={row.status} />
-          </div>
-          <p className="mt-1 text-sm leading-5 text-[#1c1915]">{fee}</p>
-          <p className="mt-1 text-sm text-muted">{paymentLabel(row.payment_method)}</p>
-          {row.membership_id ? (
-            <p className="mt-2 text-sm">
-              <Link href={adminPath(`/memberships/${row.membership_id}`)} className="text-sun underline">
-                Open the care plan
-              </Link>
-            </p>
-          ) : null}
-        </KeyFact>
-        <KeyFact label="Where">
+        </Panel>
+        <Panel label="Where">
           <a href={mapsUrl(place.line)} target="_blank" rel="noreferrer" className="text-lg leading-6 text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
             {place.line}
           </a>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-[#4a443d]">
             {[addressTypeLabel(row.service_address_type), place.county ? `${place.county} County` : ""].filter(Boolean).join(" · ")}
           </p>
-          <p className="mt-2 text-sm">
-            <a href={mapsUrl(place.line)} target="_blank" rel="noreferrer" className="text-sun underline">
-              Directions in Google Maps
-            </a>
-          </p>
-        </KeyFact>
-        <KeyFact label="When">
-          <p className="text-lg leading-6 text-[#1c1915]">{when.primary}</p>
-          <p className="mt-1 text-sm text-muted">{when.note}</p>
-          {googleUrl ? (
-            <p className="mt-2 text-sm">
-              <a href={googleUrl} className="text-sun underline">
-                Open in Google Calendar
-              </a>
-            </p>
+        </Panel>
+        <Panel label="Payment">
+          <p className="text-lg text-[#1c1915]">{fee}</p>
+          <p className="mt-1 text-sm text-[#4a443d]">{paymentLabel(row.payment_method)}</p>
+          {row.membership_id ? (
+            <Link href={adminPath(`/memberships/${row.membership_id}`)} className="mt-2 inline-block text-sm text-sun underline">
+              Open the care plan
+            </Link>
           ) : null}
-        </KeyFact>
+        </Panel>
       </div>
-      <More row={row} />
+
+      <DispatchLog row={row} />
     </>
+  );
+}
+
+function StatusButton({ row, status, label, danger }: { row: BookingRow; status: string; label: string; danger?: boolean }) {
+  // saveBooking writes every field, so the current schedule and notes ride along unchanged.
+  return (
+    <AdminForm
+      action={saveBooking}
+      compact
+      submitLabel={label}
+      tone={danger ? "danger" : "primary"}
+      confirmText={danger ? "Cancel this visit? A cancellation inside 24 hours is charged half the booking." : undefined}
+    >
+      <input type="hidden" name="id" value={row.id} />
+      <input type="hidden" name="status" value={status} />
+      <input type="hidden" name="scheduled_date" value={row.scheduled_date || ""} />
+      <input type="hidden" name="scheduled_time" value={(row.scheduled_time || "").slice(0, 5)} />
+      <input type="hidden" name="internal_notes" value={row.internal_notes || ""} />
+    </AdminForm>
+  );
+}
+
+function Pill({ href, external, children }: { href: string; external?: boolean; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="inline-flex h-10 items-center rounded-full border border-white/80 bg-white/70 px-4 text-sm font-medium text-[#1c1915] hover:bg-white"
+    >
+      {children}
+    </a>
+  );
+}
+
+function Panel({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-white/70 bg-white p-5">
+      <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6b645c]">{label}</h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function DispatchLog({ row }: { row: BookingRow }) {
+  const missing = <span className="font-medium text-[#8a4b0a]">Not recorded</span>;
+  const groups: [string, [string, ReactNode][]][] = [
+    [
+      "Eligibility",
+      [
+        ["Qualifying reason", reasonLabel(row.qualifying_reason) || <span className="font-medium text-[#8a4b0a]">Not recorded. Booked before the intake, so confirm with the client.</span>],
+        ["Service address type", addressTypeLabel(row.service_address_type) || missing],
+        ["Certification", row.attested_at ? `Signed ${formatStamp(row.attested_at)}` : row.eligibility_confirmed ? "Confirmed at booking (no timestamp)" : missing],
+        ["Certification text", row.attested_at ? <span className="text-[#4a443d]">{attestationText}</span> : null],
+      ],
+    ],
+    [
+      "Dispatch",
+      [
+        ["Barber", row.barber_name || missing],
+        ["Barber license", row.barber_license || `${licenses.barber} (current license; not stamped on this record)`],
+        ["Request logged", formatStamp(row.created_at)],
+        ["Record ID", <span key="id" className="font-mono text-xs">{row.id}</span>],
+      ],
+    ],
+    [
+      "Notes",
+      [
+        ["Client notes", row.notes || null],
+        ["Internal notes", row.internal_notes || null],
+        ["Veteran", row.is_veteran == null ? null : row.is_veteran ? "Yes" : "No"],
+        ["Disability", disability(row.has_disability) || null],
+      ],
+    ],
+  ];
+  return (
+    <section className="mt-6 rounded-2xl border border-white/70 bg-white p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl text-[#1c1915]">Dispatch log</h2>
+        <p className="text-xs text-[#6b645c]">The compliance record for this visit. Included in the dispatch log download.</p>
+      </div>
+      <div className="mt-4 grid gap-6 lg:grid-cols-3">
+        {groups.map(([title, lines]) => {
+          const shown = lines.filter(([, value]) => value != null && value !== "");
+          if (!shown.length) return null;
+          return (
+            <div key={title}>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6b645c]">{title}</h3>
+              <dl className="mt-2 divide-y divide-[#e4dfd6]">
+                {shown.map(([label, value]) => (
+                  <div key={label} className="py-2">
+                    <dt className="text-xs text-[#6b645c]">{label}</dt>
+                    <dd className="mt-0.5 text-sm leading-5 text-[#1c1915]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
 function disability(value: string | null | undefined) {
   const text = String(value ?? "").replaceAll("_", " ").trim();
   return text ? text[0].toUpperCase() + text.slice(1) : "";
-}
-
-function KeyFact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-[#e4dfd6] bg-white p-4">
-      <h2 className="text-sm text-muted">{label}</h2>
-      <div className="mt-2">{children}</div>
-    </section>
-  );
-}
-
-function More({ row }: { row: BookingRow }) {
-  const log = row as BookingRow & {
-    qualifying_reason?: string | null;
-    service_address_type?: string | null;
-    attested_at?: string | null;
-    barber_license?: string | null;
-  };
-  const lines = [
-    ["Qualifying reason", reasonLabel(log.qualifying_reason) || "Not recorded (booked before the intake)"],
-    ["Address type", addressTypeLabel(log.service_address_type) || "Not recorded"],
-    ["Certified", log.attested_at ? formatStamp(log.attested_at) : row.eligibility_confirmed ? "Yes, at booking" : ""],
-    ["Barber license", log.barber_license || "Pending"],
-    ["Veteran", row.is_veteran == null ? "" : row.is_veteran ? "Yes" : "No"],
-    ["Disability", disability(row.has_disability)],
-    ["Barber", row.barber_name],
-    ["Leaves from", row.dispatched_from],
-    ["Logged", formatStamp(row.created_at)],
-    ["Notes", row.notes || ""],
-    ["Internal notes", row.internal_notes || ""],
-  ].filter(([, value]) => value);
-  if (!lines.length) return null;
-  return (
-    <section className="mt-6">
-      <h2 className="text-sm text-muted">Dispatch log</h2>
-      <dl className="mt-2 divide-y divide-white/10">
-        {lines.map(([label, value]) => (
-          <div key={label} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr]">
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className="text-sm leading-5 text-[#6b645c]">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
 }
