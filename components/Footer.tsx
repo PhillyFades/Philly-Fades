@@ -28,7 +28,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             {site.dispatchAddress}
           </p>
           {settings.phone ? (
-            <a href={`tel:${settings.phone}`} className="mt-2 block text-sm text-white">
+            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="mt-2 block text-sm text-white">
               {settings.phone}
             </a>
           ) : null}

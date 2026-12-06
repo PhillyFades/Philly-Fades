@@ -1,5 +1,4 @@
-// Phone and email are intentionally not published until the client provides them.
-// Do not invent a number. Public pages use Instagram and the host shop instead.
+// Business phone and email, confirmed by the client on 2026-12-06.
 
 export const site = {
   name: "Philly Fades Buzz Boxx",
@@ -8,6 +7,11 @@ export const site = {
   legalName: "Philly Fades Haircuts LLC",
   dba: "Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx",
   barber: "Mike Webb Jr",
+  phone: "267-699-7633",
+  phoneHref: "tel:+12676997633",
+  email: "contact@phillyfadesbuzzboxx.com",
+  /** Starting price for a single house call. Distance and time of day can add to it. */
+  houseCallFrom: "$100",
   instagramUrl: "https://www.instagram.com/philly_fades_ig/",
   instagramHandle: "@philly_fades_ig",
   inShopUrl: "https://barbers-on-broad-llc.square.site",
@@ -17,7 +21,7 @@ export const site = {
   dispatchOwner: "Ruben",
   dispatchAddress: "1220 N Broad St Ste 3, Philadelphia, PA 19121",
   cancellation:
-    "Cancel or reschedule at least 24 hours before the appointment. A missed single house call, or one cancelled inside 24 hours, is charged in full. For a member, a missed visit or one cancelled inside 24 hours counts as one of that month's included cuts.",
+    "Cancel or reschedule at least 24 hours before the appointment. A cancellation inside 24 hours is charged half the booking total. A no-show is charged the full booking price.",
   counties: ["Philadelphia", "Montgomery", "Chester"] as const,
   serviceArea: "Philadelphia, Montgomery, and Chester Counties",
 };

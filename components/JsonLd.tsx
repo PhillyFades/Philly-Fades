@@ -13,6 +13,8 @@ export function JsonLd() {
     url,
     image: `${url}${van.src}`,
     priceRange: "$$",
+    telephone: "+1-267-699-7633",
+    email: site.email,
     sameAs: [site.instagramUrl],
     areaServed: [
       { "@type": "AdministrativeArea", name: "Philadelphia County, Pennsylvania" },

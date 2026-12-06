@@ -25,6 +25,12 @@ export default function BookPage() {
           <aside className="space-y-5">
             <DispatchNote />
             <div className="rounded-2xl border border-white/10 bg-card p-6">
+              <h2 className="font-display text-2xl leading-none">Price</h2>
+              <p className="mt-3 text-base leading-7 text-muted">
+                A single house call starts at {site.houseCallFrom}. Distance and time of day can add to that. Mike confirms the full price before the visit.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-card p-6">
               <h2 className="font-display text-2xl leading-none">Cancellation</h2>
               <p className="mt-3 text-base leading-7 text-muted">{site.cancellation}</p>
             </div>
@@ -60,11 +66,15 @@ export default function BookPage() {
                 </li>
               </ul>
               <p className="mt-4 text-muted">
-                {site.dispatchAddress}. Message{" "}
-                <a href={site.instagramUrl} className="text-sun hover:underline">
-                  {site.instagramHandle}
+                {site.dispatchAddress}. Call or text{" "}
+                <a href={site.phoneHref} className="text-sun hover:underline">
+                  {site.phone}
                 </a>{" "}
-                until a business phone and email are listed.
+                or email{" "}
+                <a href={`mailto:${site.email}`} className="text-sun hover:underline">
+                  {site.email}
+                </a>
+                .
               </p>
             </nav>
           </aside>

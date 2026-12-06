@@ -10,7 +10,8 @@ test("monthly terms state the price, the renewal, and how to cancel", () => {
     assert.match(terms, /Cancel on the billing page/);
     assert.match(terms, new RegExp(plan.name));
     assert.match(terms, /\$\d+/);
-    assert.match(terms, /counts as one of that month's included cuts/);
+    assert.match(terms, /Unused cuts carry over/);
+    assert.match(terms, /half the booking total/);
   }
   assert.equal(TERMS_VERSION, "2026-12-06");
 });

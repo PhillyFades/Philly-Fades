@@ -98,8 +98,8 @@ function fallbackPlans(): PublicPlan[] {
 
 function fallbackSettings(): PublicSettings {
   return {
-    phone: "",
-    email: "",
+    phone: site.phone,
+    email: site.email,
     instagramUrl: site.instagramUrl,
     instagramHandle: site.instagramHandle,
     inShopUrl: site.inShopUrl,
@@ -142,7 +142,7 @@ export function feeChoices(plans: PublicPlan[], houseCallFeeCents: number | null
   const houseCall =
     houseCallFeeCents && houseCallFeeCents > 0
       ? `Single house call · ${formatDollars(houseCallFeeCents)}`
-      : "Single house call · fee confirmed before the visit";
+      : `Single house call · from ${site.houseCallFrom}, confirmed before the visit`;
   return [...membershipFees, { id: "single_house_call", label: houseCall, cents: houseCallFeeCents }];
 }
 
@@ -192,8 +192,8 @@ async function loadCachedCatalog(): Promise<PublicCatalog> {
   const settings = settingsResult.error || !settingsResult.data
     ? fallback.settings
     : {
-        phone: text(settingsResult.data.phone),
-        email: text(settingsResult.data.email),
+        phone: text(settingsResult.data.phone) || fallback.settings.phone,
+        email: text(settingsResult.data.email) || fallback.settings.email,
         instagramUrl: text(settingsResult.data.instagram_url) || fallback.settings.instagramUrl,
         instagramHandle: text(settingsResult.data.instagram_handle) || fallback.settings.instagramHandle,
         inShopUrl: text(settingsResult.data.in_shop_url) || fallback.settings.inShopUrl,
