@@ -32,7 +32,7 @@ async function Calendar() {
     <>
       <PageHeading
         title="Calendar"
-        lede="House calls, membership visits, and 4-hour event slots share this calendar. A closed day here is closed on the public forms."
+        lede="Homebound visits, care-plan visits, and 4-hour partnership slots share this calendar. A closed day here is closed on the public forms."
         action={
           <EditDrawer title="Add dates" trigger="+ Dates" tone="primary">
             <AdminForm action={saveBlock} submitLabel="Add dates">

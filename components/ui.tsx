@@ -9,7 +9,7 @@ export function cn(...parts: Array<string | false | null | undefined>) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-sans text-sm font-medium uppercase tracking-[0.16em] text-gold">
+    <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
       {children}
     </p>
   );
@@ -19,7 +19,7 @@ const buttonClass = {
   solid:
     "bg-sun text-ink hover:bg-[#ffd45a] border border-transparent",
   ghost:
-    "border border-gold/80 bg-transparent text-white hover:border-white/80",
+    "glass border border-white/15 text-white hover:border-gold/70",
 };
 
 export function Button({
@@ -36,7 +36,7 @@ export function Button({
   external?: boolean;
 }) {
   const classNames = cn(
-    "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-center text-base font-semibold leading-none tracking-tight transition duration-200 hover:-translate-y-0.5",
+    "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-center text-[0.95rem] font-semibold leading-none tracking-tight transition-colors duration-200",
     buttonClass[variant],
     className,
   );
@@ -56,7 +56,7 @@ export function Button({
 
 export function IconTile({ children }: { children: ReactNode }) {
   return (
-    <span className="gold-gradient inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink">
+    <span className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-gold/50 px-2 font-mono text-xs tracking-wider text-gold">
       {children}
     </span>
   );
@@ -146,21 +146,14 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-white/10 pt-32 pb-16 md:pt-40 md:pb-20">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          background:
-            "radial-gradient(ellipse at top, rgba(255,199,44,0.16), transparent 55%)",
-        }}
-      />
+    <section className="relative pt-32 pb-12 md:pt-40 md:pb-16">
       <Container className="relative">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.6rem,6vw,4.75rem)] leading-[0.95] tracking-tight text-white">
+        <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[1] tracking-[-0.02em] text-white">
           {title}
         </h1>
         {children ? (
-          <div className="mt-6 max-w-2xl text-lg leading-[1.6] text-muted">{children}</div>
+          <div className="mt-6 max-w-2xl text-lg leading-[1.65] text-white/70">{children}</div>
         ) : null}
       </Container>
     </section>
@@ -169,8 +162,8 @@ export function PageHero({
 
 export function DispatchNote() {
   return (
-    <p className="rounded-2xl border border-white/10 bg-card px-4 py-3 text-sm leading-6 text-muted">
-      House calls leave from Barbers on Broad, a wheelchair-accessible shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. In-shop chairs book separately.
+    <p className="rounded-2xl border border-white/10 bg-card px-5 py-4 text-sm leading-6 text-muted">
+      Visits are dispatched from Barbers on Broad, a wheelchair-accessible shop at 1220 N Broad St Ste 3, Philadelphia, PA 19121. In-shop chairs book separately.
     </p>
   );
 }

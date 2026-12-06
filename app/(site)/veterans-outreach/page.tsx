@@ -5,8 +5,8 @@ import { pageMeta } from "@/lib/seo";
 const program = programs.veterans;
 
 export const metadata = pageMeta(
-  "Veteran community outreach grooming in Philly",
-  "Trauma-informed grooming and job-readiness cuts for veteran community outreach in Philly. VA and SSVF coordinators can request a housing-transition visit from Philly Fades Buzz Boxx.",
+  "Veteran and National Guard partnership days",
+  "Trauma-informed grooming days for veteran groups, National Guard units, and VA or SSVF programs, arranged under an organizational or sponsorship agreement.",
   program.path,
 );
 

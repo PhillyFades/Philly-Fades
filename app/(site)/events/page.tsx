@@ -11,8 +11,8 @@ import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
-  "Bring the chair to the room",
-  "Book Mike Webb Jr.’s mobile barber van in 4-hour slots. Community pop-ups, workplaces, schools, shelters, teams, and private parties. Mike plans the crew and the price after you inquire.",
+  "Community events and partnership days",
+  "Community, school, and sponsored barber days with Mike Webb Jr.’s mobile van, booked in 4-hour blocks under an organizational or sponsorship agreement.",
   "/events",
 );
 
@@ -50,32 +50,32 @@ export default async function EventsPage({
           className="object-cover object-[38%_center]"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/40" />
         <Container className="relative pb-16 pt-36">
-          <Eyebrow>Events</Eyebrow>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.8rem,7vw,5.4rem)] leading-[0.92] tracking-tight">
+          <Eyebrow>Community &amp; Institutional Partnerships · Events</Eyebrow>
+          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,5.5vw,4.4rem)] leading-[1] tracking-[-0.02em]">
             {copyOf(catalog, "events.hero.lead")} <Gold>{copyOf(catalog, "events.hero.accent")}</Gold>.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-[1.6] text-white/85">{copyOf(catalog, "events.intro")}</p>
           <div className="mt-8">
-            <Button href="/request?type=community-event">Request a 4-hour slot</Button>
+            <Button href="/request?type=community-event">Partnership inquiry</Button>
           </div>
         </Container>
       </section>
 
       <Section>
         <Eyebrow>After you inquire</Eyebrow>
-        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
+        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2rem,4.2vw,3.2rem)] leading-[1.02] tracking-[-0.015em]">
           Mike plans the day <Gold>with you</Gold>.
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">
-          Barber count, setup, and the kind of event are worked out with {site.barber} directly. Send the request. He contacts you to plan the visit and to price it. Nothing on this page is a rate.
+          Events run under an organizational or sponsorship agreement, not as individual bookings. Barber count, setup, scope, and price are agreed with {site.barber} before the date is held. Nothing on this page is a rate.
         </p>
       </Section>
 
-      <Section id="past-events" className="bg-[#111]">
+      <Section id="past-events">
         <Eyebrow>Past events</Eyebrow>
-        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
+        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2rem,4.2vw,3.2rem)] leading-[1.02] tracking-[-0.015em]">
           Days the van <Gold>already</Gold> worked.
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-white">
@@ -103,7 +103,7 @@ export default async function EventsPage({
 
       <Section>
         <Eyebrow>Upcoming events</Eyebrow>
-        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
+        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2rem,4.2vw,3.2rem)] leading-[1.02] tracking-[-0.015em]">
           {upcoming.length ? "Dates on the calendar." : <>New dates posted <Gold>soon</Gold>.</>}
         </h2>
         {upcoming.length ? (
@@ -138,7 +138,7 @@ export default async function EventsPage({
               sizes="(min-width: 1024px) 55vw, 100vw"
             />
           </div>
-          <div className="bg-card px-5 py-16 lg:px-10">
+          <div className="panel px-5 py-16 lg:px-10">
             <Eyebrow>Where the van can go</Eyebrow>
             <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-[0.95]">
               One van. <Gold>A lot of rooms.</Gold>

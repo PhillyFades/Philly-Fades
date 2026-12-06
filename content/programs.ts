@@ -12,12 +12,13 @@ export const programs = {
     titleBefore: "Grooming is an",
     highlight: "IADL",
     titleAfter: "Keeping it at home keeps people safer.",
-    lede: "A haircut is one of the activities of daily living that falls away first when someone cannot get to a shop. Philly Fades Buzz Boxx brings homebound senior grooming across Pennsylvania’s nearby counties, on a caregiver’s schedule, with the sanitation standard of the sponsoring shop.",
+    lede: "A haircut is one of the activities of daily living that falls away first when age, illness, or mobility limits keep someone from getting to a shop. Philly Fades Buzz Boxx dispatches a licensed barber to the residence or care facility, on the caregiver’s schedule.",
+    kind: "individual",
     points: [
       "Scheduled with the caregiver, nurse, or building staff who already manages the day.",
       "The visit happens where the person lives, which removes a trip that can raise fall risk.",
-      "Hospital-grade sanitation: shop-supplied tools, cleaned as if the cut happened inside Barbers on Broad.",
-      "A standing membership keeps the rhythm so grooming does not depend on a good-weather day.",
+      "A closed, sanitized kit and a clean workspace, held to state sanitation standards.",
+      "An eligible client can move to a recurring care plan so grooming does not depend on a good-weather day.",
     ],
     sections: [
       {
@@ -26,7 +27,7 @@ export const programs = {
       },
       {
         heading: "How a caregiver books",
-        body: "Use the house-call form and turn on booking on behalf of someone. Name the organization if a facility is paying by invoice or voucher. Confirm that the person is homebound, ill, or otherwise unable to get to a shop.",
+        body: "Start the homebound intake and choose the qualifying reason and address type. Check that you are booking for someone, and name the organization if a facility is paying by invoice or voucher. You sign the certification that the person cannot travel to a shop.",
       },
     ],
     bookDemographic: "senior_homebound",
@@ -35,7 +36,7 @@ export const programs = {
     partnerType: "caregiver_scheduling",
     partnerHeading: "Caregiver or facility request",
     partnerIntro:
-      "If you schedule for someone else, or you run a senior building, start here. For a specific day, you can also book a house call and note that you are booking on behalf of someone.",
+      "Senior buildings, hospitals, and rehab centers arranging visits for several residents can start a partnership inquiry. For one resident, use the homebound intake.",
   },
   sensory: {
     path: "/special-needs-sensory",
@@ -43,7 +44,8 @@ export const programs = {
     titleBefore: "A special needs mobile barber who",
     highlight: "does not rush",
     titleAfter: "the room.",
-    lede: "Sensory-safe haircuts in Philadelphia start before the clippers do. Mike Webb Jr. offers adaptive barber services at home: quiet tools when the room needs them, a visual schedule, and a patience-first visit with no lobby and no waiting line.",
+    lede: "For clients whose sensory-processing needs make a barbershop floor impossible. Mike Webb Jr. offers adaptive visits at home: quiet tools when the room needs them, a visual schedule, and a patience-first pace.",
+    kind: "individual",
     points: [
       "Low-stimulation protocol: lights, noise, and scent kept down, with quiet clippers available.",
       "A visual schedule so the person knows each step before it happens.",
@@ -57,7 +59,7 @@ export const programs = {
       },
       {
         heading: "Who this is for",
-        body: "Autistic clients, people with sensory processing differences, and anyone whose disability makes a shop floor unrealistic. A caregiver, or the person themselves, confirms they cannot travel to a shop.",
+        body: "Autistic clients, people with sensory processing differences, and anyone whose disability makes a shop floor unrealistic. A caregiver, or the person themselves, completes the intake and certifies they cannot travel to a shop.",
       },
     ],
     bookDemographic: "sensory_developmental",
@@ -74,17 +76,18 @@ export const programs = {
     titleBefore: "A dignity cut for the",
     highlight: "next room",
     titleAfter: "he has to walk into.",
-    lede: "Veteran community outreach in Philly, done as trauma-informed grooming. Job-readiness cuts and housing-transition visits for people working with the VA or SSVF, scheduled through the coordinator who already has the trust.",
+    lede: "Trauma-informed grooming days for veteran groups, National Guard units, and VA or SSVF programs, arranged under an organizational or sponsorship agreement through the coordinator who already has the trust.",
+    kind: "partnership",
     points: [
       "Trauma-informed pacing. Mike narrates the next step and keeps the cape loose if that matters.",
       "Job-readiness and interview cuts, including a beard shape that still feels like the person.",
       "Housing-transition readiness with VA and SSVF coordinators, billed by invoice or voucher.",
-      "The visit can happen at home or at a partner site.",
+      "Held at a partner site. A veteran who cannot get to a shop for a qualifying reason can be booked through the homebound intake.",
     ],
     sections: [
       {
         heading: "Coordinators book it",
-        body: "A VA coordinator, case manager, or family member can submit the request. Say who is paying. The person receiving the cut is still named on the dispatch log.",
+        body: "A VA coordinator, unit lead, or case manager submits the partnership inquiry and says who is sponsoring the day. Scope and price are agreed before the date is held.",
       },
       {
         heading: "What the cut is for",
@@ -105,12 +108,13 @@ export const programs = {
     titleBefore: "A chair at the",
     highlight: "shelter",
     titleAfter: "pantry, or behavioral health center.",
-    lede: "Mobile pop-ups where people already are: shelters, food pantries, and behavioral health centers. Sponsor a Cut covers a block of chairs. A site lead can request the date. Mike Webb Jr. brings the tools from Barbers on Broad.",
+    lede: "Sponsored dignity days at shelters, food pantries, and behavioral health centers. Adopt-a-Box and Sponsor a Cut cover a block of chairs, and the site lead requests the date under a sponsorship agreement.",
+    kind: "partnership",
     points: [
       "Pop-ups at shelters, food pantries, and behavioral health centers.",
-      "Sponsor a Cut for neighbors who cannot pay.",
+      "Adopt-a-Box and Sponsor a Cut for neighbors who cannot pay.",
       "A sign-in that protects privacy and still gives partners a count.",
-      "Mike brings the tools from Barbers on Broad and sets up where the site already is.",
+      "A closed, sanitized kit and a defined workspace at the site.",
     ],
     sections: [
       {
@@ -132,12 +136,13 @@ export const programs = {
     titleBefore: "Confidence starts at the",
     highlight: "neckline",
     titleAfter: "Back-to-school, rec centers, and a barber who stays.",
-    lede: "Youth cuts with a mentorship tone. Schools and rec centers can request a block before the first day, a season start, or a night when young people are already in the building. Mike Webb Jr. is the barber in the room.",
+    lede: "School and rec-center days with a mentorship tone, arranged with the school or program under an organizational agreement: before the first day, at a season start, or on a night when young people are already in the building.",
+    kind: "partnership",
     points: [
       "Back-to-school and season-start blocks.",
       "A conversation while the cut happens, not a lecture after it.",
       "School and rec center inquiry, scheduled with the staff who know the young people.",
-      "Parents and caregivers can also book a house call when a shop visit is not possible.",
+      "A child who cannot get to a shop for a qualifying reason can be booked through the homebound intake.",
     ],
     sections: [
       {
@@ -158,8 +163,8 @@ export const programs = {
 export const programCards = [
   {
     href: programs.seniors.path,
-    name: "Seniors & homebound",
-    serves: "Older adults who cannot get to a shop, and the caregivers or buildings who look after them.",
+    name: "Senior buildings & care facilities",
+    serves: "Assisted living, senior housing, hospitals, and rehab centers arranging visits for residents who cannot get to a shop.",
     summary: "A calm groom at home, on the schedule a caregiver already keeps. One less trip out. The same careful finish as the shop.",
     image: programs.seniors.image,
     imageAlt: programs.seniors.imageAlt,
@@ -167,8 +172,8 @@ export const programCards = [
   },
   {
     href: programs.sensory.path,
-    name: "Sensory & special needs",
-    serves: "Autistic clients and anyone whose sensory or developmental need makes a shop floor too much, plus the family beside them.",
+    name: "Sensory-safe programs",
+    serves: "Support coordinators, schools, and agencies serving autistic and neurodivergent clients for whom a shop floor is too much.",
     summary: "A quiet, unhurried cut at home. Mike explains each step, keeps the room calm, and stops when the person has had enough.",
     image: programs.sensory.image,
     imageAlt: programs.sensory.imageAlt,
@@ -176,8 +181,8 @@ export const programCards = [
   },
   {
     href: programs.veterans.path,
-    name: "Veterans",
-    serves: "Veterans getting ready for an interview, a landlord, or a new room, usually through a VA or housing coordinator.",
+    name: "Veterans & National Guard",
+    serves: "Veteran groups, National Guard units, and VA or SSVF coordinators arranging grooming days for the people they serve.",
     summary: "A dignity cut before the next room he has to walk into. Coordinators can request one person or a short block.",
     image: programs.veterans.image,
     imageAlt: programs.veterans.imageAlt,
@@ -185,8 +190,8 @@ export const programCards = [
   },
   {
     href: programs.unhoused.path,
-    name: "Unhoused dignity",
-    serves: "Guests at shelters, food pantries, and behavioral health centers, and the neighbors who sponsor their chairs.",
+    name: "Shelters & Adopt-a-Box",
+    serves: "Shelters, food pantries, and behavioral health centers, with Adopt-a-Box and Sponsor a Cut covering the chairs.",
     summary: "The chair shows up where people already are. Guests sit if they want to. A sponsor can cover the block.",
     image: programs.unhoused.image,
     imageAlt: programs.unhoused.imageAlt,
@@ -194,21 +199,12 @@ export const programCards = [
   },
   {
     href: programs.youth.path,
-    name: "Youth mentorship",
-    serves: "Young people at schools and rec centers, and the staff who already know them.",
+    name: "Schools & youth",
+    serves: "Schools and rec centers arranging back-to-school or season-start days with the staff who know the young people.",
     summary: "Back-to-school and season-start cuts in the building. The mentorship is the chair: on time, explained, and respectful.",
     image: programs.youth.image,
     imageAlt: programs.youth.imageAlt,
     linkLabel: "See this program",
-  },
-  {
-    href: "/request",
-    name: "Partnerships",
-    serves: "Senior facilities, shelters, schools, VA groups, case managers, nonprofits, and event organizers.",
-    summary: "You bring the people and the room. Mike brings the chair. Tell us the building, and whether a sponsor is covering the visits.",
-    image: "/images/mike-work-04.webp",
-    imageAlt: "Curly top with blonde highlights and a tight taper, from Mike Webb Jr.’s portfolio.",
-    linkLabel: "Partner with us",
   },
 ] as const;
 

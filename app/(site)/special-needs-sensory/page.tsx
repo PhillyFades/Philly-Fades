@@ -6,7 +6,7 @@ const program = programs.sensory;
 
 export const metadata = pageMeta(
   "Sensory-safe haircuts in Philadelphia",
-  "Special needs mobile barber and sensory-safe haircuts in Philadelphia. Quiet clippers, visual schedules, patience-first visits at home, and adaptive barber services from Mike Webb Jr.",
+  "Sensory-safe barber visits at home for neurodivergent clients who cannot manage a barbershop. Quiet clippers, visual schedules, and a patience-first pace from Mike Webb Jr.",
   program.path,
 );
 

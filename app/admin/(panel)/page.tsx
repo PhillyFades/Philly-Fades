@@ -60,7 +60,7 @@ async function Dashboard() {
       <Warning message={data.warning} />
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          ["House calls", "New this week", data.counts.bookings, adminPath("/bookings")],
+          ["Visits", "New this week", data.counts.bookings, adminPath("/bookings")],
           ["Memberships", "New this week", data.counts.memberships, adminPath("/memberships")],
           ["Requests", "Events and programs", data.counts.requests, adminPath("/requests")],
         ].map(([label, hint, count, href]) => (

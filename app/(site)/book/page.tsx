@@ -1,6 +1,7 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { HouseCallForm } from "@/components/PublicForms";
-import { ComplianceNotice, Container, DispatchNote, Gold, PageHero } from "@/components/ui";
+import { ComplianceNotice, Container, Gold, PageHero } from "@/components/ui";
 import { site } from "@/content/site";
 import { isIntakeConfigured } from "@/lib/supabase";
 import { pageMeta } from "@/lib/seo";
@@ -25,51 +26,38 @@ export default function BookPage() {
           <div className="rounded-2xl border border-white/10 bg-card p-6 md:p-10">
             <HouseCallForm configured={isIntakeConfigured()} />
           </div>
-          <aside className="space-y-5">
-            <DispatchNote />
-            <div className="rounded-2xl border border-white/10 bg-card p-6">
-              <h2 className="font-display text-2xl leading-none">Price</h2>
-              <p className="mt-3 text-base leading-7 text-muted">
-                A single house call starts at {site.houseCallFrom}. Distance and time of day can add to that. Mike confirms the full price before the visit.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-card p-6">
-              <h2 className="font-display text-2xl leading-none">Cancellation</h2>
-              <p className="mt-3 text-base leading-7 text-muted">{site.cancellation}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-card p-6">
-              <h2 className="font-display text-2xl leading-none">What we store</h2>
-              <p className="mt-3 text-base leading-7 text-muted">
-                Name, service address and address type, the qualifying reason, the certification time, the visit date, and the optional veteran and disability answers. Together they form the dispatch log kept for State Board inspection. It is not a diagnosis, and this site never publishes it.{" "}
-                <Link href="/privacy" className="text-sun hover:underline">
-                  Privacy policy
-                </Link>
-              </p>
-            </div>
-            <nav className="rounded-2xl border border-white/10 bg-card p-6 text-sm leading-6" aria-label="Other ways to book">
-              <p className="font-medium text-white">Other ways to book</p>
-              <p className="mt-2 text-muted">
-                This form brings Mike to your address. To sit in a chair at the shop instead, book {site.dispatchShop} on its own booking page.
-              </p>
-              <ul className="mt-3 space-y-2">
+          <aside className="panel h-fit divide-y divide-white/10 rounded-2xl border border-white/10 lg:sticky lg:top-24">
+            <Fact title="Price">
+              A home visit starts at {site.houseCallFrom}. Distance and time of day can add to that, and Mike confirms the total before the visit.
+            </Fact>
+            <Fact title="Cancellation">{site.cancellation}</Fact>
+            <Fact title="Dispatch log">
+              The intake answers, the certification time, and the visit are stored as a dispatch record kept for State Board inspection. It is not a diagnosis, and it is never published.{" "}
+              <Link href="/privacy" className="text-sun hover:underline">
+                Privacy policy
+              </Link>
+            </Fact>
+            <nav className="p-6" aria-label="Other ways to book">
+              <h2 className="text-sm font-semibold text-white">Not the right form?</h2>
+              <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link href="/memberships/request" className="text-sun hover:underline">
-                    Monthly membership
+                  <Link href="/memberships" className="text-sun hover:underline">
+                    Recurring care plan for an eligible client
                   </Link>
                 </li>
                 <li>
                   <Link href="/request" className="text-sun hover:underline">
-                    Event or program visit
+                    Partnership or institutional visit
                   </Link>
                 </li>
                 <li>
                   <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
-                    In-shop chair at {site.dispatchShop}
+                    Can travel? Book a chair at {site.dispatchShop}
                   </a>
                 </li>
               </ul>
-              <p className="mt-4 text-muted">
-                {site.dispatchAddress}. Call or text{" "}
+              <p className="mt-4 text-sm leading-6 text-muted">
+                Questions: call or text{" "}
                 <a href={site.phoneHref} className="text-sun hover:underline">
                   {site.phone}
                 </a>{" "}
@@ -84,5 +72,14 @@ export default function BookPage() {
         </Container>
       </section>
     </>
+  );
+}
+
+function Fact({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="p-6">
+      <h2 className="text-sm font-semibold text-white">{title}</h2>
+      <p className="mt-2 text-sm leading-6 text-muted">{children}</p>
+    </section>
   );
 }

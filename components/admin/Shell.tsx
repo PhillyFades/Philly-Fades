@@ -17,8 +17,8 @@ const groups = [
   {
     label: "People",
     items: [
-      ["/bookings", "House calls"],
-      ["/memberships", "Memberships"],
+      ["/bookings", "Visits & dispatch log"],
+      ["/memberships", "Care plans"],
       ["/requests", "Requests"],
     ],
   },
@@ -39,8 +39,8 @@ export function AdminShell({ email, basePath, children }: { email: string; baseP
   const current = links.find((link) => (link.href === basePath ? pathname === basePath : pathname === link.href || pathname.startsWith(`${link.href}/`)));
 
   return (
-    <div className="admin-ui min-h-screen bg-[#f4f1ea] text-[#1c1915] lg:grid lg:grid-cols-[232px_1fr]">
-      <aside className={`${open ? "fixed inset-0 z-40 block overflow-y-auto" : "hidden"} bg-white lg:static lg:z-auto lg:block lg:overflow-visible lg:border-r lg:border-[#e4dfd6]`}>
+    <div className="admin-ui admin-canvas min-h-screen text-[#1c1915] lg:grid lg:grid-cols-[240px_1fr]">
+      <aside className={`${open ? "fixed inset-0 z-40 block overflow-y-auto" : "hidden"} admin-frost lg:sticky lg:top-0 lg:z-auto lg:block lg:h-screen lg:overflow-y-auto lg:border-r lg:border-white/60`}>
         <div className="flex items-start justify-between px-5 py-5">
           <div>
             <Wordmark stacked className="text-lg text-[#1c1915]" />
@@ -63,7 +63,7 @@ export function AdminShell({ email, basePath, children }: { email: string; baseP
                     href={href}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
-                    className={`block rounded-lg px-3 py-2 text-sm ${active ? "bg-[#1c1915] font-medium text-white" : "text-[#1c1915] hover:bg-[#f4f1ea]"}`}
+                    className={`block rounded-lg px-3 py-2 text-sm ${active ? "bg-[#1c1915] font-medium text-white shadow-sm" : "text-[#1c1915] hover:bg-white/70"}`}
                   >
                     {label}
                   </Link>
@@ -74,7 +74,7 @@ export function AdminShell({ email, basePath, children }: { email: string; baseP
         </nav>
       </aside>
       <div>
-        <header className="flex items-center justify-between gap-4 border-b border-[#e4dfd6] bg-[#f4f1ea] px-5 py-3">
+        <header className="admin-frost sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-white/60 px-5 py-3">
           <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm lg:hidden" onClick={() => setOpen(true)}>
             Menu
           </button>

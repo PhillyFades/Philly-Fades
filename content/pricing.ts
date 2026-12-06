@@ -67,7 +67,7 @@ export const feePlans = [
   })),
   {
     id: "single_house_call",
-    label: "Single house call · fee confirmed before the visit",
+    label: "Single home visit · from $100, total confirmed first",
     cents: null,
   },
 ];

@@ -5,8 +5,8 @@ import { pageMeta } from "@/lib/seo";
 const program = programs.youth;
 
 export const metadata = pageMeta(
-  "Youth mentorship haircuts",
-  "Back-to-school and rec center haircuts with Mike Webb Jr. in Philadelphia. Schools and youth programs can request a mentorship block from Philly Fades Buzz Boxx.",
+  "School and youth partnership days",
+  "Back-to-school and rec center barber days with Mike Webb Jr., arranged with schools and youth programs under an organizational agreement.",
   program.path,
 );
 

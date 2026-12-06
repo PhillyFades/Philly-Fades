@@ -82,8 +82,12 @@ export function Header() {
   }, []);
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition ${scrolled ? "glass border-b border-white/10" : "bg-transparent"}`}>
-      <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-4 px-5">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+      <div
+        className={`mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 rounded-full border px-3 pl-4 transition-colors duration-300 sm:pl-5 ${
+          scrolled ? "glass border-white/12 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.9)]" : "border-transparent bg-transparent"
+        }`}
+      >
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label={`${site.name} home`}>
           <Logo priority className="h-9 w-[4.5rem] shrink-0 sm:h-11 sm:w-[5.5rem]" />
           <Wordmark stacked className="text-[0.72rem] text-white sm:text-sm" />
@@ -113,7 +117,7 @@ export function Header() {
             </summary>
             <nav
               id="mobile-nav"
-              className="absolute right-0 top-14 z-50 w-[min(20rem,calc(100vw-2.5rem))] rounded-2xl border border-white/10 bg-ink px-5 py-6 shadow-2xl"
+              className="glass absolute right-0 top-14 z-50 w-[min(20rem,calc(100vw-2.5rem))] rounded-2xl border border-white/10 px-5 py-6 shadow-2xl"
               aria-label="Mobile"
             >
               <div className="flex flex-col gap-4">
