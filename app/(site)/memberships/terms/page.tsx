@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
   "Membership terms",
-  "Monthly price, renewal, and cancellation terms for Philly Fades Buzz Boxx house-call memberships.",
+  "Monthly price, renewal, and cancellation terms for Philly Fades Buzz Boxx home-visit memberships.",
   "/memberships/terms",
 );
 

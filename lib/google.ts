@@ -86,7 +86,7 @@ export function readGoogleEnv(env: Record<string, string | undefined> = process.
 
 export function googleDeskLabel(env: Record<string, string | undefined> = process.env) {
   if (readGoogleEnv(env)) {
-    return "Google Calendar and Gmail are attached. A house call or membership visit is placed on that calendar, and the client is emailed when the time is requested, confirmed, moved, or cancelled.";
+    return "Google Calendar and Gmail are attached. A home visit or membership visit is placed on that calendar, and the client is emailed when the time is requested, confirmed, moved, or cancelled.";
   }
   return "Google Calendar and Gmail are not visible to this deployment. Visits stay on this desk until GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN are set.";
 }
@@ -148,7 +148,7 @@ export function eventTimes(date: string, time: string) {
 export function eventBody(notice: VisitNotice) {
   const times = eventTimes(notice.date, notice.time);
   if (!times) return null;
-  const kind = notice.membership ? "Membership visit" : "House call";
+  const kind = notice.membership ? "Membership visit" : "Home visit";
   const lines = [kind, notice.plan, notice.phone, notice.email, `Status: ${notice.status}`].filter(Boolean);
   return {
     summary: `${kind} · ${headerSafe(notice.name)}`,
@@ -167,11 +167,11 @@ function whenLabel(notice: VisitNotice) {
 export function clientLetter(notice: VisitNotice, kind: MailKind) {
   const when = whenLabel(notice);
   const lead = {
-    requested: `We received your homebound visit request for ${when}. Mike reviews the eligibility intake and confirms the time and total before anyone is charged.`,
-    scheduled: `Your homebound visit is scheduled for ${when}.`,
-    confirmed: `Your homebound visit is confirmed for ${when}.`,
-    rescheduled: `Your homebound visit has moved to ${when}.`,
-    cancelled: `Your homebound visit on ${when} is cancelled.`,
+    requested: `We received your home visit request for ${when}. Mike reviews the eligibility intake and confirms the time and total before anyone is charged.`,
+    scheduled: `Your home visit is scheduled for ${when}.`,
+    confirmed: `Your home visit is confirmed for ${when}.`,
+    rescheduled: `Your home visit has moved to ${when}.`,
+    cancelled: `Your home visit on ${when} is cancelled.`,
   }[kind];
   const setup = kind === "cancelled" ? [] : ["Before the visit", sanitationNote, ""];
   return [

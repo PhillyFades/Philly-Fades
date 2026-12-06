@@ -17,28 +17,30 @@ export const memberships: MembershipTier[] = [
     id: "the-lineup",
     name: "The Lineup",
     priceMonthlyCents: 15000,
-    cuts: "1 house-call cut each month",
+    cuts: "1 home-visit cut each month",
     summary:
       "A standing monthly visit for one person who needs the chair to come to them.",
     perks: [
-      "One traveling cut, beard tidy, or lineup",
+      "One home-visit cut, beard tidy, or lineup",
       "Weekday priority windows before open booking",
       "Same barber, Mike Webb Jr., every visit",
       "24-hour reschedule courtesy",
+      "Unused cuts carry over",
     ],
   },
   {
     id: "the-rotation",
     name: "The Rotation",
     priceMonthlyCents: 27500,
-    cuts: "2 house-call cuts each month",
+    cuts: "2 home-visit cuts each month",
     summary:
       "The house plan. Two visits a month, beard and lineup included, plus room for one person in the household.",
     perks: [
-      "Two traveling cuts each month",
+      "Two home-visit cuts each month",
       "Beard and lineup at each visit",
       "One household add-on at the member visit rate",
       "Priority scheduling across all seven days",
+      "Unused cuts carry over",
     ],
     featured: true,
   },
@@ -46,15 +48,16 @@ export const memberships: MembershipTier[] = [
     id: "the-residence",
     name: "The Residence",
     priceMonthlyCents: 45000,
-    cuts: "4 house-call cuts each month",
+    cuts: "4 home-visit cuts each month",
     summary:
       "For a household that wants the chair on a rhythm. Four visits, first look at the calendar, and a quarterly event touch-up credit.",
     perks: [
-      "Four traveling cuts each month",
+      "Four home-visit cuts each month",
       "Beard, lineup, and hot-towel finish",
       "Two household add-ons",
       "First-look scheduling",
       "One event-day touch-up credit each quarter",
+      "Unused cuts carry over",
     ],
   },
 ];

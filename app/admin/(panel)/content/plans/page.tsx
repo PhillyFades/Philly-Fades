@@ -22,7 +22,7 @@ async function Plans() {
     <>
       <PageHeading
         title="Prices"
-        lede="Membership plans and the single house-call fee. Stripe price IDs stay empty until checkout is connected."
+        lede="Membership plans and the single home-visit fee. Stripe price IDs stay empty until checkout is connected."
         action={
           <EditDrawer title="New plan" trigger="+ New plan" tone="primary">
             <PlanForm />
@@ -33,8 +33,8 @@ async function Plans() {
       <RecordGrid>
         <RecordCard>
           <div className="flex items-start justify-between gap-2">
-            <h2 className="font-display text-xl leading-none">Single house call</h2>
-            <EditDrawer title="House-call fee">
+            <h2 className="font-display text-xl leading-none">Single home visit</h2>
+            <EditDrawer title="Home-visit fee">
               <AdminForm action={saveHouseCallFee}>
                 <AdminFields>
                   <AdminField label="Fee in dollars" name="house_call_fee" width="narrow" inputMode="decimal" defaultValue={fee == null ? "" : fee / 100} placeholder="Blank to confirm later" />

@@ -38,7 +38,7 @@ async function Settings() {
           <ReadOnlyField label="Instagram URL" value={row.instagram_url} wide />
           <ReadOnlyField label="In-shop chair" value={row.in_shop_label} />
           <ReadOnlyField label="In-shop link" value={row.in_shop_url} wide />
-          <ReadOnlyField label="House-call fee" value={fee == null ? "Confirmed before the visit" : formatDollars(fee)} />
+          <ReadOnlyField label="Home-visit fee" value={fee == null ? "Confirmed before the visit" : formatDollars(fee)} />
           <ReadOnlyField label="Stripe price ID" value={row.stripe_house_call_price_id || "Later"} />
         </ReadOnlyGrid>
       </RecordCard>
@@ -57,7 +57,7 @@ function SettingsForm({ row }: { row: SettingsRow }) {
         <AdminField label="In-shop label" name="in_shop_label" defaultValue={row.in_shop_label} span={3} />
         <AdminField label="In-shop link" name="in_shop_url" defaultValue={row.in_shop_url} span={3} />
         <AdminField
-          label="House-call fee"
+          label="Home-visit fee"
           name="house_call_fee"
           width="narrow"
           inputMode="decimal"

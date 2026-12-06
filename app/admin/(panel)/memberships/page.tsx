@@ -4,7 +4,7 @@ import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMemberships } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
-import { monthUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
+import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipsPage() {
   return (
@@ -31,14 +31,13 @@ async function Memberships() {
   });
   return (
     <>
-      <PageHeading title="Memberships" lede="Open a name to see the plan and the visits left this month." />
+      <PageHeading title="Care plans" lede="Open a name to see the plan and the visits left, including cuts carried over." />
       <Warning message={warning} />
       {rows.length ? null : <EmptyState>No memberships yet.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => {
           const linked = visitsForMember(row, stamps);
-          const allowed = visitsAllowed(row.tier_id, null, row.visits_per_month);
-          const used = monthUsage(linked, today).used;
+          const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
           return (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">

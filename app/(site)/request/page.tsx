@@ -13,7 +13,7 @@ export default function RequestPage() {
   return (
     <>
       <PageHero eyebrow="Events and programs" title={<>Tell us what you <Gold>need</Gold>.</>}>
-        Events and partner visits use this one form. House-call bookings and memberships stay on their own pages. Mike confirms the date, the crew, and the price after he reads this.
+        Events and partner visits use this one form. Home-visit bookings and memberships stay on their own pages. Mike confirms the date, the crew, and the price after he reads this.
       </PageHero>
       <section className="py-16">
         <Container>

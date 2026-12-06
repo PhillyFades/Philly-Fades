@@ -5,6 +5,7 @@ import {
   chooseMembership,
   conflictingHold,
   entryKind,
+  carryoverUsage,
   monthUsage,
   onCalendar,
   scheduleRefusal,
@@ -20,11 +21,11 @@ test("membership plans keep their monthly visit counts", () => {
   assert.equal(visitsAllowed("the-lineup"), 1);
   assert.equal(visitsAllowed("the-rotation"), 2);
   assert.equal(visitsAllowed("the-residence"), 4);
-  assert.equal(visitsAllowed("custom", "3 house calls"), 3);
-  assert.equal(visitsAllowed("the-lineup", "3 house calls", 5), 5);
+  assert.equal(visitsAllowed("custom", "3 home visits"), 3);
+  assert.equal(visitsAllowed("the-lineup", "3 home visits", 5), 5);
 });
 
-test("a house call holds one hour and stops at midnight", () => {
+test("a home visit holds one hour and stops at midnight", () => {
   assert.equal(addMinutes("13:00", 60), "14:00");
   assert.equal(addMinutes("23:30", 60), "24:00");
 });
@@ -105,7 +106,7 @@ test("membership visits count toward the current month and the calendar", () => 
   const linked = visitsForMember(member, visits);
   assert.deepEqual(linked.map((visit) => visit.id), ["v1", "v2", "old", "off"]);
   assert.deepEqual(monthUsage(linked, today), { month: "2026-12", used: 2 });
-  assert.match(usageSentence(1, 1, today), /1 of 1 visit used in December 2026\. 0 left\./);
+  assert.match(usageSentence(1, 1, today), /1 of 1 visit used in December 2026, including any carried over\. 0 left\./);
   assert.equal(onCalendar("requested"), true);
   assert.equal(onCalendar("completed"), false);
   assert.equal(entryKind({ membership_id: "m1", payment_method: "membership" }), "membership");
@@ -115,4 +116,16 @@ test("membership visits count toward the current month and the calendar", () => 
     start: "13:00",
     end: "14:00",
   });
+});
+
+test("unused cuts carry over to later months", () => {
+  const visits = [
+    { status: "completed", date: "2026-10-03" },
+    { status: "cancelled", date: "2026-11-02" },
+    { status: "scheduled", date: "2026-12-04" },
+  ];
+  // Two a month since October: 6 earned through December, 1 used before December.
+  assert.deepEqual(carryoverUsage(visits, "2026-12-20", 2), { used: 1, allowed: 5, carried: 3 });
+  assert.deepEqual(carryoverUsage([], "2026-12-20", 2), { used: 0, allowed: 2, carried: 0 });
+  assert.deepEqual(carryoverUsage([{ status: "completed", date: "2026-11-01" }, { status: "completed", date: "2026-11-09" }], "2026-12-01", 2), { used: 0, allowed: 2, carried: 0 });
 });

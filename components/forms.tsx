@@ -679,7 +679,7 @@ export function MembershipForm({
       <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4">
         <legend className="px-2 text-[11px] uppercase tracking-[0.2em] text-gold">First visit</legend>
         <p className="text-sm leading-6 text-muted">
-          This visit is held on the calendar and counts toward the plan. Later visits use the house-call form with this email.
+          This visit is held on the calendar and counts toward the plan. Later visits use the home-visit form with this email.
         </p>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Date" name="firstVisitDate" error={errors.firstVisitDate}>

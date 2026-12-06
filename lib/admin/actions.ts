@@ -13,7 +13,7 @@ import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
 import {
-  monthUsage,
+  carryoverUsage,
   onCalendar,
   scheduleRefusal,
   visitMoment,
@@ -216,8 +216,7 @@ export async function scheduleMembershipVisit(formData: FormData): Promise<Admin
   const member = await membershipRow(current, id);
   if (!member) return { ok: false, message: "That membership is not on file." };
   const linked = visitsForMember({ id: member.id, email: member.email }, await visitStamps(current));
-  const used = monthUsage(linked, date).used;
-  const allowed = visitsAllowed(member.tier_id, null, member.visits_per_month);
+  const { used, allowed } = carryoverUsage(linked, date, visitsAllowed(member.tier_id, null, member.visits_per_month));
   const refusal = await holdRefusal(current, {
     date,
     time,
@@ -314,7 +313,7 @@ async function membershipAllowance(current: AdminSession, bookingId: string, dat
   const member = members.find((item) => item.id === visit.membershipId) || members.find((item) => item.email.trim().toLowerCase() === visit.email.trim().toLowerCase());
   if (!member) return null;
   const linked = visitsForMember({ id: member.id, email: member.email }, stamps).filter((item) => item.id !== bookingId);
-  const used = monthUsage(linked, date).used;
+  const { used, allowed } = carryoverUsage(linked, date, visitsAllowed(member.tier_id, null, member.visits_per_month));
   return scheduleRefusal({
     date,
     time: "12:00",
@@ -325,7 +324,7 @@ async function membershipAllowance(current: AdminSession, bookingId: string, dat
       status: member.status,
       tierName: member.tier_name,
       used,
-      allowed: visitsAllowed(member.tier_id, null, member.visits_per_month),
+      allowed,
     },
   });
 }
@@ -431,7 +430,7 @@ export async function saveHouseCallFee(formData: FormData): Promise<AdminResult>
   const current = await session();
   const raw = text(formData, "house_call_fee", 12);
   const cents = raw ? Math.round(Number(raw) * 100) : null;
-  if (raw && !Number.isFinite(cents)) return { ok: false, message: "Enter the house-call fee in dollars." };
+  if (raw && !Number.isFinite(cents)) return { ok: false, message: "Enter the home-visit fee in dollars." };
   if (current.preview) return { ok: true, message: "Saved" };
   const { error } = await current.supabase!.from("site_settings").upsert({
     id: 1,
@@ -535,7 +534,7 @@ export async function saveSettings(formData: FormData): Promise<AdminResult> {
   const current = await session();
   const fee = text(formData, "house_call_fee", 12);
   const cents = fee ? Math.round(Number(fee) * 100) : null;
-  if (fee && !Number.isFinite(cents)) return { ok: false, message: "Enter the house-call fee in dollars." };
+  if (fee && !Number.isFinite(cents)) return { ok: false, message: "Enter the home-visit fee in dollars." };
   if (current.preview) return { ok: true, message: "Saved" };
   const { error } = await current.supabase!.from("site_settings").upsert({
     id: 1,

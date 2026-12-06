@@ -10,7 +10,7 @@ import { openMemberBilling, saveMembership, scheduleMembershipVisit } from "@/li
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
-import { monthUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
+import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -41,8 +41,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       };
     }),
   ).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
-  const allowed = visitsAllowed(row.tier_id, null, row.visits_per_month);
-  const used = monthUsage(linked, today).used;
+  const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
   return (
     <>
       <Link href={adminPath("/memberships")} className="text-xs text-sun hover:underline">
@@ -99,7 +98,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <section className="mt-8">
         <h2 className="font-display text-2xl leading-none">Visits</h2>
         <p className="mt-2 max-w-2xl text-sm leading-5 text-muted">
-          These house calls are on this membership and on the calendar. A cancelled visit does not use one of the monthly cuts.
+          These home visits are on this membership and on the calendar. A cancelled visit does not use one of the monthly cuts.
         </p>
         <ul className="mt-3 divide-y divide-white/10">
           {linked.length ? linked.map((visit) => (

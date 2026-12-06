@@ -10,7 +10,7 @@ export const site = {
   phone: "267-699-7633",
   phoneHref: "tel:+12676997633",
   email: "contact@phillyfadesbuzzboxx.com",
-  /** Starting price for a single house call. Distance and time of day can add to it. */
+  /** Starting price for a single home visit. Distance and time of day can add to it. */
   houseCallFrom: "$100",
   instagramUrl: "https://www.instagram.com/philly_fades_ig/",
   instagramHandle: "@philly_fades_ig",
