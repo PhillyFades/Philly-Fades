@@ -45,6 +45,7 @@ export async function loadDashboard(): Promise<{
   mustChangePassword: boolean;
   weekLabel: string;
   counts: { bookings: number; memberships: number; requests: number };
+  missingIntake: number;
   upcoming: { href: string; title: string; when: string; status: string }[];
   sample: boolean;
   warning: string | null;
@@ -60,6 +61,7 @@ export async function loadDashboard(): Promise<{
       mustChangePassword: session.mustChangePassword,
       weekLabel: formatRange(bounds.start, bounds.end),
       counts: { bookings: bookings.length, memberships: memberships.length, requests: requests.length },
+      missingIntake: missingIntake(sampleBookings()),
       upcoming: upcomingFrom(sampleBookings(), sampleRequests()),
       sample: false,
       warning: null,
@@ -84,6 +86,7 @@ export async function loadDashboard(): Promise<{
       memberships: ((memberships.data ?? []) as { created_at: string }[]).filter((row) => createdInWeek(row.created_at, bounds)).length,
       requests: requestRows.filter((row) => createdInWeek(row.created_at, bounds)).length,
     },
+    missingIntake: missingIntake(bookingRows),
     upcoming: upcomingFrom(bookingRows, requestRows),
     sample: bookingRows.some((row) => isSampleId(row.id)),
     warning,
@@ -99,6 +102,13 @@ function attachSlots(rows: RequestRow[], slots: SlotRecord[]): RequestRow[] {
       .filter((slot) => slot.inquiry_id === row.id)
       .map((slot) => ({ id: slot.id, slot_date: slot.slot_date, start_time: slot.start_time, end_time: slot.end_time })),
   })) as RequestRow[];
+}
+
+// Open visits with no recorded qualifying reason (booked before the intake existed).
+function missingIntake(rows: BookingRow[]) {
+  return rows.filter(
+    (row) => !["cancelled", "completed"].includes(row.status) && !(row as { qualifying_reason?: string | null }).qualifying_reason,
+  ).length;
 }
 
 function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {

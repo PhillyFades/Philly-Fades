@@ -105,6 +105,27 @@ export function monthUsage(visits: { status: string; date: string }[], today: st
   return { month, used };
 }
 
+function monthIndex(isoDate: string) {
+  const [year, month] = isoDate.split("-").map(Number);
+  return year * 12 + (month - 1);
+}
+
+/**
+ * Unused cuts carry over. The plan starts in the month of its first
+ * non-cancelled visit; each month since then adds the plan's monthly cuts,
+ * and every non-cancelled visit before the target month uses one.
+ */
+export function carryoverUsage(visits: { status: string; date: string }[], date: string, perMonth: number) {
+  const counted = visits.filter((visit) => visit.status !== "cancelled" && /^\d{4}-\d{2}/.test(visit.date));
+  const target = monthIndex(date);
+  const used = counted.filter((visit) => monthIndex(visit.date) === target).length;
+  const before = counted.filter((visit) => monthIndex(visit.date) < target);
+  if (!before.length) return { used, allowed: perMonth, carried: 0 };
+  const start = Math.min(...before.map((visit) => monthIndex(visit.date)));
+  const carried = Math.max(perMonth * (target - start) - before.length, 0);
+  return { used, allowed: perMonth + carried, carried };
+}
+
 export function monthLabel(today: string) {
   const [year, month] = today.split("-").map(Number);
   if (!year || !month) return today;
@@ -116,7 +137,7 @@ export function monthLabel(today: string) {
 export function usageSentence(used: number, allowed: number, today: string) {
   const left = Math.max(allowed - used, 0);
   const noun = allowed === 1 ? "visit" : "visits";
-  return `${used} of ${allowed} ${noun} used in ${monthLabel(today)}. ${left} left.`;
+  return `${used} of ${allowed} ${noun} used in ${monthLabel(today)}, including any carried over. ${left} left.`;
 }
 
 export function visitsForMember(

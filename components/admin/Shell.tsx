@@ -17,7 +17,7 @@ const groups = [
   {
     label: "People",
     items: [
-      ["/bookings", "Visits & dispatch log"],
+      ["/bookings", "Home visits"],
       ["/memberships", "Care plans"],
       ["/requests", "Requests"],
     ],

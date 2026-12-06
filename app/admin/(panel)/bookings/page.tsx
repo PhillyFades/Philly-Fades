@@ -23,7 +23,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
   return (
     <>
       <PageHeading
-        title="Visits & dispatch log"
+        title="Home visits"
         lede="Open a name to see the visit and its dispatch log. Filter when the list is longer than this week."
         action={
           <a href={adminPath("/dispatch-log")} className="inline-flex h-9 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-sm font-medium text-[#1c1915] hover:bg-[#faf8f4]">
@@ -56,7 +56,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
           Show
         </button>
       </form>
-      {rows.length ? null : <EmptyState>No house calls match this filter.</EmptyState>}
+      {rows.length ? null : <EmptyState>No home visits match this filter.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => {
           const when = visitWhen(row);

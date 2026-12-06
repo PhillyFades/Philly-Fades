@@ -20,10 +20,13 @@ export function AddressFields({
   const [state, setState] = useState("PA");
   const [zip, setZip] = useState("");
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
   const skipLookup = useRef(false);
+  const open = openState && line1.trim().length >= 3 && suggestions.length > 0;
 
-  useEffect(() => {
+  const [lastReset, setLastReset] = useState(resetKey);
+  if (lastReset !== resetKey) {
+    setLastReset(resetKey);
     setLine1("");
     setLine2("");
     setCity("");
@@ -31,7 +34,7 @@ export function AddressFields({
     setZip("");
     setSuggestions([]);
     setOpen(false);
-  }, [resetKey]);
+  }
 
   useEffect(() => {
     if (skipLookup.current) {
@@ -39,11 +42,7 @@ export function AddressFields({
       return;
     }
     const query = line1.trim();
-    if (query.length < 3) {
-      setSuggestions([]);
-      setOpen(false);
-      return;
-    }
+    if (query.length < 3) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       suggestAddresses(query)

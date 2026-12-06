@@ -17,8 +17,10 @@ export type AdminSession = {
 };
 
 export async function requireAdmin(): Promise<AdminSession> {
+  // Admin screens are always per-request. Marking that first keeps later
+  // clock reads (week bounds, "today") out of the prerender pass.
+  await connection();
   if (adminPreviewEnabled()) {
-    await connection();
     return {
       preview: true,
       email: "michaelwwebb2292@gmail.com",

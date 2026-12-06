@@ -4,7 +4,7 @@ import { loadDesk } from "@/lib/holds";
 import { missingColumnName } from "@/lib/rows";
 import {
   chooseMembership,
-  monthUsage,
+  carryoverUsage,
   scheduleRefusal,
   visitsAllowed,
   visitsForMember,
@@ -143,8 +143,10 @@ export async function prepareMembershipVisit(input: {
   }
 
   const member = choice.kind === "use" ? choice.member : null;
-  const used = member ? monthUsage(visitsForMember(member, desk.visits), input.date).used : 0;
-  const visits = member ? visitsAllowed(member.tierId, input.tier.cuts, member.visitsPerMonth) : allowed;
+  const perMonth = member ? visitsAllowed(member.tierId, input.tier.cuts, member.visitsPerMonth) : allowed;
+  const usage = member ? carryoverUsage(visitsForMember(member, desk.visits), input.date, perMonth) : { used: 0, allowed: perMonth };
+  const used = usage.used;
+  const visits = usage.allowed;
   const refusal = scheduleRefusal({
     date: input.date,
     time: input.time,

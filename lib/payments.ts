@@ -15,7 +15,7 @@ export type CheckoutResult = { mode: "request"; url: null } | { mode: "stripe"; 
 
 /**
  * Opens Stripe Checkout for a membership the person already accepted.
- * Invoice, voucher, and unpriced house calls stay on the request path.
+ * Invoice, voucher, and unpriced home visits stay on the request path.
  * A missing Stripe key or a missing consent check does not charge anyone.
  */
 export async function startCheckout(request: CheckoutRequest): Promise<CheckoutResult> {

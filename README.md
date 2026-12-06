@@ -1,6 +1,6 @@
 # Philly Fades Buzz Boxx
 
-Premium traveling-barber site for **Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx**, led by Mike Webb Jr. House calls and memberships are the product. Community and corporate events are next. Every house call is dispatched from **Barbers on Broad, 1220 N Broad St Ste 3, Philadelphia, PA 19121**.
+Premium traveling-barber site for **Philly Fades Haircuts LLC d/b/a Philly Fades Buzz Boxx**, led by Mike Webb Jr. Home visits and memberships are the product. Community and corporate events are next. Every home visit is dispatched from **Barbers on Broad, 1220 N Broad St Ste 3, Philadelphia, PA 19121**.
 
 Next.js (App Router) and Tailwind CSS. Deploy on Vercel with no extra config. Supabase stores bookings (the dispatch log), membership signups, event inquiries, community referrals, and institutional vendor intake. Stripe is not connected.
 
@@ -30,7 +30,7 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 
 There are no Stripe keys. Do not add them until `lib/payments.ts` is implemented.
 
-A house call or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, when the three Google OAuth values are set. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
+A home visit or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, when the three Google OAuth values are set. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
 
 ## Apply the database migration
 
@@ -48,8 +48,8 @@ RLS is on for every intake table. `anon` and `authenticated` can insert and cann
 
 ### Tables
 
-- `bookings` — house-call requests and the dispatch log (client, date and time, address, demographic category, fee/plan, status).
-- `membership_signups` — recurring house-call plans, stored as `pending_payment`.
+- `bookings` — home-visit requests and the dispatch log (client, date and time, address, demographic category, fee/plan, status).
+- `membership_signups` — recurring home-visit plans, stored as `pending_payment`.
 - `event_inquiries` — community, corporate, and private event requests.
 - `community_referrals` — program intake, including Sponsor a Cut, shelter, school, caregiver, and veteran requests.
 - `vendor_intakes` — foundations, agencies, and other institutional partners.
@@ -68,7 +68,7 @@ Import the repo. Framework preset is Next.js. Add the env vars above to Producti
 
 ## Membership billing
 
-A membership is a monthly Stripe subscription. The person has to check the renewal terms before checkout. Stripe Checkout collects the card. The site does not store the card number. Invoice, voucher, and single house calls are not sent to Stripe.
+A membership is a monthly Stripe subscription. The person has to check the renewal terms before checkout. Stripe Checkout collects the card. The site does not store the card number. Invoice, voucher, and single home visits are not sent to Stripe.
 
 Set `STRIPE_RESTRICTED_KEY` and `STRIPE_WEBHOOK_SECRET`, then apply `supabase/migrations/20261201143000_stripe_memberships.sql`. Point the webhook at `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.dispute.created`, `charge.refunded`, and `radar.early_fraud_warning.created`. Turn on the Stripe customer portal so `/memberships/billing` can cancel a plan.
 
@@ -76,7 +76,7 @@ A paid subscription is `active`. A failed payment, dispute, or fraud warning pau
 
 ## Still to confirm
 
-Membership prices in `content/pricing.ts` are the rates shown on the site. Confirm them with the client before treating them as final. Event dates are not priced on the site; Mike prices them after an inquiry. The public phone, email, and the from-$100 house-call price live in `content/site.ts`. The default canonical host is `https://phillyfadesbuzzboxx.com` unless `NEXT_PUBLIC_SITE_URL` is set. The PDFs in `public/docs/` are stand-ins.
+Membership prices in `content/pricing.ts` are the rates shown on the site. Confirm them with the client before treating them as final. Event dates are not priced on the site; Mike prices them after an inquiry. The public phone, email, and the from-$100 home-visit price live in `content/site.ts`. The default canonical host is `https://phillyfadesbuzzboxx.com` unless `NEXT_PUBLIC_SITE_URL` is set. The PDFs in `public/docs/` are stand-ins.
 
 ## Scripts
 

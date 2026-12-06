@@ -234,7 +234,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
       tier_id: membershipPlan.id,
       tier_name: membershipPlan.name,
       price_cents: membershipPlan.priceCents,
-      household_notes: ["Opened from a house-call request.", parsed.value.notes].filter(Boolean).join("\n\n"),
+      household_notes: ["Opened from a home-visit request.", parsed.value.notes].filter(Boolean).join("\n\n"),
       status: "pending_payment",
       eligibility_confirmed: true,
       eligibility_basis: eligibilityAttestation,
@@ -290,7 +290,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     kind: "booking",
     referenceId: stored.id,
     amountCents: plan?.cents ?? null,
-    description: plan?.label ?? "House call",
+    description: plan?.label ?? "Home visit",
     customerEmail: parsed.value.clientEmail,
   });
 

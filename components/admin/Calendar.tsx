@@ -99,7 +99,7 @@ export function CalendarBoard({
         </div>
       </div>
       <div className="mb-3 flex flex-wrap gap-3 text-xs">
-        <Legend swatch="bg-[#c5922a]" label="House call" />
+        <Legend swatch="bg-[#c5922a]" label="Home visit" />
         <Legend swatch="bg-[#8a5a12]" label="Membership" />
         <Legend swatch="bg-[#1e3a5f]" label="Event" />
         <Legend swatch="bg-[#e7d7a8]" label="Closed" />
