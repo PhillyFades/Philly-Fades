@@ -27,6 +27,9 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 | `GOOGLE_REFRESH_TOKEN` | Server only. Scopes `calendar.events` and `gmail.send`. |
 | `GOOGLE_CALENDAR_ID` | Calendar that receives visits. Defaults to `primary`. |
 | `DESK_NOTIFY_EMAIL` | Where the desk copy of a visit email goes. |
+| `TWILIO_ACCOUNT_SID` | Twilio account for visit texts. |
+| `TWILIO_AUTH_TOKEN` | Server only. Paired with the account SID. |
+| `TWILIO_FROM_NUMBER` | Sending number in E.164 (`+1...`). Or set `TWILIO_MESSAGING_SERVICE_SID` instead. |
 
 There are no Stripe keys. Do not add them until `lib/payments.ts` is implemented.
 
