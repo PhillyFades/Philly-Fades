@@ -8,7 +8,12 @@ import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
 import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
+import { addressColumns, formatAddress, stateCode } from "@/lib/address";
+import { startMembershipCheckout } from "@/lib/billing";
+import { getPublicCatalog } from "@/lib/cms";
+import { addressTypes, demographicForReason, dispatchRecord, qualifyingReasons, type AddressType, type QualifyingReason } from "@/content/compliance";
 import { insertFlexible, saveGoogleEvent } from "@/lib/connect";
+import { sendSms } from "@/lib/sms";
 import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
@@ -24,7 +29,7 @@ import {
 } from "@/lib/schedule";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
-export type AdminResult = { ok: boolean; message: string; href?: string };
+export type AdminResult = { ok: boolean; message: string; href?: string; link?: string };
 
 const bookingStatuses = new Set(["new", "confirmed", "scheduled", "completed", "cancelled", "pending_payment", "requested", "dispatched"]);
 const membershipStatuses = new Set(["pending", "active", "paused", "cancelled", "pending_payment", "requested"]);
@@ -279,6 +284,158 @@ export async function scheduleMembershipVisit(formData: FormData): Promise<Admin
     ? "Visit saved. Apply the membership migration so it stays on this plan."
     : "Visit added to the calendar.";
   return { ok: true, message: `${linkedNote}${googleAdminNote(google)}` };
+}
+
+// Client details shared by the new booking and new care plan forms.
+function clientInput(formData: FormData) {
+  const reason = text(formData, "qualifying_reason", 40) as QualifyingReason;
+  const addressType = text(formData, "service_address_type", 40) as AddressType;
+  const address = {
+    addressLine1: text(formData, "address_line1", 200),
+    addressLine2: text(formData, "address_line2", 200),
+    city: text(formData, "city", 100),
+    state: stateCode(text(formData, "state", 40)) || "",
+    zip: text(formData, "zip", 10),
+  };
+  const value = {
+    name: text(formData, "client_name", 200),
+    phone: text(formData, "client_phone", 40),
+    email: text(formData, "client_email", 200).toLowerCase(),
+    county: text(formData, "service_county", 40),
+    reason,
+    addressType,
+    address,
+    notes: text(formData, "notes"),
+  };
+  let error = "";
+  if (!value.name) error = "Add the client's name.";
+  else if (!value.phone && !value.email) error = "Add a phone number or an email.";
+  else if (value.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.email)) error = "Check the email.";
+  else if (!address.addressLine1 || !address.city || !address.state || !/^\d{5}(-\d{4})?$/.test(address.zip)) error = "Add the full address with a 5-digit ZIP.";
+  else if (!(site.counties as readonly string[]).includes(value.county)) error = "Choose the county.";
+  else if (!qualifyingReasons.some((item) => item.id === reason)) error = "Choose why they need a home visit.";
+  else if (!addressTypes.some((item) => item.id === addressType)) error = "Choose the kind of address.";
+  return { value, error };
+}
+
+export async function createBooking(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const { value: client, error } = clientInput(formData);
+  if (error) return { ok: false, message: error };
+  const date = text(formData, "visit_date", 10);
+  const time = text(formData, "visit_time", 8).slice(0, 5);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return { ok: false, message: "Set the date and the time." };
+  const payment = text(formData, "payment_method", 20);
+  if (!["pending_card", "invoice", "voucher"].includes(payment)) return { ok: false, message: "Choose how they pay." };
+  const refusal = await holdRefusal(current, { date, time });
+  if (refusal) return { ok: false, message: refusal };
+  if (current.preview) return { ok: true, message: "That time is open. Preview does not save visits." };
+  const fee = (await getPublicCatalog()).feeChoices.find((item) => item.id === "single_house_call");
+  const row = {
+    client_name: client.name,
+    client_phone: client.phone || null,
+    client_email: client.email || null,
+    requested_date: date,
+    requested_time: time,
+    scheduled_date: date,
+    scheduled_time: time,
+    service_address: formatAddress(client.address),
+    ...addressColumns(client.address),
+    service_county: client.county,
+    demographic_category: demographicForReason(client.reason),
+    fee_plan: fee?.label ?? "Single home visit",
+    fee_cents: fee?.cents ?? null,
+    status: "scheduled",
+    eligibility_confirmed: true,
+    eligibility_basis: eligibilityAttestation,
+    booking_on_behalf: false,
+    payment_method: payment,
+    notes: ["Added by Mike from the admin.", client.notes].filter(Boolean).join("\n\n"),
+    dispatched_from: `${site.dispatchShop}, ${site.dispatchAddress}`,
+    barber_name: site.barber,
+    ...dispatchRecord(client.reason, client.addressType),
+  };
+  const saved = await insertFlexible(current.supabase!, "bookings", row);
+  if (!saved.ok) return { ok: false, message: saved.error };
+  const google = await syncVisit(noticeFromBooking({ ...row, id: saved.id, membership_id: null }));
+  await saveGoogleEvent(current.supabase!, saved.id, google);
+  revalidatePath("/admin");
+  revalidatePath("/admin/calendar");
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin/clients");
+  return { ok: true, message: `Visit added to the calendar.${googleAdminNote(google)}`, href: adminPath(`/bookings/${saved.id}`) };
+}
+
+export async function createMembership(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const { value: client, error } = clientInput(formData);
+  if (error) return { ok: false, message: error };
+  if (!client.email) return { ok: false, message: "Add an email. Stripe needs it for the monthly receipts." };
+  const plan = (await getPublicCatalog()).plans.find((item) => item.id === text(formData, "tier_id", 80));
+  if (!plan) return { ok: false, message: "Choose a care plan." };
+  if (current.preview) return { ok: true, message: "Preview does not save care plans." };
+  const { data: existing } = await current.supabase!
+    .from("membership_signups")
+    .select("id")
+    .ilike("email", client.email)
+    .neq("status", "cancelled")
+    .limit(1);
+  if (existing?.length) return { ok: false, message: "This email already has a care plan. Open it from Care plans." };
+  const saved = await insertFlexible(current.supabase!, "membership_signups", {
+    full_name: client.name,
+    email: client.email,
+    phone: client.phone,
+    service_address: formatAddress(client.address),
+    ...addressColumns(client.address),
+    service_county: client.county,
+    tier_id: plan.id,
+    tier_name: plan.name,
+    price_cents: plan.priceCents,
+    household_notes: ["Added by Mike from the admin.", client.notes].filter(Boolean).join("\n\n"),
+    status: "pending_payment",
+    eligibility_confirmed: true,
+    eligibility_basis: eligibilityAttestation,
+    demographic_category: demographicForReason(client.reason),
+    service_location: "home",
+    qualifying_reason: client.reason,
+    service_address_type: client.addressType,
+    visits_per_month: visitsAllowed(plan.id, plan.cuts),
+  });
+  if (!saved.ok) return { ok: false, message: saved.error };
+  revalidatePath("/admin/memberships");
+  revalidatePath("/admin/clients");
+  const sent = await paymentLink(saved.id, { name: client.name, email: client.email, phone: client.phone, planId: plan.id, priceCents: plan.priceCents });
+  return { ...sent, ok: true, message: `Care plan saved. ${sent.message}`, href: sent.link ? undefined : adminPath(`/memberships/${saved.id}`) };
+}
+
+export async function sendPaymentLink(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const member = await membershipRow(current, text(formData, "id", 80));
+  if (!member) return { ok: false, message: "That membership is not on file." };
+  if (current.preview) return { ok: false, message: "Preview cannot open Stripe." };
+  return paymentLink(member.id, { name: member.full_name, email: member.email, phone: member.phone, planId: member.tier_id, priceCents: member.price_cents });
+}
+
+// The client accepts the monthly terms on Stripe's page (shown above the Subscribe button), so the admin never charges a card.
+async function paymentLink(membershipId: string, member: { name: string; email: string; phone: string; planId: string; priceCents: number }) {
+  const url = await startMembershipCheckout({
+    membershipId,
+    planId: member.planId,
+    email: member.email,
+    name: member.name,
+    amountCents: member.priceCents,
+    consent: true,
+  }).catch((error) => {
+    console.error("Stripe checkout failed", error instanceof Error ? error.message : error);
+    return null;
+  });
+  if (!url) return { ok: false, message: "Stripe could not make a payment link. Check that Stripe is connected and the plan price matches." };
+  const texted = await sendSms(member.phone, `${site.name}: here is the link to start your care plan. Review the monthly terms and pay here: ${url} The link works for 24 hours. Questions: ${site.phone}. Reply STOP to opt out.`);
+  return {
+    ok: true,
+    message: texted ? "Payment link texted to the client. It works for 24 hours." : "Copy the payment link below and send it to the client. It works for 24 hours.",
+    link: url,
+  };
 }
 
 async function holdRefusal(

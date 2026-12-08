@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
+import { NewBookingDrawer } from "@/components/admin/NewRecords";
 import { ServiceLegend, VisitCard } from "@/components/admin/VisitCard";
 import { newYorkToday } from "@/lib/admin/dates";
 import { EmptyState, Warning } from "@/components/admin/ui";
@@ -34,9 +35,12 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         title="Home visits"
         lede="Upcoming visits first. Tap the date for the visit and its dispatch log, the name for the client profile, and the address for directions."
         action={
+          <div className="flex flex-wrap items-center gap-2">
+          <NewBookingDrawer />
           <a href={adminPath("/dispatch-log")} className="inline-flex h-9 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-sm font-medium text-[#1c1915] hover:bg-[#faf8f4]">
             Download dispatch log
           </a>
+          </div>
         }
       />
       <Warning message={warning} />

@@ -118,6 +118,7 @@ The rules:
 - **`PageHeading`, `StatusBadge`, `EmptyState`, `Warning`, `Notice`, `DataTable`** (`ui.tsx`).
 - **`RecordCard`, `RecordGrid`, `ReadOnlyField`, `AdminField`, `Badge`** (`fields.tsx`).
 - **`EditDrawer`** (`drawer.tsx`): every edit happens in a side drawer, so pages stay read-first.
+- **`NewBookingDrawer`, `NewMembershipDrawer`** (`NewRecords.tsx`): the "New booking" and "New care plan" drawers on Home visits, Care plans and Clients. A new care plan never charges a card. It gives a Stripe link (shown in the form, and texted when there is a phone) that the client pays themselves.
 - **`VisitCard`** (`VisitCard.tsx`) shows information in this order, top to bottom:
   1. service type chip and status
   2. date and time, which links to the visit
