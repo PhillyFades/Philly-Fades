@@ -74,8 +74,8 @@ select,
 textarea {
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(8 8 9 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.07);
   color: #f5f3ee;
   padding: 0.8rem 0.9rem;
   font: inherit;
@@ -284,9 +284,23 @@ textarea[aria-invalid="true"] {
   background: rgb(255 255 255 / 0.1);
 }
 
+/* Public forms sit on a near-solid surface so the backdrop photo never shows through the fields. */
+.form-surface {
+  background: rgb(22 22 24 / 0.94);
+}
+
+.form-surface .text-muted {
+  color: #c9c6bf;
+}
+
+select option {
+  background: #161618;
+  color: #f5f3ee;
+}
+
 .step-label {
   margin-bottom: 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;

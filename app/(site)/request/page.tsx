@@ -17,7 +17,7 @@ export default function RequestPage() {
       </PageHero>
       <section className="py-16">
         <Container>
-          <div className="rounded-2xl border border-white/10 bg-card p-6 md:p-10">
+          <div className="form-surface rounded-2xl border border-white/15 p-6 md:p-10">
             <VisitRequestForm configured={isIntakeConfigured()} />
           </div>
         </Container>

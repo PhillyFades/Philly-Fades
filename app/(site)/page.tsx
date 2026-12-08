@@ -1,14 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button, Container, Eyebrow, Gold } from "@/components/ui";
-import {
-  complianceStatement,
-  complianceTitle,
-  eligibilityStatement,
-  qualifyingReasons,
-  servedGroups,
-} from "@/content/compliance";
-import { communityLinks, howItWorks, site, van } from "@/content/site";
+import { MembershipGrid } from "@/components/Offers";
+import { servedGroups } from "@/content/compliance";
+import { communityLinks, site, van } from "@/content/site";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
@@ -20,20 +15,19 @@ export const metadata = pageMeta(
 
 export default async function HomePage() {
   const catalog = await getPublicCatalog();
+  const plans = catalog.plans.map((plan) => ({
+    id: plan.id,
+    name: plan.name,
+    priceMonthlyCents: plan.priceCents,
+    cuts: plan.cuts,
+    summary: plan.summary,
+    perks: plan.features,
+    featured: plan.featured,
+  }));
   return (
     <>
       <section className="relative overflow-hidden">
-        <Image
-          src={van.src}
-          alt=""
-          fill
-          priority
-          unoptimized
-          className="object-cover object-[38%_center] opacity-45"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/75 to-ink" />
-        <Container className="relative grid gap-10 pb-20 pt-36 md:pt-44 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+        <Container className="relative grid gap-10 pb-20 pt-36 md:pt-44 lg:grid-cols-[1fr_1fr] lg:items-center">
           <div>
             <Eyebrow>Licensed homebound barber service · Philadelphia</Eyebrow>
             <h1 className="mt-5 font-display text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.98] tracking-[-0.02em]">
@@ -47,14 +41,15 @@ export default async function HomePage() {
               </Button>
             </div>
           </div>
-          <aside className="panel rounded-3xl border border-white/12 p-6 md:p-8" aria-labelledby="hero-compliance">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Before you book</p>
-            <h2 id="hero-compliance" className="mt-3 font-display text-2xl leading-tight">
-              {complianceTitle}
-            </h2>
-            <p className="mt-4 text-[0.95rem] leading-7 text-white/80">{complianceStatement()}</p>
-            <p className="mt-3 text-[0.95rem] leading-7 text-white/65">{eligibilityStatement}</p>
-          </aside>
+          <Image
+            src={van.src}
+            alt={van.alt}
+            width={van.width}
+            height={van.height}
+            priority
+            className="h-auto w-full"
+            sizes="(min-width: 1024px) 45vw, 100vw"
+          />
         </Container>
       </section>
 
@@ -86,44 +81,24 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 md:py-24">
+      <section className="border-t border-white/10 py-20 md:py-24">
         <Container>
-          <div className="panel overflow-hidden rounded-3xl border border-white/10">
-            <div className="grid lg:grid-cols-[1fr_1fr]">
-              <div className="p-7 md:p-10">
-                <Eyebrow>How a visit is dispatched</Eyebrow>
-                <h2 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] leading-[1.05]">
-                  Screened, logged, then sent.
-                </h2>
-                <ol className="mt-8 space-y-7">
-                  {howItWorks.map((item) => (
-                    <li key={item.step} className="grid grid-cols-[2.5rem_1fr] gap-4">
-                      <span className="pt-0.5 font-mono text-xs text-gold">{item.step}</span>
-                      <div>
-                        <h3 className="font-medium text-white">{item.title}</h3>
-                        <p className="mt-1.5 text-[0.95rem] leading-7 text-white/65">{item.body}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div className="border-t border-white/10 p-7 md:p-10 lg:border-l lg:border-t-0">
-                <p className="text-sm font-medium text-white">The intake asks for one qualifying reason</p>
-                <ul className="mt-5 space-y-2.5">
-                  {qualifyingReasons.map((reason) => (
-                    <li key={reason.id} className="rounded-xl border border-white/10 px-4 py-3 text-[0.95rem] text-white/85">
-                      {reason.label}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 text-sm leading-6 text-white/60">
-                  Home visits start at {site.houseCallFrom}. Distance and time of day can add to the total, which is confirmed before the visit. {site.cancellation}
-                </p>
-                <div className="mt-6">
-                  <Button href="/book">Start the intake</Button>
-                </div>
-              </div>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <Eyebrow>Memberships</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(1.9rem,3.8vw,2.9rem)] leading-[1.05]">
+                Monthly care plans for <Gold>regular</Gold> visits.
+              </h2>
+              <p className="mt-4 max-w-xl text-base leading-7 text-white/65">
+                For eligible clients who need a barber on a schedule. Plans renew monthly until you cancel, and unused cuts carry over.
+              </p>
             </div>
+            <Button href="/memberships" variant="ghost">
+              Compare memberships
+            </Button>
+          </div>
+          <div className="mt-10">
+            <MembershipGrid plans={plans} />
           </div>
         </Container>
       </section>

@@ -40,17 +40,7 @@ export default async function EventsPage({
         <EventsQueryRedirect searchParams={searchParams} />
       </Suspense>
       <EventsHashRedirect />
-      <section className="relative flex min-h-[78svh] items-end overflow-hidden">
-        <Image
-          src={van.src}
-          alt={van.alt}
-          fill
-          priority
-          unoptimized
-          className="object-cover object-[38%_center]"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/40" />
+      <section className="relative overflow-hidden">
         <Container className="relative pb-16 pt-36">
           <Eyebrow>Community &amp; Institutional Partnerships · Events</Eyebrow>
           <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,5.5vw,4.4rem)] leading-[1] tracking-[-0.02em]">
@@ -128,15 +118,8 @@ export default async function EventsPage({
 
       <section className="border-y border-white/10">
         <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="relative min-h-[320px] lg:min-h-[560px]">
-            <Image
-              src={van.src}
-              alt={van.alt}
-              fill
-              unoptimized
-              className="object-cover object-[38%_center]"
-              sizes="(min-width: 1024px) 55vw, 100vw"
-            />
+          <div className="flex items-center px-5 py-12 lg:px-10">
+            <Image src={van.src} alt={van.alt} width={van.width} height={van.height} className="h-auto w-full" sizes="(min-width: 1024px) 50vw, 100vw" />
           </div>
           <div className="panel px-5 py-16 lg:px-10">
             <Eyebrow>Where the van can go</Eyebrow>

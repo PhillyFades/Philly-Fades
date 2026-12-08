@@ -58,11 +58,20 @@ export const referrerRoles = [
   { id: "other", label: "Other partner" },
 ] as const;
 
-export const van = {
+// Full photo with the skyline. Used for link previews, where a transparent image would look broken.
+export const vanPhoto = {
   src: "/images/mobile-van.jpg",
   alt: "Philly Fades Buzz Boxx mobile barber van with the side door open, parked by the Ben Franklin Bridge and the Philadelphia skyline at sunset",
   width: 1024,
   height: 682,
+} as const;
+
+// The van cut out of that photo, on a transparent background. Used on the site pages.
+export const van = {
+  src: "/images/van-cutout.webp",
+  alt: "Philly Fades Buzz Boxx mobile barber van with the side door open, showing the barber chair inside",
+  width: 918,
+  height: 502,
 } as const;
 
 // Same wording as attestationText in content/compliance.ts.
@@ -71,6 +80,7 @@ export const eligibilityAttestation =
 
 export const nav = [
   { href: "/services", label: "Who we serve" },
+  { href: "/memberships", label: "Memberships" },
   { href: "/programs", label: "Partnerships" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
@@ -92,27 +102,4 @@ export const communityLinks = [
   { href: "/unhoused-dignity", label: "Shelters & dignity days" },
   { href: "/youth-mentorship", label: "Schools & youth" },
   { href: "/request?type=unhoused&detail=sponsor", label: "Adopt-a-Box & sponsorships" },
-] as const;
-
-export const howItWorks = [
-  {
-    step: "01",
-    title: "Complete the intake",
-    body: "The client or a caregiver chooses the qualifying reason and the service address type, then signs the certification. The calendar opens only after that.",
-  },
-  {
-    step: "02",
-    title: "Mike reviews it",
-    body: `He checks that an out-of-shop visit fits, then confirms the arrival window and the total. Home visits start at ${site.houseCallFrom}; distance and time of day can add to it.`,
-  },
-  {
-    step: "03",
-    title: "The dispatch is logged",
-    body: "Every confirmed visit gets a timestamped record: client, service address, eligibility category, and the licensed barber assigned.",
-  },
-  {
-    step: "04",
-    title: "A clean, closed setup",
-    body: "The barber arrives with a closed, sanitized kit and needs a clean workspace and, if possible, a standard outlet.",
-  },
 ] as const;

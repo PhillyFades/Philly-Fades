@@ -83,6 +83,7 @@ Frosted glass only works if something real sits behind it. Both surfaces use a f
 | `.site-backdrop` | Public, behind everything | `mike-work-02.webp`, covered by an ink gradient from 86% to 98% |
 | `.panel` | Public feature panels | `rgb(30 30 32 / .55)`, `blur(20px) saturate(140%)`, inset top highlight, soft drop shadow |
 | `.bg-card` | Public cards | Same blur as `.panel`, with only the inset highlight |
+| `.form-surface` | Public intake and request forms | `rgb(22 22 24 / .94)`, almost solid so the backdrop photo never shows behind the fields. Muted text inside it is lifted to `#c9c6bf`. Inputs use a `white/7` fill with a `white/28` border |
 | `.glass` | Header, ghost buttons | `rgb(14 14 15 / .62)`, `blur(22px) saturate(150%)` |
 | `.admin-canvas` | Admin, behind everything | The same photo, covered by a canvas gradient from 90% to 96% |
 | `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .55)`, `blur(24px) saturate(170%)` |
@@ -104,7 +105,8 @@ The rules:
 - **`Button`:** `solid` (sun fill, ink text, lighter sun on hover) or `ghost` (glass, white border that turns gold on hover). Always a pill. Focus shows a 2px sun ring.
 - **`Card`:** frosted `bg-card`, hairline border, and a gold border on hover (`.lift`). Motion is turned off for reduced-motion users.
 - **`Eyebrow`, `IconTile`, `Gold`, `PageHero`, `Section`, `Container`, `Wordmark`:** layout and type helpers.
-- **`ComplianceNotice` / `DispatchNote`:** the State Board statement and the homebound eligibility note. Their wording comes from `content/compliance.ts`.
+- **The van:** use `van` from `content/site.ts`, the van cut out on a transparent background (`/images/van-cutout.webp`), at its natural size with `h-auto w-full`. Never crop it into a frame. `vanPhoto` (the full photo with the skyline) is only for link previews and structured data.
+- **`ComplianceNotice` / `DispatchNote`:** the State Board statement and the homebound eligibility note. Their wording comes from `content/compliance.ts`. On public pages the notice goes at the bottom, after the main content, not at the top.
 - **Booking and care plan forms:**
   - Step 1 is the eligibility intake: qualifying reason, address type and attestation.
   - Step 2 stays disabled until Step 1 is complete.

@@ -29,7 +29,6 @@ export default async function MembershipsPage() {
       </PageHero>
       <section className="py-16">
         <Container>
-          <ComplianceNotice className="mb-12" />
           <MembershipGrid plans={plans} />
           <p className="mt-8 max-w-3xl text-sm leading-6 text-muted">{site.cancellation}</p>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
@@ -37,6 +36,7 @@ export default async function MembershipsPage() {
             {" · "}
             <Link href="/memberships/billing" className="text-sun hover:underline">Cancel or update a card</Link>
           </p>
+          <ComplianceNotice className="mt-12" />
         </Container>
       </section>
     </>
