@@ -24,6 +24,7 @@ export function AdminForm({
   cancelHref?: string;
 }) {
   const [toast, setToast] = useState<{ ok: boolean; message: string } | null>(null);
+  const [link, setLink] = useState("");
   const [pending, setPending] = useState(false);
   const closeDrawer = useDrawerClose();
   const router = useRouter();
@@ -35,12 +36,13 @@ export function AdminForm({
     const result = await action(new FormData(event.currentTarget));
     setPending(false);
     setToast(result);
+    setLink(result.link || "");
     if (result.href) {
       window.location.assign(result.href);
       return;
     }
     if (result.ok) router.refresh();
-    if (result.ok && closeDrawer) window.setTimeout(closeDrawer, 600);
+    if (result.ok && closeDrawer && !result.link) window.setTimeout(closeDrawer, 600);
   }
 
   const buttonClass =
@@ -65,6 +67,12 @@ export function AdminForm({
           </button>
         ) : null}
       </div>
+      {link ? (
+        <label className="block text-xs text-[#6b645c]">
+          Payment link
+          <input readOnly value={link} onFocus={(event) => event.currentTarget.select()} className="mt-1" />
+        </label>
+      ) : null}
       {toast ? (
         <p
           role="status"

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
+import { InviteClientDrawer, NewBookingDrawer, NewMembershipDrawer } from "@/components/admin/NewRecords";
 import { EmptyState } from "@/components/admin/ui";
 import { formatWhen } from "@/lib/admin/dates";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
 import { loadClients } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { getPublicCatalog } from "@/lib/cms";
 
 export default function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   return (
@@ -17,7 +19,7 @@ export default function ClientsPage({ searchParams }: { searchParams: Promise<{ 
 
 async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
-  const all = await loadClients();
+  const [all, catalog] = await Promise.all([loadClients(), getPublicCatalog()]);
   const needle = q.trim().toLowerCase();
   const digits = needle.replace(/\D/g, "");
   const rows = needle
@@ -30,7 +32,17 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
     : all;
   return (
     <>
-      <PageHeading title="Clients" lede="Everyone who has booked a home visit or a care plan, grouped by email or phone. Open a name for their full profile." />
+      <PageHeading
+        title="Clients"
+        lede="Everyone who has booked a home visit or a care plan, grouped by email or phone. Open a name for their full profile. Add someone with New client to send them an account invite, or book their first visit or care plan."
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <InviteClientDrawer />
+            <NewBookingDrawer />
+            <NewMembershipDrawer plans={catalog.plans} />
+          </div>
+        }
+      />
       <form action={adminPath("/clients")} className="mb-4 flex gap-2 rounded-xl border border-[#e4dfd6] bg-white p-3">
         <input type="search" name="q" defaultValue={q} placeholder="Search by name, phone or email" className="flex-1" aria-label="Search clients" />
         <button type="submit" className="inline-flex h-9 items-center rounded-lg bg-[#1c1915] px-3 text-sm font-medium text-white">

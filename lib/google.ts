@@ -367,3 +367,15 @@ export async function syncVisit(
   }
 }
 
+
+/** A plain email to one client through the desk Gmail. False when Google is not connected. */
+export async function sendClientEmail(to: string, subjectLine: string, body: string) {
+  const account = readGoogleEnv();
+  if (!account) return false;
+  try {
+    return await sendMail(await accessToken(account, fetch, true), to, subjectLine, body, fetch);
+  } catch (error) {
+    console.error("Client email failed", error instanceof Error ? error.message : error);
+    return false;
+  }
+}

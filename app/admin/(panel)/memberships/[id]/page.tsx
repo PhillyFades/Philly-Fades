@@ -6,7 +6,7 @@ import { EditDrawer } from "@/components/admin/drawer";
 import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesNo } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
-import { openMemberBilling, saveMembership, scheduleMembershipVisit } from "@/lib/admin/actions";
+import { openMemberBilling, saveMembership, scheduleMembershipVisit, sendPaymentLink } from "@/lib/admin/actions";
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
@@ -90,6 +90,19 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Household notes" value={row.household_notes} wide />
         <ReadOnlyField label="Admin notes" value={row.admin_notes} wide />
       </ReadOnlyGrid>
+      {status === "pending" ? (
+        <section className="mt-8 max-w-xl">
+          <h2 className="font-display text-2xl leading-none">Payment link</h2>
+          <p className="mt-2 text-sm leading-5 text-muted">
+            The plan turns active once the client agrees to the monthly terms and pays on Stripe. Each link works for 24 hours, so make a new one if the last one ran out.
+          </p>
+          <div className="mt-4">
+            <AdminForm action={sendPaymentLink} submitLabel="Make and text payment link">
+              <input type="hidden" name="id" value={row.id} />
+            </AdminForm>
+          </div>
+        </section>
+      ) : null}
       <section className="mt-8 max-w-xl">
         <h2 className="font-display text-2xl leading-none">Billing</h2>
         <p className="mt-2 text-sm leading-5 text-muted">

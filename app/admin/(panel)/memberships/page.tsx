@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
+import { NewMembershipDrawer } from "@/components/admin/NewRecords";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMemberships } from "@/lib/admin/data";
+import { getPublicCatalog } from "@/lib/cms";
 import { adminPath } from "@/lib/admin/path";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
@@ -15,7 +17,7 @@ export default function MembershipsPage() {
 }
 
 async function Memberships() {
-  const [{ rows, warning }, bookings] = await Promise.all([loadMemberships(), loadBookings({})]);
+  const [{ rows, warning }, bookings, catalog] = await Promise.all([loadMemberships(), loadBookings({}), getPublicCatalog()]);
   const today = newYorkToday();
   const stamps = bookings.rows.map((row) => {
     const moment = visitMoment(row);
@@ -31,7 +33,7 @@ async function Memberships() {
   });
   return (
     <>
-      <PageHeading title="Care plans" lede="Open a name to see the plan and the visits left, including cuts carried over." />
+      <PageHeading title="Care plans" lede="Open a name to see the plan and the visits left, including cuts carried over." action={<NewMembershipDrawer plans={catalog.plans} />} />
       <Warning message={warning} />
       {rows.length ? null : <EmptyState>No care plans yet.</EmptyState>}
       <RecordGrid>

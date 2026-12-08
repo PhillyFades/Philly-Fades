@@ -27,6 +27,7 @@ export async function proxy(request: NextRequest) {
   const base = adminBasePath();
   const onPublic = isPublicAdminPath(pathname, base);
   const onInternal = isInternalAdminPath(pathname);
+  if (pathname === "/account" || pathname.startsWith("/account/")) return refreshClientSession(request);
   if (!onPublic && !onInternal) return NextResponse.next();
 
   if (base !== "/admin" && onInternal && !onPublic) {
@@ -82,6 +83,29 @@ export async function proxy(request: NextRequest) {
     console.error("admin guard", "not on admin list");
     return NextResponse.redirect(new URL(adminPath("/login?error=not-allowed"), request.url));
   }
+  return response;
+}
+
+// Client account pages read the session in server components, which cannot write
+// cookies, so the refreshed Supabase tokens are saved here.
+async function refreshClientSession(request: NextRequest) {
+  const url = (process.env["NEXT_PUBLIC_SUPABASE_URL"] || "").trim();
+  const key = (process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] || "").trim();
+  let response = NextResponse.next();
+  if (!url || !key) return response;
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
+      },
+    },
+  });
+  await supabase.auth.getUser();
   return response;
 }
 
