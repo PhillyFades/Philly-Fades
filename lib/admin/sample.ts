@@ -573,24 +573,6 @@ async function seedDesk(supabase: SupabaseClient) {
 
   const bookingsEmpty = await isEmpty(supabase, "bookings");
   if (bookingsEmpty !== true) return;
-  await insertFlexible(supabase, "bookings", sampleBookings());
-
-  if (await isEmpty(supabase, "membership_signups")) await insertFlexible(supabase, "membership_signups", sampleMemberships());
-
-  if (await isEmpty(supabase, "event_inquiries")) {
-    const requests = sampleRequests();
-    await insertFlexible(
-      supabase,
-      "event_inquiries",
-      requests.map(({ slots: _slots, ...row }) => row),
-    );
-    await insertFlexible(
-      supabase,
-      "request_slots",
-      requests.flatMap((row) => row.slots.map((slot) => ({ ...slot, inquiry_id: row.id }))),
-    );
-  }
-
   const refreshPublic =
     (await isEmpty(supabase, "availability_blocks")) ||
     (await isEmpty(supabase, "membership_plans")) ||
@@ -598,7 +580,6 @@ async function seedDesk(supabase: SupabaseClient) {
     (await isEmpty(supabase, "gallery_items")) ||
     (await isEmpty(supabase, "site_settings")) ||
     (await isEmpty(supabase, "site_copy"));
-  if (await isEmpty(supabase, "availability_blocks")) await insertFlexible(supabase, "availability_blocks", sampleBlocks());
   if (await isEmpty(supabase, "membership_plans")) await insertFlexible(supabase, "membership_plans", samplePlans());
   if (await isEmpty(supabase, "site_events")) await insertFlexible(supabase, "site_events", sampleSiteEvents());
   if (await isEmpty(supabase, "gallery_items")) await insertFlexible(supabase, "gallery_items", sampleGalleryRows());
@@ -616,8 +597,7 @@ async function seedDesk(supabase: SupabaseClient) {
     revalidatePath("/", "layout");
   }
 
-  const { data: seeded } = await supabase.from("bookings").select("id").eq("id", SAMPLE_BOOKING_IDS[0]).maybeSingle();
-  if (!seeded) return;
+  // Sample bookings, care plans and requests stay in preview mode only; the live desk never gets them.
   const { error } = await supabase.from("site_copy").upsert({ key: SAMPLE_FLAG, label: "Sample records", value: "loaded" });
   if (error) console.error("sample flag", error.message);
 }
