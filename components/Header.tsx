@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
-import { Wordmark } from "@/components/ui";
 import { communityLinks, nav, site } from "@/content/site";
 
 function PrimaryLinks({ active }: { active: boolean }) {
@@ -89,8 +88,7 @@ export function Header() {
         }`}
       >
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label={`${site.name} home`}>
-          <Logo priority className="h-9 w-[4.5rem] shrink-0 sm:h-11 sm:w-[5.5rem]" />
-          <Wordmark stacked className="text-[0.72rem] text-white sm:text-sm" />
+          <Logo priority className="h-12 w-[5rem] shrink-0 sm:h-14 sm:w-[5.75rem]" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
@@ -102,7 +100,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <Link
             href="/book"
-            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-sun px-4 text-sm font-semibold text-ink hover:bg-[#ffd45a] sm:px-5"
+            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-sun px-4 text-sm font-semibold text-ink hover:bg-[#ffd633] sm:px-5"
           >
             Check eligibility
           </Link>

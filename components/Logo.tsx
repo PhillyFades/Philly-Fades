@@ -1,7 +1,8 @@
 import Image from "next/image";
+import { logo } from "@/content/site";
 
 export function Logo({
-  className = "h-11 w-[5.5rem]",
+  className = "h-11 w-[4.5rem]",
   priority = false,
 }: {
   className?: string;
@@ -9,10 +10,10 @@ export function Logo({
 }) {
   return (
     <Image
-      src="/images/logo-gold.png"
-      alt="Philly Fades skyline logo"
-      width={1500}
-      height={750}
+      src={logo.src}
+      alt={logo.alt}
+      width={logo.width}
+      height={logo.height}
       className={`object-contain ${className}`}
       priority={priority}
     />

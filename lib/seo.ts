@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site, van } from "@/content/site";
+import { ogImage, site } from "@/content/site";
 
 export function pageMeta(title: string, description: string, path: string): Metadata {
   return {
@@ -12,7 +12,7 @@ export function pageMeta(title: string, description: string, path: string): Meta
       url: path,
       siteName: site.name,
       type: "website",
-      images: [{ url: van.src, width: van.width, height: van.height, alt: van.alt }],
+      images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: ogImage.alt }],
     },
   };
 }

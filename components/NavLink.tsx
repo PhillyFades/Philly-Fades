@@ -21,24 +21,24 @@ export function isNavActive(href: string, pathname: string, requestType: string 
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const underline = "underline decoration-[#FFC72C] decoration-2 underline-offset-4";
+const underline = "underline decoration-[#F8C800] decoration-2 underline-offset-4";
 
 const styles = {
   header: {
-    idle: "text-sm text-white/90 hover:text-[#FFC72C]",
-    active: `text-sm text-[#FFC72C] ${underline}`,
+    idle: "text-sm text-white/90 hover:text-[#F8C800]",
+    active: `text-sm text-[#F8C800] ${underline}`,
   },
   mobile: {
     idle: "w-fit text-lg text-white",
-    active: `w-fit text-lg text-[#FFC72C] ${underline}`,
+    active: `w-fit text-lg text-[#F8C800] ${underline}`,
   },
   "mobile-sub": {
     idle: "w-fit text-base text-muted",
-    active: `w-fit text-base text-[#FFC72C] ${underline}`,
+    active: `w-fit text-base text-[#F8C800] ${underline}`,
   },
   footer: {
-    idle: "text-sm text-white hover:text-[#FFC72C]",
-    active: `text-sm text-[#FFC72C] ${underline}`,
+    idle: "text-sm text-white hover:text-[#F8C800]",
+    active: `text-sm text-[#F8C800] ${underline}`,
   },
 } as const;
 

@@ -17,7 +17,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 const buttonClass = {
   solid:
-    "bg-sun text-ink hover:bg-[#ffd45a] border border-transparent",
+    "bg-sun text-ink hover:bg-[#ffd633] border border-transparent",
   ghost:
     "glass border border-white/15 text-white hover:border-gold/70",
 };

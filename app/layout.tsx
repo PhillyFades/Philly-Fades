@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
-import { site, siteUrl, vanPhoto } from "@/content/site";
+import { site, ogImage, siteUrl } from "@/content/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -29,14 +29,13 @@ export const metadata: Metadata = {
     siteName: site.name,
     images: [
       {
-        url: vanPhoto.src,
-        width: vanPhoto.width,
-        height: vanPhoto.height,
-        alt: vanPhoto.alt,
+        url: ogImage.src,
+        width: ogImage.width,
+        height: ogImage.height,
+        alt: ogImage.alt,
       },
     ],
   },
-  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

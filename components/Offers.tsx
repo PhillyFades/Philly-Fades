@@ -21,7 +21,7 @@ export function MembershipGrid({
         <Card
           key={tier.id}
           id={tier.id}
-          className={tier.featured ? "border-sun/70 shadow-[0_0_0_1px_rgba(255,199,44,0.35)]" : undefined}
+          className={tier.featured ? "border-sun/70 shadow-[0_0_0_1px_rgba(248,200,0,0.35)]" : undefined}
         >
           <Eyebrow>{tier.featured ? "Most requested" : "Monthly care plan"}</Eyebrow>
           <h3 className="mt-4 font-display text-3xl leading-none">{tier.name}</h3>
