@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { VisitCard } from "@/components/admin/VisitCard";
+import { ClientBilling } from "@/components/admin/Billing";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
@@ -172,6 +173,8 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
           ) : null}
         </Panel>
       </div>
+
+      <ClientBilling visits={visits} plans={plans} />
 
       <Section title="Upcoming visits" empty="Nothing on the books.">
         {open.map((row) => (

@@ -21,15 +21,3 @@ export function visitWhen(row: Pick<BookingRow, "requested_date" | "requested_ti
   if (scheduled) return { primary: scheduled, note: "Scheduled" };
   return { primary: requested, note: "Requested" };
 }
-
-const payments: Record<string, string> = {
-  pending_card: "Card, not charged yet",
-  invoice: "Invoice",
-  voucher: "Voucher",
-  membership: "Care plan",
-  sponsor: "Sponsor",
-};
-
-export function paymentLabel(method: string) {
-  return payments[method] ?? method.replaceAll("_", " ");
-}

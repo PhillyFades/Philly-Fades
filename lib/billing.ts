@@ -3,6 +3,7 @@ import { siteUrl } from "../content/site";
 import { findMembership, formatDollars, memberships } from "../content/pricing";
 import { updateFlexible } from "./connect";
 import { getSupabaseAdmin } from "./supabase";
+import { cardFromSetupSession } from "./visit-billing";
 
 export const TERMS_VERSION = "2026-12-06";
 const API_VERSION = "2026-11-18.endive";
@@ -143,6 +144,38 @@ export async function applyStripeEvent(event: Stripe.Event) {
 async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, event: Stripe.Event) {
   const stripe = stripeClient();
 
+  if (event.type === "checkout.session.completed" && (event.data.object as Stripe.Checkout.Session).mode === "setup") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const bookingId = session.metadata?.booking_id || session.client_reference_id;
+    const card = bookingId ? await cardFromSetupSession(session) : null;
+    if (bookingId && card) {
+      const { data: booking } = await supabase.from("bookings").select("status").eq("id", bookingId).maybeSingle();
+      await updateFlexible(supabase, "bookings", bookingId, {
+        stripe_customer_id: idOf(session.customer),
+        stripe_payment_method_id: card.paymentMethodId,
+        card_brand: card.brand,
+        card_last4: card.last4,
+        card_exp: card.exp,
+        card_saved_at: new Date().toISOString(),
+        payment_status: "card_on_file",
+        ...(booking?.status === "pending_payment" ? { status: "requested" } : {}),
+      });
+    }
+    return { status: 200, body: "Card recorded." };
+  }
+
+  if (event.type === "payment_intent.succeeded" || event.type === "payment_intent.payment_failed") {
+    const intent = event.data.object as Stripe.PaymentIntent;
+    const bookingId = intent.metadata?.booking_id;
+    if (bookingId) {
+      const paid = event.type === "payment_intent.succeeded";
+      await updateFlexible(supabase, "bookings", bookingId, paid
+        ? { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null }
+        : { payment_status: "failed", stripe_payment_intent_id: intent.id, payment_error: intent.last_payment_error?.message ?? "The card was declined." });
+    }
+    return { status: 200, body: "Visit payment recorded." };
+  }
+
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded" || event.type === "checkout.session.async_payment_failed") {
     const session = event.data.object as Stripe.Checkout.Session;
     const membershipId = session.client_reference_id || session.metadata?.membership_id || null;
@@ -196,7 +229,16 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
     return { status: 200, body: "Risk hold recorded." };
   }
 
-  if (event.type === "charge.refunded") return { status: 200, body: "Refund noted." };
+  if (event.type === "charge.refunded") {
+    const charge = event.data.object as Stripe.Charge;
+    const intentId = idOf(charge.payment_intent);
+    if (intentId) {
+      await supabase.from("bookings")
+        .update({ payment_status: charge.refunded ? "refunded" : "partially_refunded" })
+        .eq("stripe_payment_intent_id", intentId);
+    }
+    return { status: 200, body: "Refund noted." };
+  }
   return { status: 200, body: "Ignored." };
 }
 
