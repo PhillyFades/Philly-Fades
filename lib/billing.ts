@@ -169,9 +169,15 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
     const bookingId = intent.metadata?.booking_id;
     if (bookingId) {
       const paid = event.type === "payment_intent.succeeded";
-      await updateFlexible(supabase, "bookings", bookingId, paid
-        ? { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null }
-        : { payment_status: "failed", stripe_payment_intent_id: intent.id, payment_error: intent.last_payment_error?.message ?? "The card was declined." });
+      if (paid) {
+        await updateFlexible(supabase, "bookings", bookingId, { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null });
+      } else {
+        // A late decline from an earlier attempt must not undo a later successful charge.
+        await supabase.from("bookings")
+          .update({ payment_status: "failed", stripe_payment_intent_id: intent.id, payment_error: intent.last_payment_error?.message ?? "The card was declined." })
+          .eq("id", bookingId)
+          .neq("payment_status", "paid");
+      }
     }
     return { status: 200, body: "Visit payment recorded." };
   }

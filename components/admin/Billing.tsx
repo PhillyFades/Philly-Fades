@@ -18,7 +18,8 @@ export function VisitPayment({ row, plan }: { row: BookingRow; plan: MembershipR
   const status = row.payment_status || "none";
   const card = cardText(row.card_brand, row.card_last4);
   const open = row.status !== "cancelled";
-  const canCharge = open && status !== "paid" && Boolean(row.stripe_payment_method_id);
+  // Cancelled visits stay chargeable for the late-cancellation fee.
+  const canCharge = status !== "paid" && Boolean(row.stripe_payment_method_id);
   const needsCard = open && !row.membership_id && status !== "paid" && !row.stripe_payment_method_id;
   const link = needsCard ? cardLinkUrl(row.id) : "";
   return (
@@ -46,7 +47,7 @@ export function VisitPayment({ row, plan }: { row: BookingRow; plan: MembershipR
               name="amount"
               inputMode="decimal"
               required
-              defaultValue={row.fee_cents ? (row.fee_cents / 100).toFixed(2) : ""}
+              defaultValue={row.fee_cents && open ? (row.fee_cents / 100).toFixed(2) : ""}
               placeholder="100.00"
               className="h-10 w-24 rounded-full border border-[#d9d1c3] bg-white px-3 text-[#1c1915]"
             />
