@@ -9,7 +9,8 @@ import {
   previewPlans,
   previewSettings,
 } from "@/lib/admin/preview";
-import { bookingKey, clientRecords, memberKey } from "@/lib/admin/clients";
+import { bookingKey, clientKey, clientRecords, memberKey, readClientKey } from "@/lib/admin/clients";
+import { accountAddress, listClientAccounts, type ClientAccount } from "@/lib/accounts";
 import { ensureSampleDesk, isSampleId, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 
 const setupMessage =
@@ -279,12 +280,19 @@ export async function loadSettings(): Promise<{ row: SettingsRow; warning: strin
 
 export async function loadClient(key: string) {
   const session = await db();
-  if (session.preview) return clientRecords(key, sampleBookings() as BookingRow[], sampleMemberships());
+  if (session.preview) {
+    const sample = clientRecords(key, sampleBookings() as BookingRow[], sampleMemberships());
+    return sample && { ...sample, account: null as ClientAccount | null };
+  }
   const [bookings, members] = await Promise.all([
     session.supabase!.from("bookings").select("*").order("created_at", { ascending: false }).limit(2000),
     session.supabase!.from("membership_signups").select("*").order("created_at", { ascending: false }).limit(1000),
   ]);
-  return clientRecords(key, (bookings.data ?? []) as BookingRow[], (members.data ?? []) as MembershipRow[]);
+  const records = clientRecords(key, (bookings.data ?? []) as BookingRow[], (members.data ?? []) as MembershipRow[]);
+  const id = readClientKey(key);
+  const account = id?.kind === "e" ? (await listClientAccounts()).find((item) => item.email.toLowerCase() === id.value) ?? null : null;
+  if (!records && !account) return null;
+  return { visits: [], plans: [], ...records, account };
 }
 
 export async function loadClients() {
@@ -309,6 +317,11 @@ export async function loadClients() {
     const entry = map.get(key) ?? { key, name: row.full_name, phone: row.phone || "", email: row.email || "", visits: 0, plans: 0, last: "", address: row.service_address };
     entry.plans += 1;
     map.set(key, entry);
+  }
+  const accounts: ClientAccount[] = session.preview ? [] : await listClientAccounts();
+  for (const account of accounts) {
+    const key = clientKey({ email: account.email });
+    if (!map.has(key)) map.set(key, { key, name: account.name, phone: account.phone, email: account.email, visits: 0, plans: 0, last: "", address: accountAddress(account) });
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

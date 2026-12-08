@@ -11,6 +11,8 @@ import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sa
 import { addressColumns, formatAddress, stateCode } from "@/lib/address";
 import { startMembershipCheckout } from "@/lib/billing";
 import { getPublicCatalog } from "@/lib/cms";
+import { exactly, sendAccountLink } from "@/lib/accounts";
+import { createServiceRole } from "@/lib/admin/service";
 import { addressTypes, demographicForReason, dispatchRecord, qualifyingReasons, type AddressType, type QualifyingReason } from "@/content/compliance";
 import { insertFlexible, saveGoogleEvent } from "@/lib/connect";
 import { sendSms } from "@/lib/sms";
@@ -377,7 +379,7 @@ export async function createMembership(formData: FormData): Promise<AdminResult>
   const { data: existing } = await current.supabase!
     .from("membership_signups")
     .select("id")
-    .ilike("email", client.email)
+    .ilike("email", exactly(client.email))
     .neq("status", "cancelled")
     .limit(1);
   if (existing?.length) return { ok: false, message: "This email already has a care plan. Open it from Care plans." };
@@ -414,6 +416,28 @@ export async function sendPaymentLink(formData: FormData): Promise<AdminResult> 
   if (!member) return { ok: false, message: "That membership is not on file." };
   if (current.preview) return { ok: false, message: "Preview cannot open Stripe." };
   return paymentLink(member.id, { name: member.full_name, email: member.email, phone: member.phone, planId: member.tier_id, priceCents: member.price_cents });
+}
+
+export async function inviteClient(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const email = text(formData, "client_email", 200).toLowerCase();
+  const name = text(formData, "client_name", 200);
+  const phone = text(formData, "client_phone", 40);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: "Add the client's email. The account signs in with it." };
+  if (current.preview) return { ok: true, message: "Preview does not send invites." };
+  const service = createServiceRole();
+  if (!service) return { ok: false, message: "Accounts need SUPABASE_SERVICE_ROLE_KEY on the server." };
+  const { data: admin } = await service.from("admin_users").select("user_id").ilike("email", exactly(email)).maybeSingle();
+  if (admin) return { ok: false, message: "That email signs in to the admin, so it cannot be a client account." };
+  const sent = await sendAccountLink(service, { email, name, phone }, "invite");
+  if (!sent.url) return { ok: false, message: "Supabase could not make the invite link. Try again in a minute." };
+  revalidatePath("/admin/clients");
+  const how = [sent.emailed ? "emailed" : "", sent.texted ? "texted" : ""].filter(Boolean).join(" and ");
+  return {
+    ok: true,
+    message: how ? `Invite ${how}. You can also copy the link below.` : "Copy the link below and send it to the client. Email and text are not connected.",
+    link: sent.url,
+  };
 }
 
 // The client accepts the monthly terms on Stripe's page (shown above the Subscribe button), so the admin never charges a card.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { PageHeading } from "@/components/admin/fields";
+import { InviteClientDrawer } from "@/components/admin/NewRecords";
 import { StatusBadge } from "@/components/admin/ui";
 import { VisitCard } from "@/components/admin/VisitCard";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
@@ -9,6 +10,7 @@ import { formatDollars } from "@/content/pricing";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
 import { formatStamp, newYorkToday } from "@/lib/admin/dates";
 import { loadClient, type BookingRow } from "@/lib/admin/data";
+import { accountAddress, type ClientAccount } from "@/lib/accounts";
 import { adminPath } from "@/lib/admin/path";
 import { personLabel, visitPlace } from "@/lib/admin/visit";
 
@@ -26,18 +28,18 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
   const record = await loadClient(key);
   if (!record) notFound();
-  const { visits, plans } = record;
+  const { visits, plans, account } = record;
   const today = newYorkToday();
   const byNewest = [...visits].sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
   const latest = byNewest[0];
   const plan = plans[0];
 
-  const name = latest?.client_name || plan?.full_name || "Client";
-  const phone = latest?.client_phone || plan?.phone || "";
-  const email = latest?.client_email || plan?.email || "";
+  const name = latest?.client_name || plan?.full_name || account?.name || "Client";
+  const phone = latest?.client_phone || plan?.phone || account?.phone || "";
+  const email = latest?.client_email || plan?.email || account?.email || "";
   const tel = telHref(phone);
   const addresses = [
-    ...new Set([...byNewest.map((row) => visitPlace(row).line), ...plans.map((row) => row.service_address)].filter(Boolean)),
+    ...new Set([...byNewest.map((row) => visitPlace(row).line), ...plans.map((row) => row.service_address), account ? accountAddress(account) : ""].filter(Boolean)),
   ];
   const withReason = byNewest.find((row) => row.qualifying_reason);
   const category = latest?.demographic_category || plan?.demographic_category;
@@ -68,7 +70,8 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
       </Link>
       <PageHeading
         title={name}
-        lede={[personLabel(category), `Client since ${formatStamp(earliest(visits, plans))}`].filter(Boolean).join(" · ")}
+        lede={[personLabel(category), `Client since ${formatStamp(earliest(visits, plans) || account?.invitedAt)}`, accountStatus(account)].filter(Boolean).join(" · ")}
+        action={<InviteClientDrawer name={name} email={email} phone={phone} trigger={account ? "Resend account invite" : "Send account invite"} />}
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -120,15 +123,17 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         <Panel title="Eligibility">
           <dl className="space-y-2 text-sm">
             <Row label="Qualifying reason">
-              {withReason ? reasonLabel(withReason.qualifying_reason) : <span className="text-[#9a5b12]">Not recorded yet</span>}
+              {withReason || account?.reason ? reasonLabel(withReason?.qualifying_reason || account?.reason) : <span className="text-[#9a5b12]">Not recorded yet</span>}
             </Row>
-            <Row label="Address type">{addressTypeLabel(withReason?.service_address_type ?? latest?.service_address_type) || "Not recorded"}</Row>
+            <Row label="Address type">{addressTypeLabel(withReason?.service_address_type ?? latest?.service_address_type ?? account?.addressType) || "Not recorded"}</Row>
             <Row label="Last certified">
               {withReason?.attested_at
                 ? formatStamp(withReason.attested_at)
                 : latest?.eligibility_confirmed || plan?.eligibility_confirmed
                   ? "Yes, at booking"
-                  : "Not certified"}
+                  : account?.attestedAt
+                    ? `${formatStamp(account.attestedAt)}, on their account`
+                    : "Not certified"}
             </Row>
             <Row label="Veteran">{yes(latest?.is_veteran ?? plan?.is_veteran)}</Row>
             <Row label="Disability">{capital(String(latest?.has_disability || plan?.has_disability || "").replaceAll("_", " ")) || "Not given"}</Row>
@@ -198,6 +203,12 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
       ) : null}
     </>
   );
+}
+
+function accountStatus(account: ClientAccount | null) {
+  if (!account) return "No account";
+  if (!account.setUp) return "Account invited, not finished";
+  return `Account set up${account.lastSignIn ? `, last signed in ${formatStamp(account.lastSignIn)}` : ""}`;
 }
 
 function earliest(visits: { created_at: string }[], plans: { created_at: string }[]) {

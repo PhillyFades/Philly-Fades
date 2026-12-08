@@ -4,7 +4,7 @@ import { AdminField, AdminFields } from "@/components/admin/fields";
 import { addressTypes, qualifyingReasons } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { site } from "@/content/site";
-import { createBooking, createMembership } from "@/lib/admin/actions";
+import { createBooking, createMembership, inviteClient } from "@/lib/admin/actions";
 import type { PublicPlan } from "@/lib/cms";
 
 const choose = { value: "", label: "Choose" };
@@ -72,6 +72,23 @@ export function NewMembershipDrawer({ plans }: { plans: PublicPlan[] }) {
             options={[choose, ...plans.map((plan) => ({ value: plan.id, label: `${plan.name} · ${formatDollars(plan.priceCents)}/mo` }))]}
           />
           <AdminField label="Notes" name="notes" rows={3} span={3} />
+        </AdminFields>
+      </AdminForm>
+    </EditDrawer>
+  );
+}
+
+export function InviteClientDrawer({ name = "", email = "", phone = "", trigger = "New client" }: { name?: string; email?: string; phone?: string; trigger?: string }) {
+  return (
+    <EditDrawer title="Client account" trigger={trigger} tone={trigger === "New client" ? "primary" : "quiet"}>
+      <AdminForm action={inviteClient} submitLabel="Send account invite">
+        <p className="text-sm leading-5 text-[#6b645c]">
+          The client gets a one-time link by email, and by text when a phone is on file. It opens a form where they choose a password and fill in their address and eligibility. After that they can sign in at {site.name} to see their visits and care plan.
+        </p>
+        <AdminFields>
+          <AdminField label="Client name" name="client_name" defaultValue={name} span={3} />
+          <AdminField label="Email" name="client_email" type="email" inputMode="email" defaultValue={email} span={3} required />
+          <AdminField label="Phone" name="client_phone" type="tel" inputMode="tel" defaultValue={phone} span={3} />
         </AdminFields>
       </AdminForm>
     </EditDrawer>

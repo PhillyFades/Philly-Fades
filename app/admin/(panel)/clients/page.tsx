@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
-import { NewBookingDrawer, NewMembershipDrawer } from "@/components/admin/NewRecords";
+import { InviteClientDrawer, NewBookingDrawer, NewMembershipDrawer } from "@/components/admin/NewRecords";
 import { EmptyState } from "@/components/admin/ui";
 import { formatWhen } from "@/lib/admin/dates";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
@@ -34,9 +34,10 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
     <>
       <PageHeading
         title="Clients"
-        lede="Everyone who has booked a home visit or a care plan, grouped by email or phone. Open a name for their full profile. To add someone, book their first visit or start their care plan."
+        lede="Everyone who has booked a home visit or a care plan, grouped by email or phone. Open a name for their full profile. Add someone with New client to send them an account invite, or book their first visit or care plan."
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <InviteClientDrawer />
             <NewBookingDrawer />
             <NewMembershipDrawer plans={catalog.plans} />
           </div>
