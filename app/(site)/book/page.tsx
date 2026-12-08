@@ -19,57 +19,53 @@ export default function BookPage() {
         For anyone who can’t get to a barbershop. Fill in the intake, sign, and Mike confirms a time.
       </PageHero>
       <section className="py-12">
-        <Container className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
-          <div className="form-surface rounded-2xl border border-white/15 p-6 md:p-10">
-            <HouseCallForm configured={isIntakeConfigured()} />
-          </div>
-          <aside className="panel h-fit divide-y divide-white/10 rounded-2xl border border-white/10 lg:sticky lg:top-24">
-            <Fact title="Price">
-              A home visit starts at {site.houseCallFrom}. Distance and time of day can add to that, and Mike confirms the total before the visit.
-            </Fact>
-            <Fact title="Cancellation">{site.cancellation}</Fact>
-            <Fact title="Dispatch log">
-              The intake answers, the certification time, and the visit are stored as a dispatch record kept for State Board inspection. It is not a diagnosis, and it is never published.{" "}
-              <Link href="/privacy" className="text-sun hover:underline">
-                Privacy policy
-              </Link>
-            </Fact>
-            <nav className="p-6" aria-label="Other ways to book">
-              <h2 className="text-sm font-semibold text-white">Not the right form?</h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li>
-                  <Link href="/memberships" className="text-sun hover:underline">
-                    Recurring care plan for an eligible client
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/request" className="text-sun hover:underline">
-                    Partnership or institutional visit
-                  </Link>
-                </li>
-                <li>
-                  <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
-                    Can travel? Book a chair at {site.dispatchShop}
+        <Container>
+          <div className="mx-auto max-w-3xl">
+            <div className="form-surface rounded-2xl border border-white/15 p-6 md:p-10">
+              <HouseCallForm configured={isIntakeConfigured()} />
+            </div>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              <Fact title="Price">
+                A home visit starts at {site.houseCallFrom}. Distance and time of day can add to that, and Mike confirms the total before the visit.
+              </Fact>
+              <Fact title="Cancellation">{site.cancellation}</Fact>
+              <nav className="panel rounded-2xl border border-white/10 p-6" aria-label="Other ways to book">
+                <h2 className="text-sm font-semibold text-white">Not the right form?</h2>
+                <ul className="mt-3 space-y-2 text-sm">
+                  <li>
+                    <Link href="/memberships" className="text-sun hover:underline">
+                      Recurring care plan for an eligible client
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/request" className="text-sun hover:underline">
+                      Partnership or institutional visit
+                    </Link>
+                  </li>
+                  <li>
+                    <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
+                      Can travel? Book a chair at {site.dispatchShop}
+                    </a>
+                  </li>
+                </ul>
+                <p className="mt-4 text-sm leading-6 text-muted">
+                  Questions: call or text{" "}
+                  <a href={site.phoneHref} className="text-sun hover:underline">
+                    {site.phone}
+                  </a>{" "}
+                  or email{" "}
+                  <a href={`mailto:${site.email}`} className="break-all text-sun hover:underline">
+                    {site.email}
                   </a>
-                </li>
-              </ul>
-              <p className="mt-4 text-sm leading-6 text-muted">
-                Questions: call or text{" "}
-                <a href={site.phoneHref} className="text-sun hover:underline">
-                  {site.phone}
-                </a>{" "}
-                or email{" "}
-                <a href={`mailto:${site.email}`} className="text-sun hover:underline">
-                  {site.email}
-                </a>
-                .
-              </p>
-            </nav>
-          </aside>
+                  .
+                </p>
+              </nav>
+            </div>
+          </div>
         </Container>
       </section>
       <Container className="pb-16">
-        <ComplianceNotice />
+        <ComplianceNotice className="mx-auto max-w-3xl" />
       </Container>
     </>
   );
@@ -77,7 +73,7 @@ export default function BookPage() {
 
 function Fact({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="p-6">
+    <section className="panel rounded-2xl border border-white/10 p-6">
       <h2 className="text-sm font-semibold text-white">{title}</h2>
       <p className="mt-2 text-sm leading-6 text-muted">{children}</p>
     </section>
