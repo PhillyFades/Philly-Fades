@@ -120,6 +120,14 @@ export async function chargeVisit(formData: FormData): Promise<AdminResult> {
   if (!row) return { ok: false, message: "That visit was not found." };
   if (row.payment_status === "paid") return { ok: false, message: "This visit is already paid." };
   if (!row.stripe_customer_id || !row.stripe_payment_method_id) return { ok: false, message: "There is no card on file for this visit yet." };
+  // Claim the visit first so two overlapping charges (even with different totals) cannot both run.
+  // shortcut: a crash mid-charge leaves "charging"; fix it from Stripe by hand if that ever happens.
+  const { data: claimed } = await current.supabase!.from("bookings")
+    .update({ payment_status: "charging" })
+    .eq("id", id)
+    .not("payment_status", "in", "(paid,charging)")
+    .select("id");
+  if (!claimed?.length) return { ok: false, message: "This visit is already paid, or a charge is already running. Check Stripe." };
   let patch: Record<string, unknown>;
   let result: AdminResult;
   try {
@@ -140,7 +148,7 @@ export async function chargeVisit(formData: FormData): Promise<AdminResult> {
     const paid = intent.status === "succeeded";
     patch = paid
       ? { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null, fee_cents: row.fee_cents ?? amountCents }
-      : { stripe_payment_intent_id: intent.id, payment_error: `Stripe status: ${intent.status}` };
+      : { payment_status: "failed", stripe_payment_intent_id: intent.id, payment_error: `Stripe status: ${intent.status.replaceAll("_", " ")}` };
     result = paid ? { ok: true, message: `Charged ${formatDollars(amountCents)}.` } : { ok: false, message: `The charge is ${intent.status.replaceAll("_", " ")}. Check it in Stripe.` };
   } catch (error) {
     const stripeError = error as { message?: string; payment_intent?: { id?: string } };

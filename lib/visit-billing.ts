@@ -111,6 +111,8 @@ export function paymentStatusLabel(status: string | null | undefined, method: st
   switch (status) {
     case "paid":
       return "Paid";
+    case "charging":
+      return "Charge in progress";
     case "card_on_file":
       return "Card on file, not charged yet";
     case "failed":
