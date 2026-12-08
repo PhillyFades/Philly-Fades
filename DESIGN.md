@@ -94,7 +94,7 @@ The rules:
 - Keep the blur between 16 and 24px. Admin panels use 24px and a 24px radius.
 - Visit card tints are clearly colored but light enough that ink text (`#1c1915`) and the darker card text colors stay above 4.5:1. Don't darken them further.
 - Don't stack more than two frosted layers.
-- Use glass sparingly in admin. Lists, filters, visit cards and actionable blocks get a panel. Read-only facts (a client's stats, contact and eligibility) sit on the canvas as columns under a `#d9d1c3` top rule.
+- Use glass sparingly in admin. Lists, filters, visit cards and actionable blocks get a panel. Read-only facts sit on the canvas. A client's page leads with contact as one row of tap-to-act pills (Call, Email, Map), then the stats in one ruled row, then eligibility as a wrapping grid beside the care plan.
 - Use a 1px hairline border (`border-white/10` dark, `#e4dfd6` light) rather than heavy shadows.
 - Never use gradient text, glow effects, neon, emoji icons or decorative blobs. These were removed on purpose because they made the site look machine-made.
 
