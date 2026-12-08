@@ -72,54 +72,30 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         lede={[personLabel(category), `Client since ${formatStamp(earliest(visits, plans))}`].filter(Boolean).join(" · ")}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="-mt-2 mb-6 flex flex-wrap gap-2">
+        {tel ? <Action href={tel} verb="Call">{phone}</Action> : <Missing>{phone || "No phone on file"}</Missing>}
+        {email ? <Action href={`mailto:${email}`} verb="Email">{email}</Action> : <Missing>No email on file</Missing>}
+        {addresses.length ? (
+          addresses.map((line) => (
+            <Action key={line} href={mapsUrl(line)} verb="Map" external>
+              {line}
+            </Action>
+          ))
+        ) : (
+          <Missing>No address on file</Missing>
+        )}
+      </div>
+
+      <dl className="mb-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[#d9d1c3] py-4 sm:grid-cols-4">
         <Stat label="Upcoming" value={String(open.length)} />
         <Stat label="Completed" value={String(completed)} />
         <Stat label="Care plans" value={String(plans.length)} />
         <Stat label="Paid for visits" value={spent ? formatDollars(spent) : "—"} />
-      </div>
+      </dl>
 
-      <div className="grid gap-3 lg:grid-cols-3">
-        <Panel title="Contact">
-          <dl className="space-y-2 text-sm">
-            <Row label="Phone">
-              {tel ? (
-                <a href={tel} className="text-[#8a5a12] hover:underline">
-                  {phone}
-                </a>
-              ) : (
-                phone || "Not on file"
-              )}
-            </Row>
-            <Row label="Email">
-              {email ? (
-                <a href={`mailto:${email}`} className="break-all text-[#8a5a12] hover:underline">
-                  {email}
-                </a>
-              ) : (
-                "Not on file"
-              )}
-            </Row>
-            <Row label={addresses.length > 1 ? "Addresses" : "Address"}>
-              {addresses.length ? (
-                <ul className="space-y-1">
-                  {addresses.map((line) => (
-                    <li key={line}>
-                      <a href={mapsUrl(line)} target="_blank" rel="noreferrer" className="text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
-                        {line}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                "Not on file"
-              )}
-            </Row>
-          </dl>
-        </Panel>
-
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title="Eligibility">
-          <dl className="space-y-2 text-sm">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
             <Row label="Qualifying reason">
               {withReason ? reasonLabel(withReason.qualifying_reason) : <span className="text-[#9a5b12]">Not recorded yet</span>}
             </Row>
@@ -217,16 +193,35 @@ function yes(value: boolean | null | undefined) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/70 bg-white px-4 py-3">
-      <p className="text-xs text-[#6b645c]">{label}</p>
-      <p className="mt-1 font-display text-2xl leading-none text-[#1c1915]">{value}</p>
+    <div>
+      <dt className="text-xs text-[#6b645c]">{label}</dt>
+      <dd className="mt-1 font-display text-2xl leading-none text-[#1c1915]">{value}</dd>
     </div>
   );
 }
 
+const pill = "inline-flex min-h-10 max-w-full items-center rounded-full border px-4 py-2 text-sm leading-5";
+
+function Action({ href, verb, external, children }: { href: string; verb: string; external?: boolean; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      className={`${pill} gap-2 break-all border-white/80 bg-white/70 font-medium text-[#1c1915] hover:bg-white`}
+    >
+      <span className="text-xs font-normal text-[#6b645c]">{verb}</span>
+      {children}
+    </a>
+  );
+}
+
+function Missing({ children }: { children: ReactNode }) {
+  return <span className={`${pill} border-dashed border-[#d9d1c3] text-[#6b645c]`}>{children}</span>;
+}
+
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/70 bg-white p-4">
+    <section>
       <h2 className="text-sm font-medium text-[#6b645c]">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>

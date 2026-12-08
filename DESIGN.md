@@ -85,16 +85,17 @@ Frosted glass only works if something real sits behind it. Both surfaces use a f
 | `.bg-card` | Public cards | Same blur as `.panel`, with only the inset highlight |
 | `.form-surface` | Public intake and request forms | `rgb(22 22 24 / .94)`, almost solid so the backdrop photo never shows behind the fields. Muted text inside it is lifted to `#c9c6bf`. Inputs use a `white/7` fill with a `white/28` border |
 | `.glass` | Header, ghost buttons | `rgb(14 14 15 / .62)`, `blur(22px) saturate(150%)` |
-| `.admin-canvas` | Admin, behind everything | The same photo, covered by a canvas gradient from 90% to 96% |
-| `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .55)`, `blur(24px) saturate(170%)` |
-| admin panels | `section.rounded-xl`, `.rounded-xl.bg-white`, `.rounded-2xl.bg-white` | 24px radius, `rgb(255 255 255 / .6)`, `blur(24px) saturate(170%)`, white inset highlight, soft warm shadow |
-| `.frost-tint` + `.tint-single` / `.tint-care_plan` / `.tint-referral` | Admin visit cards | Same glass as admin panels, tinted with the booking type at 82%: gold `rgb(244 215 152)`, violet `rgb(214 204 247)`, teal `rgb(190 229 218)`, with a matching border at 50 to 55%. Secondary text on cards is `#4a443d` and links `#6b3f05` so they pass 4.5:1 on every tint |
+| `.admin-canvas` | Admin, behind everything | The same photo, covered by a canvas gradient from 82% to 92% so the photo shows through the glass |
+| `.admin-frost` | Admin sidebar and top bar | `rgb(255 255 255 / .42)`, `blur(24px) saturate(190%)` |
+| admin panels | `section.rounded-xl`, `.rounded-xl.bg-white`, `.rounded-2xl.bg-white` | 24px radius, a white sheen from 62% top-left to 30% mid, `blur(24px) saturate(190%)`, white top and left inset highlights, soft warm shadow |
+| `.frost-tint` + `.tint-single` / `.tint-care_plan` / `.tint-referral` | Admin visit cards | Same glass as admin panels, tinted with the booking type at 70%: gold `rgb(244 215 152)`, violet `rgb(214 204 247)`, teal `rgb(190 229 218)`, with a matching border at 50 to 55%. Secondary text on cards is `#4a443d` and links `#6b3f05` so they pass 4.5:1 on every tint |
 
 The rules:
 
 - Keep the blur between 16 and 24px. Admin panels use 24px and a 24px radius.
 - Visit card tints are clearly colored but light enough that ink text (`#1c1915`) and the darker card text colors stay above 4.5:1. Don't darken them further.
 - Don't stack more than two frosted layers.
+- Use glass sparingly in admin. Lists, filters, visit cards and actionable blocks get a panel. Read-only facts sit on the canvas. A client's page leads with contact as one row of tap-to-act pills (Call, Email, Map), then the stats in one ruled row, then eligibility as a wrapping grid beside the care plan.
 - Use a 1px hairline border (`border-white/10` dark, `#e4dfd6` light) rather than heavy shadows.
 - Never use gradient text, glow effects, neon, emoji icons or decorative blobs. These were removed on purpose because they made the site look machine-made.
 
