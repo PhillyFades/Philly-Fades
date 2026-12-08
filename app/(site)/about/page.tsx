@@ -44,18 +44,10 @@ export default async function AboutPage() {
           </div>
         </Container>
       </section>
-      <section className="relative min-h-[50svh] overflow-hidden border-y border-white/10">
-        <Image
-          src={van.src}
-          alt={van.alt}
-          fill
-          unoptimized
-          className="object-cover object-[38%_center]"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/80 to-ink/20" />
-        <Container className="relative flex min-h-[50svh] items-end py-12">
+      <section className="border-y border-white/10">
+        <Container className="grid items-center gap-10 py-12 lg:grid-cols-[0.8fr_1.2fr]">
           <p className="max-w-lg font-display text-3xl leading-none">Individual visits happen where the client lives or is cared for. The van is for partnership and community days.</p>
+          <Image src={van.src} alt={van.alt} width={van.width} height={van.height} className="h-auto w-full" sizes="(min-width: 1024px) 60vw, 100vw" />
         </Container>
       </section>
       <section className="py-16">

@@ -16,10 +16,6 @@ export default function ServicesPage() {
       <PageHero eyebrow="Who we serve" title={<>For people who <Gold>can’t</Gold> get to the shop.</>}>
         {site.name} brings a licensed barber to a residence or care facility when illness, disability, injury, sensory needs, or mobility limits make a barbershop visit impossible.
       </PageHero>
-      <Container className="pt-12">
-        <ComplianceNotice />
-      </Container>
-
       <Section className="!pt-16">
         <h2 className="font-display text-[clamp(2rem,4.5vw,3.2rem)] leading-[0.95]">Individual homebound visits</h2>
         <dl className="mt-10 divide-y divide-white/10 border-y border-white/10">
@@ -72,6 +68,9 @@ export default function ServicesPage() {
           </div>
         </div>
       </Section>
+      <Container className="pb-16">
+        <ComplianceNotice />
+      </Container>
     </>
   );
 }

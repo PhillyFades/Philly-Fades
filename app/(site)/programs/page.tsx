@@ -55,9 +55,7 @@ export default async function ProgramsPage() {
 
       <section className="py-10">
         <Container>
-          <div className="relative aspect-[21/9] overflow-hidden rounded-3xl border border-white/10">
-            <Image src={van.src} alt={van.alt} fill unoptimized className="object-cover object-[38%_center]" sizes="(min-width: 1200px) 1150px, 100vw" />
-          </div>
+          <Image src={van.src} alt={van.alt} width={van.width} height={van.height} className="mx-auto h-auto w-full max-w-4xl" sizes="(min-width: 1024px) 900px, 100vw" />
         </Container>
       </section>
 

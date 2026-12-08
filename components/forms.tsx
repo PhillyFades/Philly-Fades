@@ -38,7 +38,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block text-sm text-white" htmlFor={name}>
+    <label className="block text-base text-white" htmlFor={name}>
       <span className="mb-2 block font-medium">{label}</span>
       {children}
       {error ? (
@@ -487,7 +487,7 @@ export function BookingForm({
             Complete the eligibility intake to open the calendar.
           </p>
         )}
-        <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-40"}>
+        <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-60"}>
           <MinToday id="requestedDate" />
           <div className="grid gap-5 md:grid-cols-2">
             <Field label="Name of the person receiving the service" name="clientName" error={errors.clientName}>

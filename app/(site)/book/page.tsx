@@ -16,14 +16,11 @@ export default function BookPage() {
   return (
     <>
       <PageHero eyebrow="Homebound dispatch intake" title={<>Eligibility first, <Gold>then</Gold> the calendar.</>}>
-        This form is for a person who cannot get to a barbershop. The client or a caregiver, case manager, nurse, or VA coordinator completes the intake and signs the certification before a time can be confirmed. School, community, and sponsored days go through partnerships instead.
+        For anyone who can’t get to a barbershop. Fill in the intake, sign, and Mike confirms a time.
       </PageHero>
-      <Container className="pt-12">
-        <ComplianceNotice />
-      </Container>
       <section className="py-12">
         <Container className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
-          <div className="rounded-2xl border border-white/10 bg-card p-6 md:p-10">
+          <div className="form-surface rounded-2xl border border-white/15 p-6 md:p-10">
             <HouseCallForm configured={isIntakeConfigured()} />
           </div>
           <aside className="panel h-fit divide-y divide-white/10 rounded-2xl border border-white/10 lg:sticky lg:top-24">
@@ -71,6 +68,9 @@ export default function BookPage() {
           </aside>
         </Container>
       </section>
+      <Container className="pb-16">
+        <ComplianceNotice />
+      </Container>
     </>
   );
 }

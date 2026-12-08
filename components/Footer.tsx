@@ -131,10 +131,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm leading-6 text-muted">
-            <Link href="/book" className="text-sun hover:underline">The intake</Link> is for clients who cannot travel to a shop. Anyone who can come in should book a chair at {site.dispatchShop}.
-          </p>
+        <div className="mx-auto flex w-full max-w-6xl px-5 py-6">
           <a
             href={settings.inShopUrl}
             target="_blank"
