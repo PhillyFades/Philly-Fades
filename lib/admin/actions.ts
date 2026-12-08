@@ -10,6 +10,7 @@ import { adminPath } from "@/lib/admin/path";
 import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 import { addressColumns, formatAddress, stateCode } from "@/lib/address";
 import { startMembershipCheckout } from "@/lib/billing";
+import { findMembership } from "@/content/pricing";
 import { getPublicCatalog } from "@/lib/cms";
 import { exactly, sendAccountLink } from "@/lib/accounts";
 import { createServiceRole } from "@/lib/admin/service";
@@ -375,6 +376,10 @@ export async function createMembership(formData: FormData): Promise<AdminResult>
   if (!client.email) return { ok: false, message: "Add an email. Stripe needs it for the monthly receipts." };
   const plan = (await getPublicCatalog()).plans.find((item) => item.id === text(formData, "tier_id", 80));
   if (!plan) return { ok: false, message: "Choose a care plan." };
+  // Stripe bills from content/pricing.ts, so a plan edited on the Content page cannot be checked out yet.
+  if (findMembership(plan.id)?.priceMonthlyCents !== plan.priceCents) {
+    return { ok: false, message: "Stripe cannot bill this plan at its listed price yet. Choose another plan, or ask for the Stripe price to be updated." };
+  }
   if (current.preview) return { ok: true, message: "Preview does not save care plans." };
   const { data: existing } = await current.supabase!
     .from("membership_signups")
@@ -414,6 +419,7 @@ export async function sendPaymentLink(formData: FormData): Promise<AdminResult> 
   const current = await session();
   const member = await membershipRow(current, text(formData, "id", 80));
   if (!member) return { ok: false, message: "That membership is not on file." };
+  if (!["pending_payment", "pending", "requested"].includes(member.status)) return { ok: false, message: "This care plan is not waiting on a payment." };
   if (current.preview) return { ok: false, message: "Preview cannot open Stripe." };
   return paymentLink(member.id, { name: member.full_name, email: member.email, phone: member.phone, planId: member.tier_id, priceCents: member.price_cents });
 }
@@ -457,7 +463,7 @@ async function paymentLink(membershipId: string, member: { name: string; email: 
   const texted = await sendSms(member.phone, `${site.name}: here is the link to start your care plan. Review the monthly terms and pay here: ${url} The link works for 24 hours. Questions: ${site.phone}. Reply STOP to opt out.`);
   return {
     ok: true,
-    message: texted ? "Payment link texted to the client. It works for 24 hours." : "Copy the payment link below and send it to the client. It works for 24 hours.",
+    message: `${texted ? "Payment link texted to the client." : "Copy the payment link below and send it to the client."} It works for 24 hours, and any earlier link for this plan stops working.`,
     link: url,
   };
 }
