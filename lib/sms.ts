@@ -47,10 +47,18 @@ export async function sendVisitSms(
   kind: SmsKind,
   deps: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {},
 ) {
+  return sendSms(notice.phone, smsText(notice, kind), deps);
+}
+
+export async function sendSms(
+  phone: string,
+  text: string,
+  deps: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {},
+) {
   const account = readTwilioEnv(deps.env || process.env);
-  const to = toE164(notice.phone || "");
+  const to = toE164(phone || "");
   if (!account || !to) return false;
-  const body = new URLSearchParams({ To: to, Body: smsText(notice, kind) });
+  const body = new URLSearchParams({ To: to, Body: text });
   if (account.service) body.set("MessagingServiceSid", account.service);
   else body.set("From", account.from);
   try {

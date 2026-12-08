@@ -30,6 +30,19 @@ function integrationId() {
   return `buzzboxx_membership_${suffix}`;
 }
 
+/** Only the newest link for a care plan can be paid, so one plan never starts two monthly subscriptions. */
+export async function expireOpenCheckouts(
+  stripe: { checkout: { sessions: Pick<Stripe.Checkout.SessionResource, "list" | "expire"> } },
+  membershipId: string,
+  now = Date.now(),
+) {
+  // Checkout links last 24 hours, so older sessions are already expired.
+  const sessions = stripe.checkout.sessions.list({ status: "open", created: { gte: Math.floor(now / 1000) - 86400 }, limit: 100 });
+  for await (const session of sessions) {
+    if (session.client_reference_id === membershipId) await stripe.checkout.sessions.expire(session.id);
+  }
+}
+
 export async function startMembershipCheckout(input: {
   membershipId: string;
   planId: string;
@@ -62,6 +75,7 @@ export async function startMembershipCheckout(input: {
     });
     priceId = price.id;
   }
+  await expireOpenCheckouts(stripe, input.membershipId);
   const origin = siteUrl();
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
