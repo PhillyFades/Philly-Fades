@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { HiddenAdminEntry } from "@/components/HiddenAdminEntry";
 import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
-import { Wordmark } from "@/components/ui";
 import { communityLinks, nav, site } from "@/content/site";
 import { footerDisclaimer } from "@/content/compliance";
 import { adminPath } from "@/lib/admin/path";
@@ -16,9 +15,8 @@ export function Footer({ settings }: { settings: PublicSettings }) {
         <div>
           <div className="flex items-center gap-3">
             <HiddenAdminEntry href={adminPath("/login")}>
-              <Logo className="h-12 w-24" />
+              <Logo className="h-24 w-40" />
             </HiddenAdminEntry>
-            <Wordmark className="text-xl" />
           </div>
           <p className="mt-4 max-w-sm text-base leading-7 text-muted">
             {site.dba}. Homebound and medically necessary barber visits by {site.barber}, a Pennsylvania licensed barber.
@@ -96,7 +94,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                 </NavLink>
               </li>
               <li>
-                <Link href="/privacy" className="text-sm text-white hover:text-[#FFC72C]">
+                <Link href="/privacy" className="text-sm text-white hover:text-[#F8C800]">
                   Privacy
                 </Link>
               </li>

@@ -18,13 +18,15 @@ Tokens are in `app/globals.css` under `@theme inline`. Use them as Tailwind clas
 | `ink` | `#0b0b0c` | Page background, text on gold buttons |
 | `card` | `rgb(30 30 32 / 0.55)` | Frosted card fill (`bg-card`) |
 | `line` | `rgb(255 255 255 / 0.1)` | Hairline borders and rules |
-| `gold` | `#c9a45c` | Eyebrows, step labels, icon tiles, hover borders |
-| `sun` | `#ffc72c` | Primary buttons, focus ring, selection, checkbox accent |
+| `gold` | `#f8c800` | Eyebrows, step labels, icon tiles, hover borders |
+| `sun` | `#f8c800` | Primary buttons, focus ring, selection, checkbox accent. Hover on solid buttons is `#ffd633` |
 | `muted` | `#a8a6a1` | Secondary text |
 | Body text | `#f5f3ee` | Default text color |
 | Error border | `#ffb4b4` | Inputs with `aria-invalid="true"` |
 
-Sun is the one action color. Use it for the main call to action on a screen, not for decoration. Gold is the quiet accent.
+The brand yellow is `#F8C800`, the same yellow as the logo and the van graphics. `gold` and `sun` are both set to it, so every yellow on the public site matches. Don't add another yellow. Use solid yellow fills for the main call to action on a screen, not for decoration.
+
+**Logo.** The logo is `/images/logo.webp` (transparent background), set as `logo` in `content/site.ts` and drawn by `Logo` in `components/Logo.tsx`. The favicon is `app/icon.png` and `app/apple-icon.png`, and link previews use `/images/og-logo.jpg` (`ogImage`). Regenerate all three from the same source file when the logo changes.
 
 ### Admin desk (light)
 

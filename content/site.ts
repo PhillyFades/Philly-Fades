@@ -58,6 +58,21 @@ export const referrerRoles = [
   { id: "other", label: "Other partner" },
 ] as const;
 
+export const logo = {
+  src: "/images/logo.webp",
+  alt: "Philly Fades Buzz Boxx logo",
+  width: 900,
+  height: 549,
+} as const;
+
+// The logo on the site's dark background, sized for link previews.
+export const ogImage = {
+  src: "/images/og-logo.jpg",
+  alt: "Philly Fades Buzz Boxx logo",
+  width: 1200,
+  height: 630,
+} as const;
+
 // Full photo with the skyline. Used for link previews, where a transparent image would look broken.
 export const vanPhoto = {
   src: "/images/mobile-van.jpg",
