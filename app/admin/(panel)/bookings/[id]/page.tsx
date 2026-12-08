@@ -9,9 +9,10 @@ import { formatDollars } from "@/content/pricing";
 import { saveBooking } from "@/lib/admin/actions";
 import { statusLabel } from "@/components/admin/design";
 import { formatStamp } from "@/lib/admin/dates";
-import { loadBooking, type BookingRow } from "@/lib/admin/data";
+import { loadBooking, loadMembership, type BookingRow } from "@/lib/admin/data";
+import { VisitPayment } from "@/components/admin/Billing";
 import { adminPath } from "@/lib/admin/path";
-import { paymentLabel, personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
+import { personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 import { safeGoogleUrl } from "@/lib/google";
 import { addressTypeLabel, attestationText, licenses, reasonLabel } from "@/content/compliance";
 import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
@@ -40,6 +41,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const row = await loadBooking(id);
   if (!row) notFound();
+  const plan = row.membership_id ? await loadMembership(row.membership_id) : null;
   const when = visitWhen(row);
   const place = visitPlace(row);
   const type = serviceType(row);
@@ -158,13 +160,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </Panel>
         <Panel label="Payment">
-          <p className="text-lg text-[#1c1915]">{fee}</p>
-          <p className="mt-1 text-sm text-[#4a443d]">{paymentLabel(row.payment_method)}</p>
-          {row.membership_id ? (
-            <Link href={adminPath(`/memberships/${row.membership_id}`)} className="mt-2 inline-block text-sm text-sun underline">
-              Open the care plan
-            </Link>
-          ) : null}
+          <p className="mb-2 text-lg text-[#1c1915]">{fee}</p>
+          <VisitPayment row={row} plan={plan} />
         </Panel>
       </div>
 

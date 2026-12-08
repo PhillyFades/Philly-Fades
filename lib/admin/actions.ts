@@ -3,12 +3,13 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { eligibilityAttestation, site, siteUrl } from "@/content/site";
-import { portalForCustomer } from "@/lib/billing";
+import { portalForCustomer, stripeClient } from "@/lib/billing";
+import { formatDollars } from "@/content/pricing";
 import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
 import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
-import { insertFlexible, saveGoogleEvent } from "@/lib/connect";
+import { insertFlexible, saveGoogleEvent, updateFlexible } from "@/lib/connect";
 import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
@@ -103,6 +104,62 @@ export async function openMemberBilling(formData: FormData): Promise<AdminResult
   const portal = await portalForCustomer(customerId, `${siteUrl()}${adminPath(`/memberships/${id}`)}`);
   if (!portal.url) return { ok: false, message: portal.message };
   return { ok: true, message: "Opening billing.", href: portal.url };
+}
+
+export async function chargeVisit(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  const amountCents = Math.round(Number(text(formData, "amount", 12).replace(/[$,\s]/g, "")) * 100);
+  if (!Number.isFinite(amountCents) || amountCents < 100 || amountCents > 200000) {
+    return { ok: false, message: "Enter the visit total in dollars, between $1 and $2,000." };
+  }
+  if (current.preview) return { ok: false, message: "Preview cannot charge cards." };
+  const stripe = stripeClient();
+  if (!stripe) return { ok: false, message: "Card billing is not connected." };
+  const { data: row } = await current.supabase!.from("bookings").select("*").eq("id", id).maybeSingle();
+  if (!row) return { ok: false, message: "That visit was not found." };
+  if (row.payment_status === "paid") return { ok: false, message: "This visit is already paid." };
+  if (!row.stripe_customer_id || !row.stripe_payment_method_id) return { ok: false, message: "There is no card on file for this visit yet." };
+  // Claim the visit first so two overlapping charges (even with different totals) cannot both run.
+  // shortcut: a crash mid-charge leaves "charging"; fix it from Stripe by hand if that ever happens.
+  const { data: claimed } = await current.supabase!.from("bookings")
+    .update({ payment_status: "charging" })
+    .eq("id", id)
+    .not("payment_status", "in", "(paid,charging)")
+    .select("id");
+  if (!claimed?.length) return { ok: false, message: "This visit is already paid, or a charge is already running. Check Stripe." };
+  let patch: Record<string, unknown>;
+  let result: AdminResult;
+  try {
+    const intent = await stripe.paymentIntents.create(
+      {
+        amount: amountCents,
+        currency: "usd",
+        customer: row.stripe_customer_id,
+        payment_method: row.stripe_payment_method_id,
+        off_session: true,
+        confirm: true,
+        description: `Home visit for ${row.client_name}`,
+        metadata: { booking_id: id },
+      },
+      // A double tap reuses the same charge; a retry after a decline gets a new key.
+      { idempotencyKey: `visit-${id}-${amountCents}-${row.stripe_payment_intent_id ?? "first"}` },
+    );
+    const paid = intent.status === "succeeded";
+    patch = paid
+      ? { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null, fee_cents: row.fee_cents ?? amountCents }
+      : { payment_status: "failed", stripe_payment_intent_id: intent.id, payment_error: `Stripe status: ${intent.status.replaceAll("_", " ")}` };
+    result = paid ? { ok: true, message: `Charged ${formatDollars(amountCents)}.` } : { ok: false, message: `The charge is ${intent.status.replaceAll("_", " ")}. Check it in Stripe.` };
+  } catch (error) {
+    const stripeError = error as { message?: string; payment_intent?: { id?: string } };
+    const message = stripeError.message || "The charge failed.";
+    patch = { payment_status: "failed", payment_error: message, stripe_payment_intent_id: stripeError.payment_intent?.id ?? row.stripe_payment_intent_id };
+    result = { ok: false, message: `Not charged: ${message}` };
+  }
+  await updateFlexible(current.supabase!, "bookings", id, patch);
+  revalidatePath(`/admin/bookings/${id}`);
+  revalidatePath("/admin/clients", "layout");
+  return result;
 }
 
 export async function saveMembership(formData: FormData): Promise<AdminResult> {

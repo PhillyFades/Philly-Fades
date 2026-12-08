@@ -23,8 +23,21 @@ export type BookingRow = ReturnType<typeof sampleBookings>[number] & {
   service_address_type?: string | null;
   attested_at?: string | null;
   barber_license?: string | null;
+  stripe_customer_id?: string | null;
+  stripe_payment_method_id?: string | null;
+  card_brand?: string | null;
+  card_last4?: string | null;
+  card_exp?: string | null;
+  payment_status?: string | null;
+  stripe_payment_intent_id?: string | null;
+  amount_paid_cents?: number | null;
+  paid_at?: string | null;
+  payment_error?: string | null;
 };
-export type MembershipRow = ReturnType<typeof sampleMemberships>[number];
+export type MembershipRow = ReturnType<typeof sampleMemberships>[number] & {
+  stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
+};
 export type RequestRow = ReturnType<typeof sampleRequests>[number];
 export type BlockRow = ReturnType<typeof sampleBlocks>[number];
 export type PlanRow = (typeof previewPlans)[number];

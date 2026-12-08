@@ -14,6 +14,7 @@ import { site } from "@/content/site";
 import { attestationText as eligibilityAttestation, demographicForReason, dispatchRecord } from "@/content/compliance";
 import { TERMS_VERSION } from "@/lib/billing";
 import { startCheckout } from "@/lib/payments";
+import { startCardSetup } from "@/lib/visit-billing";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { NOT_CONFIGURED_MESSAGE, type ActionResult, type FieldErrors } from "@/lib/types";
 import {
@@ -286,15 +287,20 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
 
   if (paymentMethod !== "pending_card") return { ...stored, detail };
 
-  const checkout = await startCheckout({
-    kind: "booking",
-    referenceId: stored.id,
-    amountCents: plan?.cents ?? null,
-    description: plan?.label ?? "Home visit",
-    customerEmail: parsed.value.clientEmail,
-  });
-
-  return { ...stored, checkoutUrl: checkout.url, detail };
+  // Save a card now (nothing charged); the desk charges the confirmed total after the visit.
+  try {
+    const setup = await startCardSetup({
+      id: stored.id,
+      client_name: parsed.value.clientName,
+      client_email: parsed.value.clientEmail,
+      client_phone: parsed.value.clientPhone,
+    });
+    if (setup.customerId && supabase) await supabase.from("bookings").update({ stripe_customer_id: setup.customerId }).eq("id", stored.id);
+    if (setup.url) return { ...stored, checkoutUrl: setup.url, detail: `${detail} The next screen is Stripe, where you save a card. It is not charged until after the visit.` };
+  } catch (error) {
+    console.error("Card setup failed", error instanceof Error ? error.message : error);
+  }
+  return { ...stored, detail };
 }
 
 export async function submitMembership(raw: unknown): Promise<ActionResult> {
