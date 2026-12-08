@@ -55,7 +55,7 @@ export function LoginForm({
           name="intent"
           value="password"
           disabled={pending}
-          className="inline-flex h-9 w-full items-center justify-center rounded-full bg-sun px-4 text-sm font-semibold text-ink disabled:opacity-60"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60"
         >
           {pending ? "Working…" : "Sign in"}
         </button>

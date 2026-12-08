@@ -104,29 +104,31 @@ export function CalendarBoard({
         <Legend swatch="bg-[#1e3a5f]" label="Event" />
         <Legend swatch="bg-[#e7d7a8]" label="Closed" />
       </div>
-      <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-[#6b645c]">
+      <div className="grid grid-cols-7 gap-1 text-center sm:gap-2 text-xs font-medium text-[#6b645c]">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
           <p key={day}>{day}</p>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-7 gap-2">
+      <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-2">
         {days.map((day) => {
           const key = isoDate(day);
           const entries = (byDate.get(key) ?? []).slice().sort((a, b) => a.start.localeCompare(b.start));
           const today = key === initialDate;
           const closed = blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
           return (
-            <div key={key} className={`min-h-28 rounded-xl border p-2 ${today ? "border-[#c5922a] bg-[#fff8e8]" : closed ? "border-[#e7d7a8] bg-[#fbf6ea]" : "border-[#e4dfd6] bg-white"}`}>
+            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${today ? "border-[#c5922a] bg-[#fff8e8]" : closed ? "border-[#e7d7a8] bg-[#fbf6ea]" : "border-[#e4dfd6] bg-white"}`}>
               <p className={`text-xs ${today ? "font-semibold text-[#8a5a12]" : "text-[#6b645c]"}`}>
                 {day.getDate()}
-                {today ? <span className="ml-1">Today</span> : null}
-                {closed ? <span className="ml-1 text-[#8a5a12]">Closed</span> : null}
+                {today ? <span className="ml-1 hidden sm:inline">Today</span> : null}
+                {closed ? <span className="ml-1 hidden text-[#8a5a12] sm:inline">Closed</span> : null}
               </p>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
-                  <Link key={entry.id} href={entry.href} className={`block rounded-lg px-1.5 py-1 text-left text-xs leading-4 ${tones[entry.kind]}`}>
-                    <span className="block font-semibold">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
-                    <span className="block truncate">{entry.title}</span>
+                  <Link key={entry.id} href={entry.href} title={entry.title} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
+                    {/* Phone cells are ~45px wide: show the start time only, full slot and name from sm up. */}
+                    <span className="block font-semibold sm:hidden">{formatClock(entry.start).replace(/:00| /g, "") || "Visit"}</span>
+                    <span className="hidden font-semibold sm:block">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
+                    <span className="hidden truncate sm:block">{entry.title}</span>
                   </Link>
                 ))}
               </div>

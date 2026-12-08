@@ -32,7 +32,7 @@ export function EditDrawer({
 
   const triggerClass =
     tone === "primary"
-      ? "inline-flex h-9 items-center rounded-full bg-sun px-3 text-sm font-semibold text-ink"
+      ? "inline-flex h-9 items-center rounded-full bg-[#1c1915] px-3 text-sm font-semibold text-white"
       : "inline-flex h-8 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-xs font-semibold text-[#1c1915] hover:border-[#1c1915]";
 
   return (

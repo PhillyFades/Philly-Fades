@@ -70,7 +70,7 @@ export function ProgramView({
           </div>
         </Container>
       </section>
-      <section className="py-20">
+      <section className="py-14 md:py-20">
         <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <ul className="panel h-fit divide-y divide-white/10 rounded-3xl border border-white/10">
             {points.map((point) => (

@@ -59,7 +59,7 @@ export default async function ProgramsPage() {
         </Container>
       </section>
 
-      <section className="py-16 md:py-20">
+      <section className="py-12 md:py-20">
         <Container>
           <Eyebrow>Partner programs</Eyebrow>
           <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
@@ -83,7 +83,7 @@ export default async function ProgramsPage() {
         </Container>
       </section>
 
-      <section className="py-16 md:py-20">
+      <section className="py-12 md:py-20">
         <Container>
           <div className="panel grid gap-10 rounded-3xl border border-white/10 p-7 md:p-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>

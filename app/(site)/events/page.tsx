@@ -108,7 +108,7 @@ export default async function EventsPage({
           </div>
         ) : (
           <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">
-            New dates posted soon.{" "}
+            Watch Instagram for the next one.{" "}
             <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
               Follow {site.instagramHandle}
             </a>
