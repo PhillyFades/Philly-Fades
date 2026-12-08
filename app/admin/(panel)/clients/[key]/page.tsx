@@ -78,7 +78,7 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         <Stat label="Paid for visits" value={spent ? formatDollars(spent) : "—"} />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-3">
         <Panel title="Contact">
           <dl className="space-y-2 text-sm">
             <Row label="Phone">
@@ -214,7 +214,7 @@ function yes(value: boolean | null | undefined) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/70 bg-white px-4 py-3">
+    <div className="border-t border-[#d9d1c3] pt-3">
       <p className="text-xs text-[#6b645c]">{label}</p>
       <p className="mt-1 font-display text-2xl leading-none text-[#1c1915]">{value}</p>
     </div>
@@ -223,7 +223,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/70 bg-white p-4">
+    <section className="border-t border-[#d9d1c3] pt-3">
       <h2 className="text-sm font-medium text-[#6b645c]">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
