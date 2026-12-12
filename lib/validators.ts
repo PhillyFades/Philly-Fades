@@ -147,11 +147,11 @@ function readIntake(data: Record<string, unknown>, errors: FieldErrors) {
   };
 }
 
-function digits(value: string) {
+export function digits(value: string) {
   return value.replace(/\D/g, "");
 }
 
-function emailOk(value: string) {
+export function emailOk(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
@@ -161,7 +161,7 @@ function todayInPhiladelphia() {
   }).format(new Date());
 }
 
-function readAddress(data: Record<string, unknown>, errors: FieldErrors): AddressInput {
+export function readAddress(data: Record<string, unknown>, errors: FieldErrors): AddressInput {
   const addressLine1 = text(data.addressLine1, 120);
   const addressLine2 = text(data.addressLine2, 40);
   const city = text(data.city, 80);

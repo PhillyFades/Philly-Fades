@@ -1,5 +1,5 @@
 import { isLocked, type AttemptStamp } from "@/lib/admin/lockout";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export const LOCKED_MESSAGE = "Too many attempts. Try again later.";
 export const INVALID_MESSAGE = "Invalid email or password.";
@@ -24,7 +24,7 @@ function recordsProblem(detail: string) {
 }
 
 async function failureStamps(column: "email" | "ip", value: string) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return { error: "missing service role" as const, rows: [] as AttemptStamp[] };
   if (!value) return { error: null, rows: [] as AttemptStamp[] };
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -41,7 +41,7 @@ async function failureStamps(column: "email" | "ip", value: string) {
 }
 
 export async function loginGate(email: string, ip: string) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) {
     console.error("admin sign-in blocked", "missing service role");
     return { ok: false as const, message: CONFIG_MESSAGE };
@@ -60,7 +60,7 @@ export async function loginGate(email: string, ip: string) {
 }
 
 export async function logAttempt(entry: { email: string; ip: string; success: boolean; reason: string }) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) {
     console.error("admin attempt log", "missing service role");
     return;

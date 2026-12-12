@@ -5,7 +5,7 @@ import { addressColumns, formatAddress } from "@/lib/address";
 import { findRequestKind } from "@/content/requests";
 import { findFeePlan, findMembership } from "@/content/pricing";
 import { getPublicCatalog } from "@/lib/cms";
-import { deleteRow, insertFlexible, prepareMembershipVisit, saveGoogleEvent } from "@/lib/connect";
+import { deleteRow, insertRow as insertTableRow, prepareMembershipVisit, saveGoogleEvent } from "@/lib/connect";
 import { googlePublicSentence, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import { newYorkToday } from "@/lib/admin/dates";
@@ -97,11 +97,11 @@ function refreshDesk() {
 async function insertRow(
   table: "bookings" | "membership_signups" | "event_inquiries" | "community_referrals" | "vendor_intakes",
   row: Record<string, unknown>,
-): Promise<ActionResult & { dropped?: string[] }> {
+): Promise<ActionResult> {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { ok: false, code: "not_configured", error: NOT_CONFIGURED_MESSAGE };
 
-  const saved = await insertFlexible(supabase, table, row);
+  const saved = await insertTableRow(supabase, table, row);
   if (!saved.ok) {
     return {
       ok: false,
@@ -109,7 +109,7 @@ async function insertRow(
       error: "We could not save this request. If Supabase is new, apply the migration in supabase/migrations and try again.",
     };
   }
-  return { ok: true, id: saved.id, checkoutUrl: null, dropped: saved.dropped };
+  return { ok: true, id: saved.id, checkoutUrl: null };
 }
 
 function refusalFields(field: "" | "date" | "time" | "email", message: string, booking: boolean): FieldErrors {
@@ -252,20 +252,16 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     membershipId = membership.id;
   }
 
-  const saved = await insertRow("bookings", {
+  const stored = await insertRow("bookings", {
     ...bookingRow,
     ...(membershipId ? { membership_id: membershipId } : {}),
     ...addressColumns(parsed.value),
     is_veteran: parsed.value.isVeteran,
     has_disability: parsed.value.hasDisability,
   });
-  const stored = saved.ok ? saved : await insertRow("bookings", bookingRow);
   if (!stored.ok) {
     if (createdMembershipId && supabase) await deleteRow(supabase, "membership_signups", createdMembershipId);
     return stored;
-  }
-  if (stored.dropped?.includes("membership_id")) {
-    detail = "The visit is saved. Apply supabase/migrations/20261201120000_membership_visits.sql so it stays attached to the membership.";
   }
   detail = await publishVisit({ ...bookingRow, id: stored.id, membership_id: membershipId }, detail);
   refreshDesk();
@@ -423,9 +419,6 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
   }
 
   let detail = prepared.detail;
-  if (visit.dropped?.includes("membership_id")) {
-    detail = "The membership and the first visit are saved. Apply supabase/migrations/20261201120000_membership_visits.sql so the calendar can keep them together.";
-  }
   detail = await publishVisit({
     id: visit.id,
     client_name: parsed.value.fullName,

@@ -9,7 +9,7 @@ import {
 import { isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
 import { deviceLabel } from "@/lib/admin/device-cookie";
 import { LOCKED_MESSAGE, logAttempt, loginGate } from "@/lib/admin/rate-limit";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { site } from "@/content/site";
 
 const RP_NAME = site.name;
@@ -42,7 +42,7 @@ function partyOk(party: RelyingParty) {
 }
 
 async function saveChallenge(kind: "registration" | "authentication", challenge: string, userId: string | null) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) {
     console.error("webauthn challenge", "missing service role");
     return null;
@@ -63,7 +63,7 @@ async function saveChallenge(kind: "registration" | "authentication", challenge:
 }
 
 async function takeChallenge(id: string, kind: "registration" | "authentication") {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const found = await service.from("admin_webauthn_challenges").select("id, user_id, challenge, kind, expires_at").eq("id", id).maybeSingle();
   await service.from("admin_webauthn_challenges").delete().eq("id", id);
@@ -76,7 +76,7 @@ async function takeChallenge(id: string, kind: "registration" | "authentication"
 }
 
 export async function beginRegistration(userId: string, email: string, party: RelyingParty) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service || !partyOk(party)) return null;
   const existing = await service.from("admin_passkeys").select("credential_id, transports").eq("user_id", userId);
   if (existing.error) {
@@ -125,7 +125,7 @@ export async function finishRegistration(userId: string, challengeId: string, bo
   }
   if (!verified.verified) return false;
   const credential = verified.registrationInfo.credential;
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return false;
   const saved = await service.from("admin_passkeys").insert({
     user_id: userId,
@@ -178,7 +178,7 @@ export async function finishAuthentication(challengeId: string, body: unknown, p
     await logAttempt({ email: "", ip, success: false, reason: "passkey" });
     return null;
   }
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) {
     console.error("passkey verify", "missing service role");
     return null;

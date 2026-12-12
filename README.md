@@ -19,8 +19,8 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 | Name | Where |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key. Insert-only under RLS. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Preferred by the server actions. Never prefix it with `NEXT_PUBLIC_`. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key. Reads published content and signs people in. It cannot write any table. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Required: every form and webhook saves with it. Never prefix it with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, the sitemap, and JSON-LD. |
 | `GOOGLE_CLIENT_ID` | OAuth client for the desk Google account. |
 | `GOOGLE_CLIENT_SECRET` | Server only. Paired with the client id. |
@@ -47,7 +47,7 @@ supabase db push
 
 Or paste the file into the Supabase SQL editor and run it once.
 
-RLS is on for every intake table. `anon` and `authenticated` can insert and cannot read, update, or delete. The service role, used only in server actions, bypasses RLS. Bookings require `eligibility_confirmed = true`.
+RLS is on for every table. The public key can read published content only and cannot insert, so every form goes through the server's validation. The service role, used only on the server (`getSupabaseAdmin()` in `lib/supabase.ts`), bypasses RLS. Signed-in admins read and write through `is_admin()` policies.
 
 ### Tables
 

@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Card, Container, PageHero } from "@/components/ui";
 import { formatDollars } from "@/content/pricing";
 import { signOutClient } from "@/lib/account-actions";
 import { accountAddress, accountFromUser, exactly } from "@/lib/accounts";
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PlanButton } from "./forms";
 
@@ -16,12 +17,14 @@ type Visit = { id: string; status: string; requested_date: string; requested_tim
 type Plan = { id: string; tier_name: string; price_cents: number; status: string; stripe_customer_id: string | null };
 
 async function AccountPageBody() {
+  // Per-request page: mark it first so Supabase's clock reads stay out of the prerender pass, as requireAdmin does.
+  await connection();
   const supabase = await createSupabaseServer();
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
   if (!user?.email) redirect("/account/login");
   const account = accountFromUser(user);
   if (!account.setUp) redirect("/account/setup");
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   // Rows are matched on the signed-in email, which Supabase has verified.
   const [visits, plans] = service
     ? await Promise.all([
