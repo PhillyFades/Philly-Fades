@@ -20,7 +20,6 @@ function ClientFields({ emailRequired = false }: { emailRequired?: boolean }) {
       <AdminField label="City" name="city" defaultValue="Philadelphia" required />
       <AdminField label="State" name="state" defaultValue="PA" width="narrow" required />
       <AdminField label="ZIP" name="zip" inputMode="text" width="narrow" required />
-      <AdminField label="County" name="service_county" options={[choose, ...site.counties.map((county) => ({ value: county, label: county }))]} span={3} required />
       <AdminField label="Why they need a home visit" name="qualifying_reason" options={[choose, ...qualifyingReasons.map((item) => ({ value: item.id, label: item.label }))]} span={3} required />
       <AdminField label="Kind of address" name="service_address_type" options={[choose, ...addressTypes.map((item) => ({ value: item.id, label: item.label }))]} span={3} required />
     </AdminFields>

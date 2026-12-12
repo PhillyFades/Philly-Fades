@@ -4,7 +4,6 @@ import { memberships } from "@/content/pricing";
 import { eligibilityAttestation, site } from "@/content/site";
 import { copyFallbacks } from "@/lib/cms";
 import { newYorkToday } from "@/lib/admin/dates";
-import { missingColumnName } from "@/lib/rows";
 import { revalidatePath, updateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -22,9 +21,9 @@ export const SAMPLE_BOOKING_IDS = [
 ] as const;
 
 export const SAMPLE_MEMBERSHIP_IDS = [
-  "m1000000-0000-4000-8000-000000000001",
-  "m1000000-0000-4000-8000-000000000002",
-  "m1000000-0000-4000-8000-000000000003",
+  "c1000000-0000-4000-8000-000000000001",
+  "c1000000-0000-4000-8000-000000000002",
+  "c1000000-0000-4000-8000-000000000003",
 ] as const;
 
 export const SAMPLE_REQUEST_IDS = [
@@ -34,8 +33,8 @@ export const SAMPLE_REQUEST_IDS = [
 ] as const;
 
 export const SAMPLE_SLOT_IDS = [
-  "s1000000-0000-4000-8000-000000000001",
-  "s1000000-0000-4000-8000-000000000002",
+  "d1000000-0000-4000-8000-000000000001",
+  "d1000000-0000-4000-8000-000000000002",
 ] as const;
 
 export const SAMPLE_BLOCK_ID = "a1000000-0000-4000-8000-000000000001";
@@ -535,20 +534,10 @@ function sampleSettings() {
   };
 }
 
-async function insertFlexible(supabase: SupabaseClient, table: string, rows: Record<string, unknown>[], onConflict = "id") {
+async function upsertSample(supabase: SupabaseClient, table: string, rows: Record<string, unknown>[], onConflict = "id") {
   for (const row of rows) {
-    const current = { ...row };
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      const { error } = await supabase.from(table).upsert(current, { onConflict, ignoreDuplicates: true });
-      if (!error) break;
-      const column = missingColumnName(error.message);
-      if (column && column in current) {
-        delete current[column];
-        continue;
-      }
-      console.error(`sample ${table}`, error.message);
-      break;
-    }
+    const { error } = await supabase.from(table).upsert(row, { onConflict, ignoreDuplicates: true });
+    if (error) console.error(`sample ${table}`, error.message);
   }
 }
 
@@ -580,12 +569,12 @@ async function seedDesk(supabase: SupabaseClient) {
     (await isEmpty(supabase, "gallery_items")) ||
     (await isEmpty(supabase, "site_settings")) ||
     (await isEmpty(supabase, "site_copy"));
-  if (await isEmpty(supabase, "membership_plans")) await insertFlexible(supabase, "membership_plans", samplePlans());
-  if (await isEmpty(supabase, "site_events")) await insertFlexible(supabase, "site_events", sampleSiteEvents());
-  if (await isEmpty(supabase, "gallery_items")) await insertFlexible(supabase, "gallery_items", sampleGalleryRows());
-  if (await isEmpty(supabase, "site_settings")) await insertFlexible(supabase, "site_settings", [sampleSettings()]);
+  if (await isEmpty(supabase, "membership_plans")) await upsertSample(supabase, "membership_plans", samplePlans());
+  if (await isEmpty(supabase, "site_events")) await upsertSample(supabase, "site_events", sampleSiteEvents());
+  if (await isEmpty(supabase, "gallery_items")) await upsertSample(supabase, "gallery_items", sampleGalleryRows());
+  if (await isEmpty(supabase, "site_settings")) await upsertSample(supabase, "site_settings", [sampleSettings()]);
   if (await isEmpty(supabase, "site_copy")) {
-    await insertFlexible(
+    await upsertSample(
       supabase,
       "site_copy",
       Object.entries(copyFallbacks).map(([key, value]) => ({ key, label: key, value })),

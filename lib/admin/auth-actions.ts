@@ -10,7 +10,7 @@ import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath, isUnderAdmin, toPublicAdminPath } from "@/lib/admin/path";
 import { clientAddress, INVALID_MESSAGE, LOCKED_MESSAGE, logAttempt, loginGate, normalizeEmail } from "@/lib/admin/rate-limit";
 import { matchingTrustedDevice, rememberDevice } from "@/lib/admin/security";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { cookieWriteError, createSupabaseServer } from "@/lib/supabase/server";
 
 export type LoginState = { message: string } | null;
@@ -151,7 +151,7 @@ async function revokeRow(table: "admin_passkeys" | "admin_trusted_devices", form
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, message: "That record was not found." };
   if (session.preview) return { ok: true, message: "Removed" };
   if (!session.userId) return { ok: false, message: "Sign in again." };
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return { ok: false, message: "The service role key is not set." };
   const query =
     table === "admin_trusted_devices"

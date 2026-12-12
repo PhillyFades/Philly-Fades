@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { siteUrl } from "../content/site";
 import { findMembership, formatDollars, memberships } from "../content/pricing";
-import { updateFlexible } from "./connect";
+import { updateRow } from "./connect";
 import { getSupabaseAdmin } from "./supabase";
 import { cardFromSetupSession } from "./visit-billing";
 
@@ -136,7 +136,7 @@ async function membershipIdFor(supabase: NonNullable<ReturnType<typeof getSupaba
 }
 
 async function saveMembership(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, id: string, patch: Record<string, unknown>) {
-  const saved = await updateFlexible(supabase, "membership_signups", id, patch);
+  const saved = await updateRow(supabase, "membership_signups", id, patch);
   if (!saved.ok) console.error("Membership billing update failed", saved.error);
 }
 
@@ -164,7 +164,7 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
     const card = bookingId ? await cardFromSetupSession(session) : null;
     if (bookingId && card) {
       const { data: booking } = await supabase.from("bookings").select("status").eq("id", bookingId).maybeSingle();
-      await updateFlexible(supabase, "bookings", bookingId, {
+      await updateRow(supabase, "bookings", bookingId, {
         stripe_customer_id: idOf(session.customer),
         stripe_payment_method_id: card.paymentMethodId,
         card_brand: card.brand,
@@ -184,7 +184,7 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
     if (bookingId) {
       const paid = event.type === "payment_intent.succeeded";
       if (paid) {
-        await updateFlexible(supabase, "bookings", bookingId, { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null });
+        await updateRow(supabase, "bookings", bookingId, { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null });
       } else {
         // A late decline from an earlier attempt must not undo a later successful charge.
         await supabase.from("bookings")
