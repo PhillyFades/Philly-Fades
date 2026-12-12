@@ -247,7 +247,7 @@ export async function resolveSuggestion(suggestion: AddressSuggestion): Promise<
 
 // "3366 S Main Rd unit A" -> street "3366 S Main Rd", unit "A". Geocoders miss addresses that still carry the unit.
 export function splitUnit(value: string) {
-  const match = value.match(/^(.*?)(?:,?\s+(?:apt|apartment|unit|suite|ste|#)\.?\s*([\w-]+))\s*$/i);
+  const match = value.match(/^(.*?)(?:,?\s+(?:(?:apt|apartment|unit|suite|ste)\.?\s+|#\s*)([\w-]+))\s*$/i);
   // The street part needs a number and a name, so "1 Suite Ave" stays whole.
   return match && match[1].trim().includes(" ") ? { street: match[1].trim(), unit: match[2] } : { street: value.trim(), unit: "" };
 }

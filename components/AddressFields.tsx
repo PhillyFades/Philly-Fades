@@ -72,9 +72,11 @@ export function AddressFields({
     const parts = await resolveSuggestion(suggestion);
     const typed = splitUnit(line1);
     const typedNumber = typed.street.match(/^\d+[a-z]?\b/i)?.[0];
-    skipLookup.current = true;
     // A street-only match keeps the house number the person already typed.
-    setLine1(typedNumber && !/^\d/.test(parts.addressLine1) ? `${typedNumber} ${parts.addressLine1}` : parts.addressLine1);
+    const street = typedNumber && !/^\d/.test(parts.addressLine1) ? `${typedNumber} ${parts.addressLine1}` : parts.addressLine1;
+    // Skip the lookup the new value would trigger; an unchanged value triggers none.
+    skipLookup.current = street !== line1;
+    setLine1(street);
     setLine2(parts.addressLine2 || typed.unit || line2);
     setCity(parts.city);
     setState(parts.state || "PA");
@@ -88,7 +90,7 @@ export function AddressFields({
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((index) => (index + step + suggestions.length) % suggestions.length);
+      setActive((index) => (index < 0 ? (step > 0 ? 0 : suggestions.length - 1) : (index + step + suggestions.length) % suggestions.length));
     } else if (event.key === "Enter" && active >= 0) {
       event.preventDefault();
       void choose(suggestions[active]);

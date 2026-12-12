@@ -481,6 +481,7 @@ export function BookingForm({
     submitBooking,
     () => {
       setOnBehalf(false);
+      setMembershipPlan(false);
       setVeteran("");
       setDisability("");
       setReason("");
@@ -921,7 +922,10 @@ export function ReferralForm({ configured }: { configured: boolean }) {
           <select
             {...inputProps("requestType", errors.requestType ?? errors.program)}
             value={requestType}
-            onChange={(event) => setRequestType(event.target.value)}
+            onChange={(event) => {
+              setRequestType(event.target.value);
+              dropErrors(["program"]);
+            }}
             required
           >
             <option value="" disabled>
