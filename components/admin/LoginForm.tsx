@@ -46,7 +46,7 @@ export function LoginForm({
           Password
           <input type="password" name="password" autoComplete="current-password" className="mt-1" />
         </label>
-        <label className="inline-flex items-center gap-2 text-sm text-[#1c1915]">
+        <label className="inline-flex items-center gap-2 text-sm text-white">
           <input type="checkbox" name="remember" />
           Remember this device
         </label>
@@ -55,7 +55,7 @@ export function LoginForm({
           name="intent"
           value="password"
           disabled={pending}
-          className="inline-flex h-9 w-full items-center justify-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full bg-sun hover:bg-[#ffd633] px-4 text-sm font-semibold text-ink disabled:opacity-60"
         >
           {pending ? "Working…" : "Sign in"}
         </button>
@@ -63,7 +63,7 @@ export function LoginForm({
           <button type="submit" name="intent" value="magic" disabled={pending} className="inline-flex min-h-11 items-center text-sun hover:underline">
             Email me a magic link
           </button>
-          <button type="submit" name="intent" value="forgot" disabled={pending} className="inline-flex min-h-11 items-center text-[#1c1915] hover:text-[#8a5a12]">
+          <button type="submit" name="intent" value="forgot" disabled={pending} className="inline-flex min-h-11 items-center text-soft hover:text-white">
             Forgot password
           </button>
         </div>

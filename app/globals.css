@@ -74,7 +74,7 @@ body {
     url("/images/mike-work-02.webp") center / cover no-repeat;
 }
 
-.bg-card:not(.admin-ui *) {
+.bg-card {
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   backdrop-filter: blur(20px) saturate(140%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -175,91 +175,37 @@ textarea::placeholder {
   color: #a3a3a3;
 }
 
-.admin-ui {
-  color-scheme: light;
-  background: #f4f1ea;
-  color: #1c1915;
-}
-
+/* Admin desk: the same dark glass as the public site, at a denser working size. */
 .admin-canvas {
   background:
-    linear-gradient(180deg, rgb(244 241 234 / 0.82), rgb(244 241 234 / 0.92)),
+    linear-gradient(180deg, rgb(11 11 12 / 0.86), rgb(11 11 12 / 0.94) 55%, rgb(11 11 12 / 0.98)),
     url("/images/mike-work-02.webp") center / cover fixed no-repeat;
 }
 
-.admin-frost {
-  background-color: rgb(255 255 255 / 0.42);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
-}
-
-/* Desk panels: rounder and frosted. Every white rounded block in admin gets the same glass. */
+/* Every rounded panel in admin is the public .panel glass. */
 .admin-ui section.rounded-xl,
-.admin-ui .rounded-xl.bg-white,
-.admin-ui .rounded-2xl.bg-white {
+.admin-ui .rounded-xl.bg-card,
+.admin-ui .rounded-2xl.bg-card {
   border-radius: 1.5rem;
-  border-color: rgb(255 255 255 / 0.85);
-  /* Sheen: brighter top-left fading to clear glass, so the panel reads as a pane, not a white card. */
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.3) 55%, rgb(255 255 255 / 0.4));
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / 0.6), 0 20px 44px -26px rgb(60 45 20 / 0.4);
+  background-color: rgb(30 30 32 / 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 20px 50px -30px rgb(0 0 0 / 0.8);
 }
 
-/* Visit cards: frosted glass tinted with the booking type. Text stays #1c1915 on all three. */
+/* Visit cards: the same glass, tinted with the booking type. */
 .admin-ui .frost-tint {
   border-radius: 1.5rem;
-  border: 1px solid rgb(255 255 255 / 0.7);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / 0.6), 0 20px 44px -26px rgb(60 45 20 / 0.4);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 20px 50px -30px rgb(0 0 0 / 0.8);
 }
-.admin-ui .tint-single { background-color: rgb(244 215 152 / 0.7); border-color: rgb(197 146 42 / 0.55); }
-.admin-ui .tint-care_plan { background-color: rgb(214 204 247 / 0.7); border-color: rgb(109 91 208 / 0.5); }
-.admin-ui .tint-referral { background-color: rgb(190 229 218 / 0.7); border-color: rgb(47 138 122 / 0.5); }
+.admin-ui .tint-single { background-color: rgb(197 146 42 / 0.16); border-color: rgb(248 200 0 / 0.4); }
+.admin-ui .tint-care_plan { background-color: rgb(124 104 230 / 0.18); border-color: rgb(167 150 255 / 0.45); }
+.admin-ui .tint-referral { background-color: rgb(47 160 140 / 0.16); border-color: rgb(110 215 195 / 0.42); }
 
-.admin-ui .text-muted {
-  color: #6b645c;
-}
-
-.admin-ui .text-sun,
-.admin-ui .text-gold {
-  color: #8a5a12;
-}
-
-.admin-ui .bg-card,
-.admin-ui .bg-ink {
-  background-color: #ffffff;
-}
-
-.admin-ui .bg-white\/10 {
-  background-color: #e7eef6;
-}
-
-.admin-ui .border-white\/10,
-.admin-ui .border-white\/15,
-.admin-ui .border-white\/20,
-.admin-ui .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #e4dfd6;
-}
-
-.admin-ui .hover\:bg-white\/5:hover {
-  background-color: #faf8f4;
-}
-
-.admin-ui .hover\:text-white:hover,
-.admin-ui .hover\:text-sun:hover {
-  color: #1c1915;
-}
-
-.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.admin-ui select,
-.admin-ui textarea {
-  background: #ffffff;
-  color: #1c1915;
-  border-color: #e0dbd2;
-}
-
+/* Denser fields than the public forms: 36px tall, 14px text, 8px corners. */
 .admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .admin-ui select {
   height: 36px;
@@ -269,9 +215,15 @@ textarea::placeholder {
   line-height: 1.25;
   border-radius: 8px;
 }
+.admin-ui select {
+  align-content: center;
+  align-items: center;
+  padding-right: 2.25rem;
+  background-position: right 0.6rem center;
+  background-size: 1rem;
+}
 
 .admin-ui textarea {
-  height: auto;
   min-height: 4.5rem;
   padding: 0.4rem 0.65rem;
   font-size: 0.875rem;
@@ -282,7 +234,6 @@ textarea::placeholder {
 }
 
 .admin-ui input[type="file"] {
-  height: auto;
   min-height: 36px;
   padding: 0.35rem 0.5rem;
   font-size: 0.875rem;
@@ -341,7 +292,7 @@ select option {
 }
 
 /* Public selects: a yellow chevron instead of the OS arrow. */
-select:not(.admin-ui select) {
+select {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f8c800' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -355,22 +306,22 @@ select:not(.admin-ui select) {
    dark glass panel, yellow for the hovered and chosen option. Other browsers keep
    their own dark list, and phones keep the OS picker, which is the better control there. */
 @supports (appearance: base-select) {
-  select:not(.admin-ui select),
-  select:not(.admin-ui select)::picker(select) {
+  select,
+  select::picker(select) {
     appearance: base-select;
   }
   /* The chevron above stays; the built-in icon is hidden. Long answers wrap, in the field and in the list. */
-  select:not(.admin-ui select) {
+  select {
     white-space: normal;
     text-align: left;
   }
-  select:not(.admin-ui select)::picker-icon {
+  select::picker-icon {
     display: none;
   }
-  select:not(.admin-ui select):open {
+  select:open {
     border-color: rgb(248 200 0 / 0.6);
   }
-  select:not(.admin-ui select)::picker(select) {
+  select::picker(select) {
     margin-top: 0.4rem;
     padding: 0.35rem;
     border: 1px solid rgb(255 255 255 / 0.14);
@@ -382,7 +333,7 @@ select:not(.admin-ui select) {
     inline-size: anchor-size(inline);
     box-sizing: border-box;
   }
-  select:not(.admin-ui select) option {
+  select option {
     min-height: 2.75rem;
     padding: 0.6rem 0.75rem;
     border-radius: 8px;
@@ -390,19 +341,19 @@ select:not(.admin-ui select) {
     font-size: 1rem;
     white-space: normal;
   }
-  select:not(.admin-ui select) option:hover,
-  select:not(.admin-ui select) option:focus-visible {
+  select option:hover,
+  select option:focus-visible {
     background: rgb(248 200 0 / 0.14);
     outline: none;
   }
-  select:not(.admin-ui select) option:checked {
+  select option:checked {
     color: #f8c800;
     font-weight: 600;
   }
-  select:not(.admin-ui select) option::checkmark {
+  select option::checkmark {
     color: #f8c800;
   }
-  select:not(.admin-ui select) option[value=""] {
+  select option[value=""] {
     color: #a8a6a1;
   }
 }
@@ -412,7 +363,7 @@ input::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.85;
 }
-input:not(.admin-ui input)::-webkit-calendar-picker-indicator:hover {
+input::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
 

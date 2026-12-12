@@ -47,8 +47,8 @@ export function AdminForm({
 
   const buttonClass =
     tone === "danger"
-      ? "inline-flex h-10 items-center rounded-full border border-[#b42318] bg-white/70 px-4 text-sm font-semibold text-[#b42318] hover:bg-[#fdecea] disabled:opacity-60"
-      : compact ? "inline-flex h-10 items-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60" : "inline-flex h-9 items-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60";
+      ? "inline-flex h-10 items-center rounded-full border border-[#ff8a80] bg-white/5 px-4 text-sm font-semibold text-[#ff8a80] hover:bg-[#ff8a80]/10 disabled:opacity-60"
+      : compact ? "inline-flex h-10 items-center rounded-full bg-sun hover:bg-[#ffd633] px-4 text-sm font-semibold text-ink disabled:opacity-60" : "inline-flex h-9 items-center rounded-full bg-sun hover:bg-[#ffd633] px-4 text-sm font-semibold text-ink disabled:opacity-60";
 
   return (
     <form onSubmit={onSubmit} className={compact ? "inline-flex" : "space-y-4"}>
@@ -58,17 +58,17 @@ export function AdminForm({
           {pending ? "Saving…" : submitLabel}
         </button>
         {cancelHref ? (
-          <Link href={cancelHref} className="inline-flex h-9 items-center text-sm text-[#6b645c] hover:text-[#1c1915]">
+          <Link href={cancelHref} className="inline-flex h-9 items-center text-sm text-muted hover:text-white">
             Cancel
           </Link>
         ) : closeDrawer && tone !== "danger" ? (
-          <button type="button" onClick={closeDrawer} className="inline-flex h-9 items-center text-sm text-[#6b645c] hover:text-[#1c1915]">
+          <button type="button" onClick={closeDrawer} className="inline-flex h-9 items-center text-sm text-muted hover:text-white">
             Cancel
           </button>
         ) : null}
       </div>
       {link ? (
-        <label className="block text-xs text-[#6b645c]">
+        <label className="block text-xs text-muted">
           Payment link
           <input readOnly value={link} onFocus={(event) => event.currentTarget.select()} className="mt-1" />
         </label>
@@ -86,5 +86,5 @@ export function AdminForm({
 }
 
 export function QuietLabel({ children }: { children: ReactNode }) {
-  return <span className="mb-2 block text-sm text-[#1c1915]">{children}</span>;
+  return <span className="mb-2 block text-sm text-white">{children}</span>;
 }

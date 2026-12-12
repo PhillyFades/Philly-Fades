@@ -11,7 +11,7 @@ import { stripeClient } from "@/lib/billing";
 import { cardLinkUrl, cardText, paymentStatusLabel } from "@/lib/visit-billing";
 
 const stripeUrl = (kind: string, id: string) => `https://dashboard.stripe.com/${kind}/${id}`;
-const linkClass = "text-sm text-[#6b3f05] underline underline-offset-4";
+const linkClass = "text-sm text-gold underline underline-offset-4";
 
 /** Payment panel body on the visit page: card on file, charge, or the link to add a card. */
 export function VisitPayment({ row, plan }: { row: BookingRow; plan: MembershipRow | null }) {
@@ -23,15 +23,15 @@ export function VisitPayment({ row, plan }: { row: BookingRow; plan: MembershipR
   const needsCard = open && !row.membership_id && status !== "paid" && !row.stripe_payment_method_id;
   const link = needsCard ? cardLinkUrl(row.id) : "";
   return (
-    <div className="space-y-2 text-sm text-[#4a443d]">
-      <p className={status === "failed" || (needsCard && row.payment_method === "pending_card") ? "font-semibold text-[#8a4b0a]" : "font-semibold text-[#1c1915]"}>
+    <div className="space-y-2 text-sm text-soft">
+      <p className={status === "failed" || (needsCard && row.payment_method === "pending_card") ? "font-semibold text-[#ffb547]" : "font-semibold text-white"}>
         {paymentStatusLabel(status, row.payment_method)}
       </p>
       {card ? <p>{card}{row.card_exp ? ` · expires ${row.card_exp}` : ""}</p> : null}
       {status === "paid" && row.amount_paid_cents ? (
         <p>{formatDollars(row.amount_paid_cents)} charged{row.paid_at ? ` ${formatStamp(row.paid_at)}` : ""}</p>
       ) : null}
-      {status === "failed" && row.payment_error ? <p className="text-[#b42318]">{row.payment_error}</p> : null}
+      {status === "failed" && row.payment_error ? <p className="text-[#ff8a80]">{row.payment_error}</p> : null}
       {plan ? (
         <p className="flex items-center gap-2">
           <Link href={adminPath(`/memberships/${plan.id}`)} className={linkClass}>{plan.tier_name}</Link>
@@ -49,7 +49,7 @@ export function VisitPayment({ row, plan }: { row: BookingRow; plan: MembershipR
               required
               defaultValue={row.fee_cents && open ? (row.fee_cents / 100).toFixed(2) : ""}
               placeholder="100.00"
-              className="h-10 w-24 rounded-full border border-[#d9d1c3] bg-white px-3 text-[#1c1915]"
+              className="h-10 w-24 rounded-full border border-white/20 bg-white/5 px-3 text-white"
             />
           </label>
         </AdminForm>
@@ -57,7 +57,7 @@ export function VisitPayment({ row, plan }: { row: BookingRow; plan: MembershipR
       {link ? (
         <div>
           <p className="text-xs">Send this link so the client can save a card. Nothing is charged until you charge it here.</p>
-          <input readOnly value={link} aria-label="Card link" className="mt-1 h-9 w-full rounded-lg border border-[#d9d1c3] bg-[#faf8f4] px-2 font-mono text-xs text-[#1c1915]" />
+          <input readOnly value={link} aria-label="Card link" className="mt-1 h-9 w-full rounded-lg border border-white/20 bg-white/5 px-2 font-mono text-xs text-white" />
           {row.client_phone ? (
             <a href={`sms:${row.client_phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(`Philly Fades: save a card for your home visit here. It is not charged until after the visit. ${link}`)}`} className={`mt-1 inline-block ${linkClass}`}>
               Text the link
@@ -96,30 +96,30 @@ export async function ClientBilling({ visits, plans }: { visits: BookingRow[]; p
   const customer = plans.find((plan) => plan.stripe_customer_id)?.stripe_customer_id || withCard?.stripe_customer_id;
 
   return (
-    <section className="mt-3 rounded-2xl border border-white/70 bg-white p-4">
-      <h2 className="text-sm font-medium text-[#6b645c]">Billing</h2>
+    <section className="mt-3 rounded-2xl border border-line bg-card p-4">
+      <h2 className="text-sm font-medium text-muted">Billing</h2>
       <div className="mt-3 grid gap-4 text-sm md:grid-cols-2">
         <div>
-          <h3 className="text-xs text-[#6b645c]">Care plan</h3>
+          <h3 className="text-xs text-muted">Care plan</h3>
           {plans.length ? (
             <ul className="mt-1 space-y-2">
               {plans.map((plan, index) => (
-                <li key={plan.id} className="leading-5 text-[#1c1915]">
+                <li key={plan.id} className="leading-5 text-white">
                   <span className="font-semibold">{plan.tier_name}</span> · {planBilling(plan, subs[index])}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-[#1c1915]">No care plan.</p>
+            <p className="mt-1 text-white">No care plan.</p>
           )}
         </div>
         <div>
-          <h3 className="text-xs text-[#6b645c]">Home visits</h3>
-          <ul className="mt-1 space-y-1 leading-5 text-[#1c1915]">
+          <h3 className="text-xs text-muted">Home visits</h3>
+          <ul className="mt-1 space-y-1 leading-5 text-white">
             <li>{withCard ? `Card on file: ${cardText(withCard.card_brand, withCard.card_last4)}` : "No card on file"}</li>
             <li>{paid.length ? `${formatDollars(paidTotal)} charged through Stripe for ${paid.length} ${paid.length === 1 ? "visit" : "visits"}` : "Nothing charged through Stripe yet"}</li>
-            {toCharge.length ? <li className="font-semibold text-[#8a4b0a]">{toCharge.length} completed {toCharge.length === 1 ? "visit" : "visits"} not charged yet</li> : null}
-            {noCard.length ? <li className="font-semibold text-[#8a4b0a]">{noCard.length} open {noCard.length === 1 ? "visit has" : "visits have"} no card yet</li> : null}
+            {toCharge.length ? <li className="font-semibold text-[#ffb547]">{toCharge.length} completed {toCharge.length === 1 ? "visit" : "visits"} not charged yet</li> : null}
+            {noCard.length ? <li className="font-semibold text-[#ffb547]">{noCard.length} open {noCard.length === 1 ? "visit has" : "visits have"} no card yet</li> : null}
           </ul>
         </div>
       </div>

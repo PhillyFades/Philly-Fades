@@ -43,9 +43,9 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
           </div>
         }
       />
-      <form action={adminPath("/clients")} className="mb-4 flex gap-2 rounded-xl border border-[#e4dfd6] bg-white p-3">
+      <form action={adminPath("/clients")} className="mb-4 flex gap-2 rounded-xl border border-line bg-card p-3">
         <input type="search" name="q" defaultValue={q} placeholder="Search by name, phone or email" className="flex-1" aria-label="Search clients" />
-        <button type="submit" className="inline-flex h-9 items-center rounded-lg bg-[#1c1915] px-3 text-sm font-medium text-white">
+        <button type="submit" className="inline-flex h-9 items-center rounded-lg border border-white/20 bg-white/5 px-3 text-sm font-medium text-white hover:border-gold">
           Search
         </button>
       </form>
@@ -54,31 +54,31 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
         {rows.map((row) => {
           const tel = telHref(row.phone);
           return (
-            <li key={row.key} className="rounded-2xl border border-white/70 bg-white p-4">
+            <li key={row.key} className="rounded-2xl border border-line bg-card p-4">
               <Link
                 href={adminPath(`/clients/${row.key}`)}
-                className="text-base font-semibold text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
+                className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
               >
                 {row.name || "Unnamed client"}
               </Link>
               <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
                 {tel ? (
-                  <a href={tel} className="text-[#8a5a12] hover:underline">
+                  <a href={tel} className="text-gold hover:underline">
                     {row.phone}
                   </a>
                 ) : null}
                 {row.email ? (
-                  <a href={`mailto:${row.email}`} className="truncate text-[#8a5a12] hover:underline">
+                  <a href={`mailto:${row.email}`} className="truncate text-gold hover:underline">
                     {row.email}
                   </a>
                 ) : null}
               </div>
               {row.address ? (
-                <a href={mapsUrl(row.address)} target="_blank" rel="noreferrer" className="mt-2 block text-sm leading-5 text-[#6b645c] hover:text-[#1c1915]">
+                <a href={mapsUrl(row.address)} target="_blank" rel="noreferrer" className="mt-2 block text-sm leading-5 text-muted hover:text-white">
                   {row.address}
                 </a>
               ) : null}
-              <p className="mt-3 border-t border-[#efeae1] pt-2 text-xs text-[#6b645c]">
+              <p className="mt-3 border-t border-line pt-2 text-xs text-muted">
                 {row.visits} {row.visits === 1 ? "visit" : "visits"}
                 {row.plans ? ` · ${row.plans} care ${row.plans === 1 ? "plan" : "plans"}` : ""}
                 {row.last ? ` · Last ${formatWhen(row.last, null)}` : ""}

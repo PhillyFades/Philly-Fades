@@ -68,14 +68,14 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-[2.2rem] leading-none tracking-tight text-[#1c1915]">{when.primary}</h1>
-            <p className="mt-2 text-sm text-[#4a443d]">{when.note}</p>
-            <p className="mt-3 text-lg font-semibold text-[#1c1915]">
-              {planText(row.fee_plan)} <span className="font-normal text-[#4a443d]">· {fee}</span>
+            <h1 className="font-display text-[2.2rem] leading-none tracking-tight text-white">{when.primary}</h1>
+            <p className="mt-2 text-sm text-soft">{when.note}</p>
+            <p className="mt-3 text-lg font-semibold text-white">
+              {planText(row.fee_plan)} <span className="font-normal text-soft">· {fee}</span>
             </p>
-            <p className="mt-1 text-sm text-[#4a443d]">
+            <p className="mt-1 text-sm text-soft">
               for{" "}
-              <Link href={profile} className="font-semibold text-[#1c1915] underline decoration-[#1c1915]/30 underline-offset-4 hover:decoration-[#1c1915]">
+              <Link href={profile} className="font-semibold text-white underline decoration-[#1c1915]/30 underline-offset-4 hover:decoration-[#1c1915]">
                 {row.client_name}
               </Link>
             </p>
@@ -102,7 +102,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </EditDrawer>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#1c1915]/10 pt-4">
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
           {next ? <StatusButton row={row} status={next.status} label={next.label} /> : null}
           {tel ? <Pill href={tel}>Call</Pill> : null}
           {sms ? <Pill href={sms}>Text</Pill> : null}
@@ -126,25 +126,25 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <Panel label="Client">
-          <Link href={profile} className="text-lg font-semibold text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
+          <Link href={profile} className="text-lg font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
             {row.client_name}
           </Link>
           <div className="mt-1 space-y-0.5 text-sm">
             {tel ? (
-              <a href={tel} className="block text-[#6b3f05] hover:underline">
+              <a href={tel} className="block text-gold hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="block break-all text-[#6b3f05] hover:underline">
+              <a href={`mailto:${row.client_email}`} className="block break-all text-gold hover:underline">
                 {row.client_email}
               </a>
             ) : null}
-            {!tel && !row.client_email ? <p className="text-[#4a443d]">No phone or email on file</p> : null}
+            {!tel && !row.client_email ? <p className="text-soft">No phone or email on file</p> : null}
           </div>
-          {row.demographic_category ? <p className="mt-2 text-xs text-[#4a443d]">Client type: {personLabel(row.demographic_category)}</p> : null}
+          {row.demographic_category ? <p className="mt-2 text-xs text-soft">Client type: {personLabel(row.demographic_category)}</p> : null}
           {row.booking_on_behalf ? (
-            <p className="mt-2 text-sm leading-5 text-[#4a443d]">
+            <p className="mt-2 text-sm leading-5 text-soft">
               Booked by {row.referrer_name}
               {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
               {row.referrer_contact ? ` · ${row.referrer_contact}` : ""}
@@ -152,15 +152,15 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           ) : null}
         </Panel>
         <Panel label="Where">
-          <a href={mapsUrl(place.line)} target="_blank" rel="noreferrer" className="text-lg leading-6 text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
+          <a href={mapsUrl(place.line)} target="_blank" rel="noreferrer" className="text-lg leading-6 text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
             {place.line}
           </a>
-          <p className="mt-1 text-sm text-[#4a443d]">
+          <p className="mt-1 text-sm text-soft">
             {[addressTypeLabel(row.service_address_type), place.county ? `${place.county} County` : ""].filter(Boolean).join(" · ")}
           </p>
         </Panel>
         <Panel label="Payment">
-          <p className="mb-2 text-lg text-[#1c1915]">{fee}</p>
+          <p className="mb-2 text-lg text-white">{fee}</p>
           <VisitPayment row={row} plan={plan} />
         </Panel>
       </div>
@@ -194,7 +194,7 @@ function Pill({ href, external, children }: { href: string; external?: boolean; 
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className="inline-flex h-10 items-center rounded-full border border-white/80 bg-white/70 px-4 text-sm font-medium text-[#1c1915] hover:bg-white"
+      className="inline-flex h-10 items-center rounded-full border border-white/20 bg-white/5 px-4 text-sm font-medium text-white hover:bg-white/10"
     >
       {children}
     </a>
@@ -203,23 +203,23 @@ function Pill({ href, external, children }: { href: string; external?: boolean; 
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/70 bg-white p-5">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6b645c]">{label}</h2>
+    <section className="rounded-2xl border border-line bg-card p-5">
+      <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
 }
 
 function DispatchLog({ row }: { row: BookingRow }) {
-  const missing = <span className="font-medium text-[#8a4b0a]">Not recorded</span>;
+  const missing = <span className="font-medium text-[#ffb547]">Not recorded</span>;
   const groups: [string, [string, ReactNode][]][] = [
     [
       "Eligibility",
       [
-        ["Qualifying reason", reasonLabel(row.qualifying_reason) || <span className="font-medium text-[#8a4b0a]">Not recorded. Booked before the intake, so confirm with the client.</span>],
+        ["Qualifying reason", reasonLabel(row.qualifying_reason) || <span className="font-medium text-[#ffb547]">Not recorded. Booked before the intake, so confirm with the client.</span>],
         ["Service address type", addressTypeLabel(row.service_address_type) || missing],
         ["Certification", row.attested_at ? `Signed ${formatStamp(row.attested_at)}` : row.eligibility_confirmed ? "Confirmed at booking (no timestamp)" : missing],
-        ["Certification text", row.attested_at ? <span className="text-[#4a443d]">{attestationText}</span> : null],
+        ["Certification text", row.attested_at ? <span className="text-soft">{attestationText}</span> : null],
       ],
     ],
     [
@@ -242,10 +242,10 @@ function DispatchLog({ row }: { row: BookingRow }) {
     ],
   ];
   return (
-    <section className="mt-6 rounded-2xl border border-white/70 bg-white p-6">
+    <section className="mt-6 rounded-2xl border border-line bg-card p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-xl text-[#1c1915]">Dispatch log</h2>
-        <p className="text-xs text-[#6b645c]">The compliance record for this visit. Included in the dispatch log download.</p>
+        <h2 className="font-display text-xl text-white">Dispatch log</h2>
+        <p className="text-xs text-muted">The compliance record for this visit. Included in the dispatch log download.</p>
       </div>
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {groups.map(([title, lines]) => {
@@ -253,12 +253,12 @@ function DispatchLog({ row }: { row: BookingRow }) {
           if (!shown.length) return null;
           return (
             <div key={title}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6b645c]">{title}</h3>
-              <dl className="mt-2 divide-y divide-[#e4dfd6]">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{title}</h3>
+              <dl className="mt-2 divide-y divide-line">
                 {shown.map(([label, value]) => (
                   <div key={label} className="py-2">
-                    <dt className="text-xs text-[#6b645c]">{label}</dt>
-                    <dd className="mt-0.5 text-sm leading-5 text-[#1c1915]">{value}</dd>
+                    <dt className="text-xs text-muted">{label}</dt>
+                    <dd className="mt-0.5 text-sm leading-5 text-white">{value}</dd>
                   </div>
                 ))}
               </dl>
