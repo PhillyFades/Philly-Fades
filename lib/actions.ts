@@ -106,7 +106,7 @@ async function insertRow(
     return {
       ok: false,
       code: "insert_failed",
-      error: "We could not save this request. If Supabase is new, apply the migration in supabase/migrations and try again.",
+      error: `We could not save this request. Try again in a minute, or call ${site.phone}.`,
     };
   }
   return { ok: true, id: saved.id, checkoutUrl: null, dropped: saved.dropped };
@@ -267,7 +267,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     return stored;
   }
   if (stored.dropped?.includes("membership_id")) {
-    detail = "The visit is saved. Apply supabase/migrations/20261201120000_membership_visits.sql so it stays attached to the membership.";
+    console.error("bookings.membership_id is missing: apply supabase/migrations/20261201120000_membership_visits.sql");
   }
   detail = await publishVisit({ ...bookingRow, id: stored.id, membership_id: membershipId }, detail);
   refreshDesk();
@@ -428,7 +428,7 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
 
   let detail = prepared.detail;
   if (visit.dropped?.includes("membership_id")) {
-    detail = "The membership and the first visit are saved. Apply supabase/migrations/20261201120000_membership_visits.sql so the calendar can keep them together.";
+    console.error("bookings.membership_id is missing: apply supabase/migrations/20261201120000_membership_visits.sql");
   }
   detail = await publishVisit({
     id: visit.id,

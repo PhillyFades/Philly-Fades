@@ -199,6 +199,16 @@ function Honeypot() {
   );
 }
 
+// The notice sits at the top of a long form, so show the first bad field, or the notice, wherever the person pressed submit.
+function reveal(form: HTMLFormElement) {
+  requestAnimationFrame(() => {
+    const target = form.querySelector<HTMLElement>('[aria-invalid="true"]') ?? form.querySelector<HTMLElement>('[role="status"], [role="alert"]');
+    if (!target) return;
+    if (target.matches("input, select, textarea")) target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center" });
+  });
+}
+
 function useForm<T>(
   validate: (raw: unknown) => { ok: true; value: T } | { ok: false; fieldErrors: FieldErrors },
   action: (value: T) => Promise<ActionResult>,
@@ -221,6 +231,7 @@ function useForm<T>(
     if (!parsed.ok) {
       setErrors(parsed.fieldErrors);
       setResult({ ok: false, code: "validation", error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors });
+      reveal(form);
       return;
     }
     setErrors({});
@@ -237,6 +248,7 @@ function useForm<T>(
       form.reset();
       onSuccess?.();
     }
+    reveal(form);
   }
 
   return { errors, result, pending, onSubmit };
@@ -333,7 +345,7 @@ function PillToggle({
 }) {
   return (
     <label
-      className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${
+      className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-sun ${
         selected ? "border-sun bg-sun/10 text-white" : "border-white/10 bg-ink text-muted"
       }`}
     >
