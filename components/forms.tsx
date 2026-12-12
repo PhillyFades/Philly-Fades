@@ -357,8 +357,8 @@ function PillToggle({
 }) {
   return (
     <label
-      className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${
-        selected ? "border-sun bg-sun/10 text-white" : "border-white/10 bg-ink text-muted"
+      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-5 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-sun ${
+        selected ? "border-sun bg-sun/15 text-white" : "border-white/25 bg-white/[0.04] text-soft hover:border-gold/70 hover:text-white"
       }`}
     >
       <input

@@ -340,6 +340,82 @@ select option {
   color: #f5f3ee;
 }
 
+/* Public selects: a yellow chevron instead of the OS arrow. */
+select:not(.admin-ui select) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f8c800' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1.1rem;
+  padding-right: 2.75rem;
+  cursor: pointer;
+}
+
+/* Where the browser allows it (Chrome and Edge today), the open list is styled too:
+   dark glass panel, yellow for the hovered and chosen option. Other browsers keep
+   their own dark list, and phones keep the OS picker, which is the better control there. */
+@supports (appearance: base-select) {
+  select:not(.admin-ui select),
+  select:not(.admin-ui select)::picker(select) {
+    appearance: base-select;
+  }
+  /* The chevron above stays; the built-in icon is hidden. Long answers wrap, in the field and in the list. */
+  select:not(.admin-ui select) {
+    white-space: normal;
+    text-align: left;
+  }
+  select:not(.admin-ui select)::picker-icon {
+    display: none;
+  }
+  select:not(.admin-ui select):open {
+    border-color: rgb(248 200 0 / 0.6);
+  }
+  select:not(.admin-ui select)::picker(select) {
+    margin-top: 0.4rem;
+    padding: 0.35rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 12px;
+    background: rgb(22 22 24 / 0.97);
+    box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.9);
+    color: #f5f3ee;
+    /* Same width as the field, so long answers wrap instead of running off a phone screen. */
+    inline-size: anchor-size(inline);
+    box-sizing: border-box;
+  }
+  select:not(.admin-ui select) option {
+    min-height: 2.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 1rem;
+    white-space: normal;
+  }
+  select:not(.admin-ui select) option:hover,
+  select:not(.admin-ui select) option:focus-visible {
+    background: rgb(248 200 0 / 0.14);
+    outline: none;
+  }
+  select:not(.admin-ui select) option:checked {
+    color: #f8c800;
+    font-weight: 600;
+  }
+  select:not(.admin-ui select) option::checkmark {
+    color: #f8c800;
+  }
+  select:not(.admin-ui select) option[value=""] {
+    color: #a8a6a1;
+  }
+}
+
+/* Date and time fields: a visible, clickable picker icon. */
+input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.85;
+}
+input:not(.admin-ui input)::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
 .step-label {
   margin-bottom: 0.75rem;
   font-size: 0.75rem;
@@ -354,4 +430,9 @@ select option {
   border-radius: 1rem;
   background: rgb(248 200 0 / 0.06);
   padding: 1rem 1.1rem;
+}
+
+/* An unanswered select reads like an empty input's placeholder. */
+select:has(option[value=""]:checked) {
+  color: #a3a3a3;
 }
