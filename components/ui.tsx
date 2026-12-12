@@ -312,13 +312,3 @@ export function Prose({ children, className }: { children: ReactNode; className?
     </div>
   );
 }
-
-// Text wordmark, used in the admin sidebar.
-export function Wordmark({ stacked = false, className }: { stacked?: boolean; className?: string }) {
-  return (
-    <span className={cn("font-display leading-[1.05] tracking-tight", className)}>
-      <span className={stacked ? "block" : undefined}>{site.nameLead}</span>{" "}
-      <span className={cn(stacked && "block", "text-sun")}>{site.nameAccent}</span>
-    </span>
-  );
-}

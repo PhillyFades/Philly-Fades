@@ -27,13 +27,13 @@ async function Requests() {
               <RecordName href={adminPath(`/requests/${row.id}`)}>{row.organization || row.contact_name}</RecordName>
               <StatusBadge status={row.status} />
             </div>
-            <p className="mt-2 text-sm text-[#1c1915]">{row.package_name}</p>
+            <p className="mt-2 text-sm text-white">{row.package_name}</p>
             <p className="mt-1 line-clamp-2 text-sm text-muted">
               {row.slots?.length
                 ? row.slots.map((slot) => `${formatWhen(slot.slot_date, slot.start_time)}–${formatClock(slot.end_time)}`).join(", ")
                 : "No slots yet"}
             </p>
-            <p className="mt-1 text-sm text-[#1c1915]">{row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}</p>
+            <p className="mt-1 text-sm text-white">{row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}</p>
           </RecordCard>
         ))}
       </RecordGrid>

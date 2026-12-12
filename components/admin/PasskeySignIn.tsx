@@ -50,7 +50,7 @@ export function PasskeySignIn({
         type="button"
         onClick={signIn}
         disabled={pending}
-        className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#e4dfd6] bg-white px-4 text-sm font-semibold text-[#1c1915] hover:border-[#1c1915] disabled:opacity-60"
+        className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-semibold text-white hover:border-gold disabled:opacity-60"
       >
         {pending ? "Waiting for the passkey…" : "Sign in with passkey"}
       </button>

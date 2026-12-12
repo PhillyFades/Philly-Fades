@@ -58,9 +58,9 @@ export function serviceType(row: Pick<BookingRow, "membership_id" | "payment_met
 }
 
 export const serviceStyle: Record<ServiceType, { label: string; bar: string; chip: string }> = {
-  single: { label: "Home visit", bar: "bg-[#c5922a]", chip: "bg-[#fbf1dc] text-[#7a5310]" },
-  care_plan: { label: "Care plan visit", bar: "bg-[#6d5bd0]", chip: "bg-[#eeebfb] text-[#45389a]" },
-  referral: { label: "Caregiver or agency", bar: "bg-[#2f8a7a]", chip: "bg-[#e2f3ef] text-[#1d5f53]" },
+  single: { label: "Home visit", bar: "bg-sun", chip: "bg-sun/15 text-sun" },
+  care_plan: { label: "Care plan visit", bar: "bg-[#a796ff]", chip: "bg-[#a796ff]/15 text-[#c9bdff]" },
+  referral: { label: "Caregiver or agency", bar: "bg-[#6ed7c3]", chip: "bg-[#6ed7c3]/15 text-[#a6eadb]" },
 };
 
 /** Stored plan text from before the rename still says "house call". */
