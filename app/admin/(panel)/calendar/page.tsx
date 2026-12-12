@@ -27,7 +27,7 @@ function toBlock(block: { starts_on: string; ends_on: string; kind: string }): S
 }
 
 async function Calendar() {
-  const { items, blocks, warning } = await loadCalendar();
+  const [{ items, blocks, warning }, googleLabel] = await Promise.all([loadCalendar(), googleDeskLabel()]);
   return (
     <>
       <PageHeading
@@ -56,7 +56,7 @@ async function Calendar() {
         }
       />
       <Warning message={warning} />
-      <p className="mb-4 max-w-2xl text-sm leading-5 text-muted">{googleDeskLabel()}</p>
+      <p className="mb-4 max-w-2xl text-sm leading-5 text-muted">{googleLabel}</p>
       <CalendarBoard items={items} initialDate={newYorkToday()} blocks={blocks.map(toBlock)} />
       <h2 className="mb-2 mt-8 font-display text-xl leading-none">Availability and blackout dates</h2>
       <p className="mb-3 max-w-2xl text-sm leading-5 text-muted">

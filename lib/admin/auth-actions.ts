@@ -166,3 +166,14 @@ async function revokeRow(table: "admin_passkeys" | "admin_trusted_devices", form
   revalidatePath("/admin/account");
   return { ok: true, message: "Removed" };
 }
+
+export async function disconnectGoogle(): Promise<AdminResult> {
+  const session = await requireAdmin();
+  if (session.preview) return { ok: true, message: "Disconnected" };
+  const service = getSupabaseAdmin();
+  if (!service) return { ok: false, message: "The service role key is not set." };
+  const { error } = await service.from("google_connection").delete().eq("id", 1);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath(adminPath("/account"));
+  return { ok: true, message: "Google is disconnected. Visits stay on this desk until it is connected again." };
+}
