@@ -10,6 +10,7 @@ drop policy if exists vendor_intakes_public_insert on public.vendor_intakes;
 -- RLS policies call is_admin() as the signed-in user, so authenticated keeps it.
 -- Nobody needs to call either function over the REST API.
 revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
 do $$
 begin
   if to_regprocedure('public.rls_auto_enable()') is not null then
