@@ -77,7 +77,7 @@ export function AddressFields({
 
   return (
     <fieldset className="space-y-4">
-      <legend className="text-sm font-medium text-white">{legend}</legend>
+      <legend className="text-base font-semibold text-white">{legend}</legend>
       <div className="grid gap-5 md:grid-cols-2">
         <label className="relative block text-sm text-white md:col-span-2" htmlFor="addressLine1">
           <span className="mb-2 block font-medium">Street address</span>

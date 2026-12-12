@@ -48,7 +48,7 @@ export function AdminForm({
   const buttonClass =
     tone === "danger"
       ? "inline-flex h-10 items-center rounded-full border border-[#b42318] bg-white/70 px-4 text-sm font-semibold text-[#b42318] hover:bg-[#fdecea] disabled:opacity-60"
-      : compact ? "inline-flex h-10 items-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60" : "inline-flex h-9 items-center rounded-full bg-sun px-4 text-sm font-semibold text-ink disabled:opacity-60";
+      : compact ? "inline-flex h-10 items-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60" : "inline-flex h-9 items-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60";
 
   return (
     <form onSubmit={onSubmit} className={compact ? "inline-flex" : "space-y-4"}>

@@ -104,7 +104,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-24 py-20 md:py-28", className)}>
+    <section id={id} className={cn("scroll-mt-24 py-14 md:py-28", className)}>
       <Container>{children}</Container>
     </section>
   );
@@ -146,7 +146,7 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative pt-32 pb-12 md:pt-40 md:pb-16">
+    <section className="relative pt-28 pb-10 md:pt-40 md:pb-16">
       <Container className="relative">
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[1] tracking-[-0.02em] text-white">

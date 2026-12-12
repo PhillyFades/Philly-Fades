@@ -74,7 +74,9 @@ The fonts load in `app/layout.tsx` with `next/font/google`.
 - **Card padding:** `p-6 md:p-8` on public cards and `p-4` on admin cards.
 - **Grids:** admin card grids are `gap-3 sm:grid-cols-2 xl:grid-cols-3`.
 - **Width:** public pages use `Container` in `components/ui.tsx`. Admin pages sit inside `AdminShell`, with a 240px sidebar on desktop.
-- **Buttons:** minimum height 48px (`min-h-12`) on the public site and 36px in admin. Both are comfortable touch targets.
+- **Buttons:** minimum height 48px (`min-h-12`) on the public site and 36px in admin. Both are comfortable touch targets. Admin primary buttons (drawer triggers, form submits) are ink-filled with white text; brand yellow stays on the public site.
+- **Vertical rhythm:** public sections are `py-14` on phones and `md:py-24`/`md:py-28` on desktop. The footer link lists sit side by side on phones.
+- **Phone layouts in admin:** the This week stat tiles stay three across. The month calendar shows only start times ("10AM") in each day on phones, with the full slot and name from `sm` up.
 
 ## 4. Frosted panel recipe
 

@@ -59,16 +59,16 @@ async function Dashboard() {
         </Notice>
       ) : null}
       <Warning message={data.warning} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           ["Home visits", "New this week", data.counts.bookings, adminPath("/bookings")],
           ["Care plans", "New this week", data.counts.memberships, adminPath("/memberships")],
-          ["Partnership requests", "Events and programs, new this week", data.counts.requests, adminPath("/requests")],
+          ["Requests", "Events and programs, new this week", data.counts.requests, adminPath("/requests")],
         ].map(([label, hint, count, href]) => (
-          <Link key={String(href)} href={String(href)} className="group rounded-2xl border border-white/70 bg-white p-5 shadow-[0_1px_0_rgba(28,25,21,0.04)] hover:border-[#1c1915]">
+          <Link key={String(href)} href={String(href)} className="group rounded-2xl border border-white/70 bg-white p-3 sm:p-5 shadow-[0_1px_0_rgba(28,25,21,0.04)] hover:border-[#1c1915]">
             <p className="text-sm font-medium text-[#1c1915]">{label}</p>
-            <p className="mt-3 font-display text-5xl leading-none tracking-tight text-[#1c1915]">{count}</p>
-            <p className="mt-2 text-xs text-[#6b645c]">{hint}</p>
+            <p className="mt-2 font-display text-4xl leading-none sm:mt-3 sm:text-5xl tracking-tight text-[#1c1915]">{count}</p>
+            <p className="mt-2 hidden text-xs text-[#6b645c] sm:block">{hint}</p>
           </Link>
         ))}
       </div>
@@ -96,7 +96,7 @@ async function Dashboard() {
         <ul className="divide-y divide-[#e4dfd6] overflow-hidden rounded-2xl border border-white/70 bg-white">
           {data.upcoming.map((item) => (
             <li key={`${item.href}-${item.when}`}>
-              <Link href={item.href} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#faf8f4]">
+              <Link href={item.href} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#faf8f4]">
                 <span>
                   <span className="block font-medium text-[#1c1915]">{item.title}</span>
                   <span className="text-sm text-[#6b645c]">{item.when}</span>

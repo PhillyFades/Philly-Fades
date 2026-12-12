@@ -27,7 +27,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <Container className="relative grid gap-10 pb-20 pt-36 md:pt-44 lg:grid-cols-[1fr_1fr] lg:items-center">
+        <Container className="relative grid gap-10 pb-10 pt-32 md:pb-20 md:pt-44 lg:grid-cols-[1fr_1fr] lg:items-center">
           <div>
             <Eyebrow>Licensed homebound barber service · Philadelphia</Eyebrow>
             <h1 className="mt-5 font-display text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.98] tracking-[-0.02em]">
@@ -53,7 +53,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 md:py-28">
+      <section className="py-14 md:py-28">
         <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <Eyebrow>Who we serve</Eyebrow>
@@ -81,7 +81,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="border-t border-white/10 py-20 md:py-24">
+      <section className="border-t border-white/10 py-14 md:py-24">
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -103,7 +103,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 md:py-28">
+      <section className="py-14 md:py-28">
         <Container className="grid items-center gap-12 lg:grid-cols-[0.75fr_1.25fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl border border-white/10">
             <Image
@@ -141,7 +141,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="border-t border-white/10 py-20 md:py-24">
+      <section className="border-t border-white/10 py-14 md:py-24">
         <Container className="grid gap-10 lg:grid-cols-[1fr_1fr]">
           <div>
             <Eyebrow>Community &amp; Institutional Partnerships</Eyebrow>

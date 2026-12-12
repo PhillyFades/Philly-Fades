@@ -38,7 +38,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block text-base text-white" htmlFor={name}>
+    <label className="block text-sm text-white" htmlFor={name}>
       <span className="mb-2 block font-medium">{label}</span>
       {children}
       {error ? (

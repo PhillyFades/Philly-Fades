@@ -11,8 +11,8 @@ import type { PublicSettings } from "@/lib/cms";
 export function Footer({ settings }: { settings: PublicSettings }) {
   return (
     <footer className="glass border-t border-white/10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:py-16">
+        <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-3">
             <HiddenAdminEntry href={adminPath("/login")}>
               <Logo className="h-24 w-40" />
