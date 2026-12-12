@@ -114,7 +114,8 @@ function checked(value: unknown) {
 }
 
 function optionalPerson(data: Record<string, unknown>, errors: FieldErrors) {
-  const veteranRaw = text(data.isVeteran, 10);
+  // The server re-validates the client's parsed value, where the answer is already true or false.
+  const veteranRaw = data.isVeteran === true ? "yes" : data.isVeteran === false ? "no" : text(data.isVeteran, 10);
   const disabilityRaw = text(data.hasDisability, 20);
   let isVeteran: boolean | null = null;
   let hasDisability: "yes" | "no" | "prefer_not_to_say" | null = null;
