@@ -42,9 +42,9 @@ async function AccountPageBody() {
       <section className="pb-16">
         <Container className="grid max-w-4xl gap-4 md:grid-cols-2">
           <Card>
-            <h2 className="font-display text-2xl text-white">Upcoming visits</h2>
+            <h2 className="type-h3 text-white">Upcoming visits</h2>
             {upcoming.length ? (
-              <ul className="mt-4 space-y-3 text-white/80">
+              <ul className="mt-4 space-y-3 text-soft">
                 {upcoming.map((row) => (
                   <li key={row.id}>
                     <span className="block text-white">{formatWhen(dateOf(row), row.scheduled_time || row.requested_time)}</span>
@@ -53,17 +53,17 @@ async function AccountPageBody() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-white/70">No visits on the calendar yet.</p>
+              <p className="mt-4 text-soft">No visits on the calendar yet.</p>
             )}
             <Link href="/book" className="mt-6 inline-flex text-sun hover:underline">Request a home visit</Link>
           </Card>
           <Card>
-            <h2 className="font-display text-2xl text-white">Care plan</h2>
+            <h2 className="type-h3 text-white">Care plan</h2>
             {plans.length ? (
               plans.map((plan) => {
                 const pending = ["pending_payment", "pending", "requested"].includes(plan.status);
                 return (
-                  <div key={plan.id} className="mt-4 space-y-4 text-white/80">
+                  <div key={plan.id} className="mt-4 space-y-4 text-soft">
                     <p>
                       <span className="block text-white">{plan.tier_name} · {formatDollars(plan.price_cents)}/mo</span>
                       <span className="text-sm">{pending ? "Waiting on the first payment" : plan.status === "active" ? "Active" : plan.status}</span>
@@ -73,14 +73,14 @@ async function AccountPageBody() {
                 );
               })
             ) : (
-              <p className="mt-4 text-white/70">
+              <p className="mt-4 text-soft">
                 No care plan yet. <Link href="/memberships" className="text-sun hover:underline">See the plans</Link>.
               </p>
             )}
           </Card>
           <Card className="md:col-span-2">
-            <h2 className="font-display text-2xl text-white">Your details</h2>
-            <p className="mt-4 text-white/80">
+            <h2 className="type-h3 text-white">Your details</h2>
+            <p className="mt-4 text-soft">
               {account.name} · {account.phone} · {account.email}
               <br />
               {accountAddress(account)}
@@ -88,7 +88,7 @@ async function AccountPageBody() {
             <div className="mt-6 flex flex-wrap items-center gap-6">
               <Link href="/account/setup" className="text-sun hover:underline">Edit details or password</Link>
               <form action={signOutClient}>
-                <button type="submit" className="text-white/70 hover:text-white">Sign out</button>
+                <button type="submit" className="text-soft hover:text-white">Sign out</button>
               </form>
             </div>
           </Card>
@@ -100,7 +100,7 @@ async function AccountPageBody() {
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<p className="px-5 pt-40 text-center text-white/70">Loading…</p>}>
+    <Suspense fallback={<p className="px-5 pt-40 text-center text-soft">Loading…</p>}>
       <AccountPageBody />
     </Suspense>
   );

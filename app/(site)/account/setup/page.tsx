@@ -22,7 +22,7 @@ async function SetupPageBody({ searchParams }: { searchParams: Promise<{ passwor
       </PageHero>
       <section className="pb-16">
         <Container className="max-w-xl">
-          <p className="mb-6 text-sm text-white/70">Signed in as {account.email}</p>
+          <p className="mb-6 text-sm text-soft">Signed in as {account.email}</p>
           <ProfileForm account={account} passwordRequired={passwordRequired} />
         </Container>
       </section>
@@ -32,7 +32,7 @@ async function SetupPageBody({ searchParams }: { searchParams: Promise<{ passwor
 
 export default function SetupPage({ searchParams }: { searchParams: Promise<{ token?: string; type?: string; password?: string }> }) {
   return (
-    <Suspense fallback={<p className="px-5 pt-40 text-center text-white/70">Loading…</p>}>
+    <Suspense fallback={<p className="px-5 pt-40 text-center text-soft">Loading…</p>}>
       <SetupPageBody searchParams={searchParams} />
     </Suspense>
   );

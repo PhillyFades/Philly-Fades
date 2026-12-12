@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { resolveSuggestion, suggestAddresses, US_STATES, type AddressSuggestion } from "@/lib/address";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { resolveSuggestion, splitUnit, suggestAddresses, US_STATES, type AddressSuggestion } from "@/lib/address";
 import type { FieldErrors } from "@/lib/types";
 
 export function AddressFields({
   errors,
   legend,
   resetKey = 0,
+  onFill,
 }: {
   errors: FieldErrors;
   legend: string;
   resetKey?: number;
+  onFill?: (names: string[]) => void;
 }) {
   const listId = useId();
   const [line1, setLine1] = useState("");
@@ -21,6 +23,7 @@ export function AddressFields({
   const [zip, setZip] = useState("");
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [openState, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
   const skipLookup = useRef(false);
   const open = openState && line1.trim().length >= 3 && suggestions.length > 0;
 
@@ -41,7 +44,7 @@ export function AddressFields({
       skipLookup.current = false;
       return;
     }
-    const query = line1.trim();
+    const query = splitUnit(line1).street;
     if (query.length < 3) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
@@ -49,6 +52,7 @@ export function AddressFields({
         .then((next) => {
           if (controller.signal.aborted) return;
           setSuggestions(next);
+          setActive(-1);
           setOpen(next.length > 0);
         })
         .catch(() => {
@@ -56,7 +60,7 @@ export function AddressFields({
           setSuggestions([]);
           setOpen(false);
         });
-    }, 300);
+    }, 250);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
@@ -64,57 +68,88 @@ export function AddressFields({
   }, [line1]);
 
   async function choose(suggestion: AddressSuggestion) {
+    setOpen(false);
     const parts = await resolveSuggestion(suggestion);
-    skipLookup.current = true;
-    setLine1(parts.addressLine1);
-    if (parts.addressLine2) setLine2(parts.addressLine2);
+    const typed = splitUnit(line1);
+    const typedNumber = typed.street.match(/^\d+[a-z]?\b/i)?.[0];
+    // A street-only match keeps the house number the person already typed.
+    const street = typedNumber && !/^\d/.test(parts.addressLine1) ? `${typedNumber} ${parts.addressLine1}` : parts.addressLine1;
+    // Skip the lookup the new value would trigger; an unchanged value triggers none.
+    skipLookup.current = street !== line1;
+    setLine1(street);
+    setLine2(parts.addressLine2 || typed.unit || line2);
     setCity(parts.city);
     setState(parts.state || "PA");
     setZip(parts.zip);
-    setOpen(false);
     setSuggestions([]);
+    onFill?.(["addressLine1", "addressLine2", "city", "state", "zip"]);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!open) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActive((index) => (index < 0 ? (step > 0 ? 0 : suggestions.length - 1) : (index + step + suggestions.length) % suggestions.length));
+    } else if (event.key === "Enter" && active >= 0) {
+      event.preventDefault();
+      void choose(suggestions[active]);
+    } else if (event.key === "Escape") {
+      setOpen(false);
+    }
   }
 
   return (
     <fieldset className="space-y-4">
       <legend className="text-base font-semibold text-white">{legend}</legend>
       <div className="grid gap-5 md:grid-cols-2">
-        <label className="relative block text-sm text-white md:col-span-2" htmlFor="addressLine1">
+        <div className="text-sm text-white md:col-span-2">
+        <label className="block" htmlFor="addressLine1">
           <span className="mb-2 block font-medium">Street address</span>
           <input
             id="addressLine1"
             name="addressLine1"
             value={line1}
+            placeholder="Start typing, then pick the address"
             autoComplete="address-line1"
+            role="combobox"
             aria-invalid={errors.addressLine1 ? true : undefined}
             aria-autocomplete="list"
             aria-controls={listId}
             aria-expanded={open}
+            aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
             required
-            onChange={(event) => setLine1(event.target.value)}
+            onChange={(event) => {
+              setLine1(event.target.value);
+              if (splitUnit(event.target.value).street.length < 3) setOpen(false);
+            }}
+            onKeyDown={onKeyDown}
             onFocus={() => {
               if (suggestions.length) setOpen(true);
             }}
+            onBlur={() => setOpen(false)}
           />
-          {open ? (
-            <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-2xl border border-white/10 bg-card py-1 shadow-lg">
-              {suggestions.map((item) => (
-                <li key={item.id} role="presentation">
-                  <button
-                    type="button"
-                    role="option"
-                    className="block w-full px-4 py-2 text-left text-sm text-white hover:bg-sun/10"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => void choose(item)}
-                  >
-                    {item.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {errors.addressLine1 ? <span className="mt-2 block text-sm text-[#ffb4b4]">{errors.addressLine1}</span> : null}
         </label>
+        {/* In the page flow, not floating, so the list never covers the city and ZIP fields. */}
+        {open ? (
+          <ul id={listId} role="listbox" aria-label="Address suggestions" className="mt-1 overflow-hidden rounded-xl border border-white/15 bg-ink py-1">
+            {suggestions.map((item, index) => (
+              <li
+                key={item.id}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={index === active}
+                className={`cursor-pointer px-4 py-3 text-sm text-white ${index === active ? "bg-sun/15" : "hover:bg-sun/10"}`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => void choose(item)}
+              >
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {errors.addressLine1 ? <span className="mt-2 block text-sm text-[#ffb4b4]">{errors.addressLine1}</span> : null}
+        </div>
         <label className="block text-sm text-white" htmlFor="addressLine2">
           <span className="mb-2 block font-medium">Apt, suite, or unit</span>
           <input

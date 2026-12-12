@@ -20,11 +20,12 @@ Tokens are in `app/globals.css` under `@theme inline`. Use them as Tailwind clas
 | `line` | `rgb(255 255 255 / 0.1)` | Hairline borders and rules |
 | `gold` | `#f8c800` | Eyebrows, step labels, icon tiles, hover borders |
 | `sun` | `#f8c800` | Primary buttons, focus ring, selection, checkbox accent. Hover on solid buttons is `#ffd633` |
-| `muted` | `#a8a6a1` | Secondary text |
+| `soft` | `rgb(245 243 238 / .74)` | Secondary text: lead paragraphs, list and card body text |
+| `muted` | `#a8a6a1` | Tertiary text: fine print, legal lines, notes |
 | Body text | `#f5f3ee` | Default text color |
 | Error border | `#ffb4b4` | Inputs with `aria-invalid="true"` |
 
-The brand yellow is `#F8C800`, the same yellow as the logo and the van graphics. `gold` and `sun` are both set to it, so every yellow on the public site matches. Don't add another yellow. Use solid yellow fills for the main call to action on a screen, not for decoration.
+The brand yellow is `#F8C800`, the same yellow as the logo and the van graphics. `gold` and `sun` are both set to it, so every yellow on the public site matches. Don't add another yellow. Use solid yellow fills for the main call to action on a screen, not for decoration. Never color a word inside a headline yellow; headlines are plain white. Body text uses only `text-white`, `text-soft` and `text-muted`, never ad hoc `text-white/65` style grays.
 
 **Logo.** The logo is `/images/logo.webp` (transparent background), set as `logo` in `content/site.ts` and drawn by `Logo` in `components/Logo.tsx`. The favicon is `app/icon.png` and `app/apple-icon.png`, and link previews use `/images/og-logo.jpg` (`ogImage`). Regenerate all three from the same source file when the logo changes.
 
@@ -64,7 +65,17 @@ The fonts load in `app/layout.tsx` with `next/font/google`.
 
 - **Display:** Space Grotesk (`font-display`). Use it for page titles, hero headings, dates on visit cards and big numbers.
 - **Body:** Inter (`font-sans`). Public body text is `text-lg` at `leading-[1.6]`. Admin body text is `text-sm`.
-- **Eyebrow / step label:** 12px, semibold, uppercase, letter-spacing 0.16 to 0.2em, in gold. See `Eyebrow` in `components/ui.tsx` and `.step-label` in `globals.css`.
+- **Public type scale** (`@utility` classes in `globals.css`). Every public heading uses one of these and never a one-off size:
+
+| Class | Size | Used for |
+| --- | --- | --- |
+| `type-display` | 40 to 72px | Home hero only (`PageHero display`) |
+| `type-h1` | 36 to 60px | Every other page title (`PageHero`, `ProgramView`) |
+| `type-h2` | 28 to 44px | Section headings (`SectionHeader`, `CtaBand`) |
+| `type-h3` | 22px | Card, step, list-row and plan titles |
+| `type-lead` | 18 to 20px, `soft` | The paragraph under a page title |
+| `eyebrow` | 12px, uppercase, gold | The label above a heading (`Eyebrow`, `.step-label` in forms) |
+
 - **Admin page title:** `font-display text-[2rem] leading-none tracking-tight` (`PageHeading` in `components/admin/ui.tsx`).
 - Inputs are always 16px on the public site, so iOS does not zoom in on them.
 
@@ -75,7 +86,7 @@ The fonts load in `app/layout.tsx` with `next/font/google`.
 - **Grids:** admin card grids are `gap-3 sm:grid-cols-2 xl:grid-cols-3`.
 - **Width:** public pages use `Container` in `components/ui.tsx`. Admin pages sit inside `AdminShell`, with a 240px sidebar on desktop.
 - **Buttons:** minimum height 48px (`min-h-12`) on the public site and 36px in admin. Both are comfortable touch targets. Admin primary buttons (drawer triggers, form submits) are ink-filled with white text; brand yellow stays on the public site.
-- **Vertical rhythm:** public sections are `py-14` on phones and `md:py-24`/`md:py-28` on desktop. The footer link lists sit side by side on phones.
+- **Vertical rhythm:** every public section is `Section` (`py-16 md:py-28`). `Section ruled` adds a hairline on top to separate it from the one before. Page heroes are `pt-32 md:pt-44`. The footer link lists sit side by side on phones.
 - **Phone layouts in admin:** the This week stat tiles stay three across. The month calendar shows only start times ("10AM") in each day on phones, with the full slot and name from `sm` up.
 
 ## 4. Frosted panel recipe
@@ -107,16 +118,32 @@ The rules:
 
 ### Public (`components/ui.tsx`, `components/forms.tsx`)
 
-- **`Button`:** `solid` (sun fill, ink text, lighter sun on hover) or `ghost` (glass, white border that turns gold on hover). Always a pill. Focus shows a 2px sun ring.
+Every public page is built from these parts. Don't hand-build a hero, heading block, list or closing block on a page.
+
+- **`Button`:** `solid` (sun fill, ink text; the one main action), `ghost` (glass, white border that turns gold on hover; the second action) or `link` (sun text with an arrow; a quiet third action). `tel:` and `mailto:` links render as plain anchors. Focus shows a 2px sun ring.
+- **Booking label:** the booking action is always **"Book a visit"**, in the header, heroes and the closing band. The form's own submit stays "Confirm Appointment".
+- **`PageHero`:** eyebrow, `type-h1` title, lead paragraph, `actions` and optional `media` (the van or a photo) on the right from `lg` up. `display` gives the home-page size.
+- **`Section` / `SectionHeader`:** the section wrapper and its eyebrow, `type-h2` title, intro and optional `action` on the right.
+- **`RuledList`:** the one list style for "a short list of things": ruled rows with a `type-h3` title and a sentence. `numbered` adds 01, 02; an `href` makes the row a link with an arrow.
+- **`Steps`:** numbered how-it-works panels, three or four across.
+- **`Faq`:** native `details`/`summary` rows with a gold plus. No script.
+- **`CtaBand`:** the closing panel at the end of every public page. The default offers "Book a visit" and the phone number; `partnership` offers "Partnership inquiry" and email.
 - **`Card`:** frosted `bg-card`, hairline border, and a gold border on hover (`.lift`). Motion is turned off for reduced-motion users.
-- **`Eyebrow`, `IconTile`, `Gold`, `PageHero`, `Section`, `Container`, `Wordmark`:** layout and type helpers.
+- **`Photo`:** a rounded, hairline-bordered photo frame. **`Prose`:** long text pages (terms, privacy, confirmations).
+- **`Eyebrow`, `Actions`, `Container`, `Wordmark`:** small helpers. `Wordmark` is only used in the admin sidebar.
+- **`ProgramView`** (`components/ProgramView.tsx`): the one template for the individual service pages (Homebound seniors, Sensory-safe) and the partnership program pages (Veterans, Shelters, Schools). Content is in `content/programs.ts`.
+- **Header:** logo, the five nav links (Who we serve, Care plans, Partnerships, Gallery, About) and "Book a visit". On phones the menu adds the partnership pages, "Book a visit" and the phone number with 44 to 48px rows, and closes itself after a link is followed.
+- **Footer:** contact and the dispatch shop, a Home visits column (`serviceLinks`) and a Partnerships column (`communityLinks`), then the license disclaimer, the in-shop chair link and the copyright line.
 - **The van:** use `van` from `content/site.ts`, the van cut out on a transparent background (`/images/van-cutout.webp`), at its natural size with `h-auto w-full`. Never crop it into a frame. `vanPhoto` (the full photo with the skyline) is only for link previews and structured data.
-- **`ComplianceNotice` / `DispatchNote`:** the State Board statement and the homebound eligibility note. Their wording comes from `content/compliance.ts`. On public pages the notice goes at the bottom, after the main content, not at the top.
+- **`ComplianceNotice`:** the State Board statement and the homebound eligibility note. The wording comes from `content/compliance.ts`. It goes at the very bottom of Who we serve, Care plans and Book, never at the top.
 - **Booking and care plan forms:**
   - Step 1 is the eligibility intake: qualifying reason, address type and attestation.
   - Step 2 stays disabled until Step 1 is complete.
   - The "Confirm Appointment" button is locked until the attestation box is checked.
   - The attestation box uses `.attest` (a sun-tinted outline).
+  - No county question. The street address is enough.
+  - The street address field suggests addresses as you type (`components/AddressFields.tsx`). Picking one fills city, state and ZIP. The list sits in the page flow under the field, never floating over other fields.
+- **Form errors:** on a failed submit, the box at the top lists every problem as a link to its field, in page order, and the page jumps to the first one. Editing a field clears its error.
 - **Client account** (`app/(site)/account/`): sign-in, the one-time welcome link, the password and details form (with the same eligibility questions and certification as booking), and an account page with upcoming visits, the care plan and its billing. Forms are in `app/(site)/account/forms.tsx`.
 - **Inputs:** 12px radius, dark fill, and a sun border on focus. Invalid inputs get a pink border, and the error text sits under the field.
 
@@ -152,7 +179,7 @@ The rules:
 The site's wording is part of its compliance. Wording strings live in `content/` (`site.ts`, `compliance.ts`, `pricing.ts`, `programs.ts`, `events.ts`, `requests.ts`) and in the `site_copy` table that the admin Content page edits.
 
 - Say **"home visit"**, never "house call". The internal column names (`house_call_fee_cents`) stay as they are and are never shown to anyone.
-- Say **"care plan"** for recurring memberships. Care plans are for eligible clients only.
+- Say **"care plan"** for recurring memberships, in the nav, headings and body text. URLs (`/memberships`) and code names stay as they are. Care plans are for eligible clients only.
 - Frame the service as a **licensed mobile and homebound dispatch service** for people who cannot get to a shop, such as people with a chronic illness, a physical disability, recovery after surgery, sensory or neurodivergent needs, or confinement to a facility.
 - **Never quote or cite actual laws.** Refer only to "Pennsylvania State Board of Barber Examiners requirements". The statements are in `complianceStatement()` and `eligibilityStatement` in `content/compliance.ts`.
 - The barber license number is `licenses.barber` in `content/compliance.ts` (currently BM095187).

@@ -14,7 +14,7 @@ function Form({ action, label, busy, children, tone = "error" }: { action: Actio
     <form action={run} className="space-y-5">
       {children}
       {state?.message ? (
-        <p role="status" className={`text-sm leading-6 ${tone === "info" ? "text-white/80" : "text-[#ffb4b4]"}`}>
+        <p role="status" className={`text-sm leading-6 ${tone === "info" ? "text-soft" : "text-[#ffb4b4]"}`}>
           {state.message}
         </p>
       ) : null}
@@ -72,7 +72,7 @@ export function ProfileForm({ account, passwordRequired }: { account: ClientAcco
       {passwordRequired ? <input type="hidden" name="password_required" value="1" /> : null}
       <fieldset className="space-y-5">
         <legend className="step-label">Password</legend>
-        {passwordRequired ? null : <p className="text-sm text-white/70">Leave these empty to keep your password.</p>}
+        {passwordRequired ? null : <p className="text-sm text-soft">Leave these empty to keep your password.</p>}
         <Field label="Password (at least 8 characters)">
           <input name="password" type="password" minLength={8} required={passwordRequired} autoComplete="new-password" />
         </Field>

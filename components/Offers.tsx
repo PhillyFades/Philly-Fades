@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { formatDollars, memberships } from "@/content/pricing";
-import { Card, Eyebrow } from "@/components/ui";
+import { Button, Card, Eyebrow, cn } from "@/components/ui";
 
 export function MembershipGrid({
   plans = memberships,
@@ -18,39 +17,32 @@ export function MembershipGrid({
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {plans.map((tier) => (
-        <Card
-          key={tier.id}
-          id={tier.id}
-          className={tier.featured ? "border-sun/70 shadow-[0_0_0_1px_rgba(248,200,0,0.35)]" : undefined}
-        >
-          <Eyebrow>{tier.featured ? "Most requested" : "Monthly care plan"}</Eyebrow>
-          <h3 className="mt-4 font-display text-3xl leading-none">{tier.name}</h3>
-          <p className="mt-4 font-display text-4xl leading-none text-sun">
+        <Card key={tier.id} id={tier.id} className={cn("flex flex-col", tier.featured && "border-sun/60")}>
+          <Eyebrow className={tier.featured ? undefined : "text-muted"}>{tier.featured ? "Most requested" : "Monthly care plan"}</Eyebrow>
+          <h3 className="type-h3 mt-4 text-white">{tier.name}</h3>
+          <p className="mt-3 font-display text-4xl leading-none text-white">
             {formatDollars(tier.priceMonthlyCents)}
-            <span className="ml-1 font-sans text-base font-medium text-muted">/mo</span>
+            <span className="ml-1 font-sans text-base font-medium text-muted">/month</span>
           </p>
-          <p className="mt-3 text-sm text-gold">{tier.cuts}</p>
-          <p className="mt-2 text-sm text-white">In your home</p>
-          <p className="mt-4 text-base leading-7 text-muted">{tier.summary}</p>
-          <ul className="mt-5 space-y-2 text-sm leading-6 text-white">
+          <p className="mt-3 text-sm font-medium text-sun">{tier.cuts}</p>
+          <p className="mt-4 text-base leading-7 text-soft">{tier.summary}</p>
+          <ul className="mt-5 space-y-2 border-t border-white/10 pt-5 text-[0.95rem] leading-6 text-white">
             {tier.perks.map((perk) => (
-              <li key={perk} className="flex gap-2">
+              <li key={perk} className="flex gap-3">
                 <span aria-hidden className="text-sun">
-                  ▸
+                  ✓
                 </span>
                 <span>{perk}</span>
               </li>
             ))}
           </ul>
-          <Link
-            href={`/memberships/request?plan=${tier.id}`}
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sun px-5 text-sm font-semibold text-ink"
-          >
-            Request {tier.name}
-          </Link>
+          <div className="mt-auto pt-7">
+            <Button href={`/memberships/request?plan=${tier.id}`} variant={tier.featured ? "solid" : "ghost"} className="w-full">
+              Request {tier.name}
+            </Button>
+          </div>
         </Card>
       ))}
     </div>
   );
 }
-
