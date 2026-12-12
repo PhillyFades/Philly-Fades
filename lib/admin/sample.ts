@@ -599,9 +599,8 @@ export async function clearSampleRecords(supabase: SupabaseClient) {
     supabase.from("event_inquiries").delete().in("id", [...SAMPLE_REQUEST_IDS]),
     supabase.from("availability_blocks").delete().eq("id", SAMPLE_BLOCK_ID),
   ]);
-  for (const result of rest) {
-    if (result.error) console.error("sample remove", result.error.message);
-  }
+  const failed = rest.find((result) => result.error)?.error;
+  if (failed) return failed.message;
   const { error } = await supabase.from("site_copy").upsert({ key: SAMPLE_FLAG, label: "Sample records", value: "cleared" });
   if (error) console.error("sample flag", error.message);
   return null;

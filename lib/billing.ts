@@ -135,9 +135,14 @@ async function membershipIdFor(supabase: NonNullable<ReturnType<typeof getSupaba
   return hints.membershipId || null;
 }
 
+// A webhook write that fails throws, so applyStripeEvent answers 500 and Stripe sends the event again.
+async function savedOrThrow(write: Promise<{ ok: true } | { ok: false; error: string }>) {
+  const saved = await write;
+  if (!saved.ok) throw new Error(`Stripe event not saved: ${saved.error}`);
+}
+
 async function saveMembership(supabase: NonNullable<ReturnType<typeof getSupabaseAdmin>>, id: string, patch: Record<string, unknown>) {
-  const saved = await updateRow(supabase, "membership_signups", id, patch);
-  if (!saved.ok) console.error("Membership billing update failed", saved.error);
+  await savedOrThrow(updateRow(supabase, "membership_signups", id, patch));
 }
 
 export async function applyStripeEvent(event: Stripe.Event) {
@@ -164,7 +169,7 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
     const card = bookingId ? await cardFromSetupSession(session) : null;
     if (bookingId && card) {
       const { data: booking } = await supabase.from("bookings").select("status").eq("id", bookingId).maybeSingle();
-      await updateRow(supabase, "bookings", bookingId, {
+      await savedOrThrow(updateRow(supabase, "bookings", bookingId, {
         stripe_customer_id: idOf(session.customer),
         stripe_payment_method_id: card.paymentMethodId,
         card_brand: card.brand,
@@ -173,7 +178,7 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
         card_saved_at: new Date().toISOString(),
         payment_status: "card_on_file",
         ...(booking?.status === "pending_payment" ? { status: "requested" } : {}),
-      });
+      }));
     }
     return { status: 200, body: "Card recorded." };
   }
@@ -184,7 +189,7 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
     if (bookingId) {
       const paid = event.type === "payment_intent.succeeded";
       if (paid) {
-        await updateRow(supabase, "bookings", bookingId, { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null });
+        await savedOrThrow(updateRow(supabase, "bookings", bookingId, { payment_status: "paid", stripe_payment_intent_id: intent.id, amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), payment_error: null }));
       } else {
         // A late decline from an earlier attempt must not undo a later successful charge.
         await supabase.from("bookings")

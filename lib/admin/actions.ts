@@ -163,7 +163,9 @@ export async function chargeVisit(formData: FormData): Promise<AdminResult> {
     patch = { payment_status: "failed", payment_error: message, stripe_payment_intent_id: stripeError.payment_intent?.id ?? row.stripe_payment_intent_id };
     result = { ok: false, message: `Not charged: ${message}` };
   }
-  await updateRow(current.supabase!, "bookings", id, patch);
+  const saved = await updateRow(current.supabase!, "bookings", id, patch);
+  // The visit stays "charging" until this write lands, so say so rather than hide it.
+  if (!saved.ok) result = { ok: false, message: `${result.message} The result could not be saved on the visit, so it still shows as charging. Check Stripe before charging again.` };
   revalidatePath(`/admin/bookings/${id}`);
   revalidatePath("/admin/clients", "layout");
   return result;
