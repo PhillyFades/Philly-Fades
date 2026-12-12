@@ -117,6 +117,9 @@ The rules:
   - Step 2 stays disabled until Step 1 is complete.
   - The "Confirm Appointment" button is locked until the attestation box is checked.
   - The attestation box uses `.attest` (a sun-tinted outline).
+  - No county question. The street address is enough.
+  - The street address field suggests addresses as you type (`components/AddressFields.tsx`). Picking one fills city, state and ZIP. The list sits in the page flow under the field, never floating over other fields.
+- **Form errors:** on a failed submit, the box at the top lists every problem as a link to its field, in page order, and the page jumps to the first one. Editing a field clears its error.
 - **Client account** (`app/(site)/account/`): sign-in, the one-time welcome link, the password and details form (with the same eligibility questions and certification as booking), and an account page with upcoming visits, the care plan and its billing. Forms are in `app/(site)/account/forms.tsx`.
 - **Inputs:** 12px radius, dark fill, and a sun border on focus. Invalid inputs get a pink border, and the error text sits under the field.
 

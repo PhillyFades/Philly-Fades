@@ -59,7 +59,7 @@ function inputProps(name: string, error?: string) {
   } as const;
 }
 
-function Notice({ result }: { result: ActionResult | null }) {
+function Notice({ result, errors }: { result: ActionResult | null; errors: FieldErrors }) {
   if (!result) return null;
   if (result.ok) {
     return (
@@ -71,11 +71,30 @@ function Notice({ result }: { result: ActionResult | null }) {
       </p>
     );
   }
+  const problems = Object.entries(errors);
+  if (Object.keys(result.fieldErrors ?? {}).length && !problems.length) return null;
   return (
-    <p role="alert" className="rounded-2xl border border-[#ffb4b4]/40 bg-[#ffb4b4]/10 px-4 py-3 text-sm leading-6 text-white">
-      {result.error}
-    </p>
+    <div role="alert" className="rounded-2xl border border-[#ffb4b4]/40 bg-[#ffb4b4]/10 px-4 py-3 text-sm leading-6 text-white">
+      <p>{problems.length ? `Fix ${problems.length === 1 ? "this" : `these ${problems.length}`} to send the request:` : result.error}</p>
+      {problems.length ? (
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          {problems.map(([name, message]) => (
+            <li key={name}>
+              <button type="button" className="text-left underline decoration-[#ffb4b4]/60 underline-offset-2" onClick={() => focusField(name)}>
+                {message}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
+}
+
+function focusField(name: string) {
+  const field = document.getElementById(name) ?? document.querySelector<HTMLElement>(`[name="${name}"]`);
+  field?.scrollIntoView({ block: "center" });
+  field?.focus({ preventScroll: true });
 }
 
 function ConfigBanner({ configured }: { configured: boolean }) {
@@ -208,6 +227,18 @@ function useForm<T>(
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, setPending] = useState(false);
 
+  // Puts errors in page order and jumps to the first one; an error with no field still shows in the summary.
+  function showErrors(form: HTMLFormElement, fieldErrors: FieldErrors) {
+    const names = Array.from(form.elements, (element) => (element as HTMLInputElement).name);
+    const ordered = Object.fromEntries(
+      Object.entries(fieldErrors).sort(([a], [b]) => (names.indexOf(a) >>> 0) - (names.indexOf(b) >>> 0)),
+    );
+    setErrors(ordered);
+    const first = Object.keys(ordered)[0];
+    window.setTimeout(() => (first && names.includes(first) ? focusField(first) : form.scrollIntoView({ block: "start" })), 0);
+    return ordered;
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -219,16 +250,16 @@ function useForm<T>(
     }
     const parsed = validate(raw);
     if (!parsed.ok) {
-      setErrors(parsed.fieldErrors);
-      setResult({ ok: false, code: "validation", error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors });
+      setResult({ ok: false, code: "validation", error: "Check the highlighted fields.", fieldErrors: showErrors(form, parsed.fieldErrors) });
       return;
     }
     setErrors({});
     setPending(true);
     const next = await action(parsed.value);
     setPending(false);
-    setResult(next);
-    if (!next.ok && next.fieldErrors) setErrors(next.fieldErrors);
+    if (!next.ok && next.fieldErrors) setResult({ ...next, fieldErrors: showErrors(form, next.fieldErrors) });
+    else setResult(next);
+    if (!next.ok && !next.fieldErrors) form.scrollIntoView({ block: "start" });
     if (next.ok && next.checkoutUrl) {
       window.location.assign(next.checkoutUrl);
       return;
@@ -239,24 +270,17 @@ function useForm<T>(
     }
   }
 
-  return { errors, result, pending, onSubmit };
-}
+  // Editing a field clears its error, so only what is still wrong stays highlighted.
+  function clearError(event: FormEvent<HTMLFormElement>) {
+    dropErrors([(event.target as HTMLInputElement).name]);
+  }
 
-function CountySelect({ error, defaultValue }: { error?: string; defaultValue?: string }) {
-  return (
-    <Field label="County" name="serviceCounty" error={error}>
-      <select {...inputProps("serviceCounty", error)} defaultValue={defaultValue ?? ""} required>
-        <option value="" disabled>
-          Choose a county
-        </option>
-        {site.counties.map((county) => (
-          <option key={county} value={county}>
-            {county}
-          </option>
-        ))}
-      </select>
-    </Field>
-  );
+  function dropErrors(names: string[]) {
+    if (!names.some((name) => errors[name])) return;
+    setErrors(Object.fromEntries(Object.entries(errors).filter(([name]) => !names.includes(name))));
+  }
+
+  return { errors, result, pending, onSubmit, clearError, dropErrors };
 }
 
 function IntakeFields({
@@ -452,7 +476,7 @@ export function BookingForm({
   const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
   const screened = Boolean(reason && addressType);
-  const { errors, result, pending, onSubmit } = useForm(
+  const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm(
     (raw) => validateBooking(raw, { feeIds: choices.map((plan) => plan.id), membershipIds: planIds, blocks }),
     submitBooking,
     () => {
@@ -466,9 +490,9 @@ export function BookingForm({
     },
   );
   return (
-    <form method="post" onSubmit={onSubmit} className="relative space-y-8" noValidate>
+    <form method="post" onSubmit={onSubmit} onChange={clearError} className="relative space-y-8" noValidate>
       <ConfigBanner configured={configured} />
-      <Notice result={result} />
+      <Notice result={result} errors={errors} />
       <Honeypot />
       <Suspense fallback={null}>
         <QueryPrefill fields={[{ id: "feePlan", param: "plan", allowed: choices.map((plan) => plan.id) }]} />
@@ -496,10 +520,11 @@ export function BookingForm({
             <Field label="Phone" name="clientPhone" error={errors.clientPhone}>
               <input {...inputProps("clientPhone", errors.clientPhone)} type="tel" autoComplete="tel" />
             </Field>
-            <Field label="Email" name="clientEmail" error={errors.clientEmail}>
-              <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
-            </Field>
-            <CountySelect error={errors.serviceCounty} />
+            <div className="md:col-span-2">
+              <Field label="Email" name="clientEmail" error={errors.clientEmail}>
+                <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
+              </Field>
+            </div>
             <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
               <input {...inputProps("requestedDate", errors.requestedDate)} type="date" required />
               <DateNote blocks={blocks} />
@@ -508,7 +533,7 @@ export function BookingForm({
               <input {...inputProps("requestedTime", errors.requestedTime)} type="time" required />
             </Field>
           </div>
-          <AddressFields legend="Service address" errors={errors} resetKey={addressReset} />
+          <AddressFields legend="Service address" errors={errors} resetKey={addressReset} onFill={dropErrors} />
           <Field label="Visit type" name="feePlan" error={errors.feePlan}>
             <select
               {...inputProps("feePlan", errors.feePlan)}
@@ -631,7 +656,7 @@ export function MembershipForm({
   const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
   const screened = Boolean(reason && addressType);
-  const { errors, result, pending, onSubmit } = useForm(
+  const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm(
     (raw) => validateMembership(raw, { tierIds: choices.map((tier) => tier.id), blocks }),
     submitMembership,
     () => {
@@ -645,9 +670,9 @@ export function MembershipForm({
   );
 
   return (
-    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} onChange={clearError} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
-      <Notice result={result} />
+      <Notice result={result} errors={errors} />
       <Honeypot />
       <MinToday id="firstVisitDate" />
       <Suspense fallback={null}>
@@ -697,18 +722,19 @@ export function MembershipForm({
         </div>
       </fieldset>
       <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Name of the person receiving the service" name="fullName" error={errors.fullName}>
-          <input {...inputProps("fullName", errors.fullName)} autoComplete="name" required />
-        </Field>
+        <div className="md:col-span-2">
+          <Field label="Name of the person receiving the service" name="fullName" error={errors.fullName}>
+            <input {...inputProps("fullName", errors.fullName)} autoComplete="name" required />
+          </Field>
+        </div>
         <Field label="Email" name="email" error={errors.email}>
           <input {...inputProps("email", errors.email)} type="email" autoComplete="email" required />
         </Field>
         <Field label="Phone" name="phone" error={errors.phone}>
           <input {...inputProps("phone", errors.phone)} type="tel" autoComplete="tel" required />
         </Field>
-        <CountySelect error={errors.serviceCounty} />
       </div>
-      <AddressFields legend="Service address" errors={errors} resetKey={addressReset} />
+      <AddressFields legend="Service address" errors={errors} resetKey={addressReset} onFill={dropErrors} />
       <PersonQuestions veteran={veteran} disability={disability} onVeteran={setVeteran} onDisability={setDisability} />
       <Field label="Notes for the barber" name="householdNotes" error={errors.householdNotes}>
         <textarea {...inputProps("householdNotes", errors.householdNotes)} rows={3} placeholder="Room or unit, parking, sensory needs, and who will be there." />
@@ -752,15 +778,15 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
     setDetail(match?.details.some((item) => item.id === nextDetail) ? nextDetail : "");
   }, []);
   const [addressReset, setAddressReset] = useState(0);
-  const { errors, result, pending, onSubmit } = useForm((raw) => validateEvent(raw, { blocks }), submitEvent, () => {
+  const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm((raw) => validateEvent(raw, { blocks }), submitEvent, () => {
     setRequestType("");
     setDetail("");
     setAddressReset((value) => value + 1);
   });
   return (
-    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} onChange={clearError} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
-      <Notice result={result} />
+      <Notice result={result} errors={errors} />
       <Honeypot />
       <MinToday id="eventDate" />
       <Suspense fallback={null}>
@@ -842,7 +868,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
         </label>
         {errors.slotArrangement ? <p className="text-sm text-[#ffb4b4]">{errors.slotArrangement}</p> : null}
       </fieldset>
-      <AddressFields legend="Location" errors={errors} resetKey={addressReset} />
+      <AddressFields legend="Location" errors={errors} resetKey={addressReset} onFill={dropErrors} />
       <Field label="Notes" name="notes" error={errors.notes}>
         <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Access, timing, or anything Mike should know before he calls." />
       </Field>
@@ -871,12 +897,12 @@ export function ReferralForm({ configured }: { configured: boolean }) {
     return names;
   }, []);
   const [addressReset, setAddressReset] = useState(0);
-  const { errors, result, pending, onSubmit } = useForm(validateReferral, submitReferral, () => {
+  const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm(validateReferral, submitReferral, () => {
     setAddressReset((value) => value + 1);
   });
 
   return (
-    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} onChange={clearError} className="relative space-y-5" noValidate>
       <div>
         <h2 className="font-display text-3xl leading-none tracking-tight">
           {selected?.heading ?? "Caregiver or facility request"}
@@ -884,7 +910,7 @@ export function ReferralForm({ configured }: { configured: boolean }) {
         <p className="mt-3 text-base leading-7 text-muted">{selected?.intro ?? defaultPartnerIntro}</p>
       </div>
       <ConfigBanner configured={configured} />
-      <Notice result={result} />
+      <Notice result={result} errors={errors} />
       <Honeypot />
       <Suspense fallback={null}>
         <ReferralQuery onApply={applyQuery} />
@@ -930,7 +956,7 @@ export function ReferralForm({ configured }: { configured: boolean }) {
           <input {...inputProps("siteName", errors.siteName)} />
         </Field>
       </div>
-      <AddressFields legend="Site or visit address" errors={errors} resetKey={addressReset} />
+      <AddressFields legend="Site or visit address" errors={errors} resetKey={addressReset} onFill={dropErrors} />
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Preferred date" name="preferredDate" error={errors.preferredDate}>
           <input {...inputProps("preferredDate", errors.preferredDate)} type="date" />
@@ -948,11 +974,11 @@ export function ReferralForm({ configured }: { configured: boolean }) {
 }
 
 export function VendorForm({ configured }: { configured: boolean }) {
-  const { errors, result, pending, onSubmit } = useForm(validateVendor, submitVendor);
+  const { errors, result, pending, onSubmit, clearError } = useForm(validateVendor, submitVendor);
   return (
-    <form method="post" onSubmit={onSubmit} className="relative space-y-5" noValidate>
+    <form method="post" onSubmit={onSubmit} onChange={clearError} className="relative space-y-5" noValidate>
       <ConfigBanner configured={configured} />
-      <Notice result={result} />
+      <Notice result={result} errors={errors} />
       <Honeypot />
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Organization" name="organization" error={errors.organization}>
