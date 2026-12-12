@@ -24,7 +24,7 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, the sitemap, and JSON-LD. |
 | `GOOGLE_CLIENT_ID` | OAuth client for the desk Google account. |
 | `GOOGLE_CLIENT_SECRET` | Server only. Paired with the client id. |
-| `GOOGLE_REFRESH_TOKEN` | Server only. Scopes `calendar.events` and `gmail.send`. |
+| `GOOGLE_REFRESH_TOKEN` | Optional. Server only. Leave it unset and press Connect Google on admin Account instead; that token is stored in the `google_connection` table. If set, it wins. |
 | `GOOGLE_CALENDAR_ID` | Calendar that receives visits. Defaults to `primary`. |
 | `DESK_NOTIFY_EMAIL` | Where the desk copy of a visit email goes. |
 | `TWILIO_ACCOUNT_SID` | Twilio account for visit texts. |
@@ -33,7 +33,7 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 
 There are no Stripe keys. Do not add them until `lib/payments.ts` is implemented.
 
-A home visit or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, when the three Google OAuth values are set. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
+A home visit or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, once Google is connected. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, add `https://<site>/admin/google/callback` (with the admin base path, if it is changed) to the OAuth client's authorized redirect URIs, apply `supabase/migrations/20261212060000_google_connection.sql`, then press Connect Google on admin Account from the production site. Publish the OAuth app (not Testing), or Google ends the connection after 7 days. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
 
 ## Apply the database migration
 
