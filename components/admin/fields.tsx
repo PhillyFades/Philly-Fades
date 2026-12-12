@@ -17,7 +17,7 @@ export function RecordCard({ children }: { children: ReactNode }) {
 }
 
 export function RecordGrid({ children }: { children: ReactNode }) {
-  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>;
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>;
 }
 
 export function ReadOnlyGrid({ children }: { children: ReactNode }) {

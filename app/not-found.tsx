@@ -1,5 +1,7 @@
 import { Button, Container } from "@/components/ui";
 
+export const metadata = { title: "Page not found" };
+
 export default function NotFound() {
   return (
     <Container className="py-40">

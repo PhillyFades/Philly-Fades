@@ -27,12 +27,12 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             {site.dispatchAddress}
           </p>
           {settings.phone ? (
-            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="mt-2 block text-sm text-white">
+            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="mt-2 block py-1.5 text-sm text-white">
               {settings.phone}
             </a>
           ) : null}
           {settings.email ? (
-            <a href={`mailto:${settings.email}`} className="block text-sm text-white">
+            <a href={`mailto:${settings.email}`} className="block py-1.5 text-sm text-white">
               {settings.email}
             </a>
           ) : null}

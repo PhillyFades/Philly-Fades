@@ -79,7 +79,16 @@ export function AddressFields({
     <fieldset className="space-y-4">
       <legend className="text-base font-semibold text-white">{legend}</legend>
       <div className="grid gap-5 md:grid-cols-2">
-        <label className="relative block text-sm text-white md:col-span-2" htmlFor="addressLine1">
+        <label
+          className="relative block text-sm text-white md:col-span-2"
+          htmlFor="addressLine1"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
+        >
           <span className="mb-2 block font-medium">Street address</span>
           <input
             id="addressLine1"
@@ -87,6 +96,7 @@ export function AddressFields({
             value={line1}
             autoComplete="address-line1"
             aria-invalid={errors.addressLine1 ? true : undefined}
+            role="combobox"
             aria-autocomplete="list"
             aria-controls={listId}
             aria-expanded={open}
@@ -97,12 +107,13 @@ export function AddressFields({
             }}
           />
           {open ? (
-            <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-2xl border border-white/10 bg-card py-1 shadow-lg">
+            <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-2xl border border-white/15 bg-[#161618] py-1 shadow-lg">
               {suggestions.map((item) => (
                 <li key={item.id} role="presentation">
                   <button
                     type="button"
                     role="option"
+                    aria-selected={false}
                     className="block w-full px-4 py-2 text-left text-sm text-white hover:bg-sun/10"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => void choose(item)}
