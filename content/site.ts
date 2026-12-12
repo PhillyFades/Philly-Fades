@@ -95,23 +95,25 @@ export const eligibilityAttestation =
 
 export const nav = [
   { href: "/services", label: "Who we serve" },
-  { href: "/memberships", label: "Memberships" },
+  { href: "/memberships", label: "Care plans" },
   { href: "/programs", label: "Partnerships" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
 ] as const;
 
-// Individual homebound services.
+// Individual home visits.
 export const serviceLinks = [
+  { href: "/services", label: "Who we serve" },
   { href: "/seniors-homebound", label: "Homebound seniors" },
   { href: "/special-needs-sensory", label: "Sensory-safe visits" },
-  { href: "/memberships", label: "Recurring care plans" },
+  { href: "/memberships", label: "Care plans" },
+  { href: "/book", label: "Book a visit" },
+  { href: "/account", label: "Client account" },
 ] as const;
 
 // Community & Institutional Partnerships. Sponsored or organizational work,
 // not individual retail appointments.
 export const communityLinks = [
-  { href: "/programs", label: "Community & Institutional Partnerships" },
   { href: "/events", label: "Community events" },
   { href: "/veterans-outreach", label: "Veterans & National Guard" },
   { href: "/unhoused-dignity", label: "Shelters & dignity days" },
