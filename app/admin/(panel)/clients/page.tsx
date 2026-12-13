@@ -63,12 +63,12 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
               </Link>
               <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
                 {tel ? (
-                  <a href={tel} className="text-[#8a5a12] hover:underline">
+                  <a href={tel} className="py-1 text-[#8a5a12] hover:underline">
                     {row.phone}
                   </a>
                 ) : null}
                 {row.email ? (
-                  <a href={`mailto:${row.email}`} className="truncate text-[#8a5a12] hover:underline">
+                  <a href={`mailto:${row.email}`} className="truncate py-1 text-[#8a5a12] hover:underline">
                     {row.email}
                   </a>
                 ) : null}

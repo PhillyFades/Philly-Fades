@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
 import { communityLinks, nav, site } from "@/content/site";
@@ -80,6 +80,29 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // A <details> menu stays open across client-side navigation, so close it on a link tap, a tap outside, or Escape.
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: Event) => {
+      const details = menu.current;
+      if (!details?.open) return;
+      const target = event.target as Element;
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        details.open = false;
+        details.querySelector("summary")?.focus();
+      } else if (!details.contains(target) || target.closest("#mobile-nav a")) {
+        details.open = false;
+      }
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
       <div
@@ -104,7 +127,7 @@ export function Header() {
           >
             Check eligibility
           </Link>
-          <details className="relative lg:hidden">
+          <details ref={menu} className="relative lg:hidden">
             <summary className="inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 [&::-webkit-details-marker]:hidden">
               <span className="sr-only">Open menu</span>
               <span aria-hidden className="flex flex-col gap-1.5">
