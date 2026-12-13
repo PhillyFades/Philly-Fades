@@ -29,6 +29,7 @@ export default async function MembershipsPage() {
       </PageHero>
       <section className="py-16">
         <Container>
+          <h2 className="sr-only">Care plans</h2>
           <MembershipGrid plans={plans} />
           <p className="mt-8 max-w-3xl text-sm leading-6 text-muted">{site.cancellation}</p>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
