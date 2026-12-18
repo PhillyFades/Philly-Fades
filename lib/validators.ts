@@ -4,6 +4,8 @@ import { referrerRoles } from "@/content/site";
 import { findRequestKind, requestKinds } from "@/content/requests";
 import { feePlans, memberships } from "@/content/pricing";
 import type { FieldErrors } from "@/lib/types";
+import { eventHours } from "@/lib/event-pricing";
+import { eventKindIds, findBarber, findCrowdMix, findServiceChoice, type CrowdMixId, type EventServiceId } from "@/content/event-services";
 import { addressTypes, demographicForReason, qualifyingReasons, type AddressType, type QualifyingReason } from "@/content/compliance";
 
 export type BookingInput = AddressInput & {
@@ -62,6 +64,14 @@ export type EventInput = AddressInput & {
   guestCount: number;
   notes: string;
   companyWebsite: string;
+  // Event services; empty for requests that are not events.
+  services: EventServiceId | "";
+  barberId: string;
+  startTime: string;
+  endTime: string;
+  crowd: CrowdMixId | "";
+  massage: boolean;
+  massageTable: boolean;
 };
 
 export type ReferralInput = AddressInput & {
@@ -338,7 +348,8 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
   const organization = text(data.organization, 160);
   const email = text(data.email, 160);
   const phone = text(data.phone, 40);
-  const eventType = text(data.requestType, 40);
+  // The server re-validates the parsed value, which names the field eventType.
+  const eventType = text(data.requestType ?? data.eventType, 40);
   const detail = text(data.detail, 40);
   const eventDate = text(data.eventDate, 10);
   const address = readAddress(data, errors);
@@ -357,11 +368,27 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
   if (kind && kind.details.length > 0 && !detailOk) errors.detail = "Choose a detail.";
   dateOk(eventDate, errors, "eventDate", "preferred date");
   rejectClosed(eventDate, errors, "eventDate", options?.blocks);
-  if (!Number.isInteger(slotCount) || slotCount < 1 || slotCount > 24) {
-    errors.slotCount = "Enter at least 1 slot, up to 24.";
-  }
-  if (slotArrangement !== "back_to_back" && slotArrangement !== "concurrent") {
-    errors.slotArrangement = "Say whether the slots run back-to-back or at the same time.";
+  const isEvent = eventKindIds.has(eventType);
+  const choice = isEvent ? findServiceChoice(text(data.services, 20)) : null;
+  const barberId = choice?.barber ? text(data.barberId, 40) : "";
+  const startTime = isEvent ? text(data.startTime, 5) : "";
+  const endTime = isEvent ? text(data.endTime, 5) : "";
+  const crowd = choice?.nails ? findCrowdMix(text(data.crowd, 20)) : null;
+  const massage = isEvent && checked(data.massage);
+  const hours = isEvent ? eventHours(startTime, endTime) : null;
+  if (isEvent) {
+    if (!choice) errors.services = "Choose barber, nails, or both.";
+    if (choice?.barber && !findBarber(barberId)) errors.barberId = "Choose a barber.";
+    if (choice?.nails && !crowd) errors.crowd = "Choose the crowd mix.";
+    if (!/^\d{2}:\d{2}$/.test(startTime)) errors.startTime = "Enter a start time.";
+    if (!hours || hours > 12) errors.endTime = "Enter an end time after the start, up to 12 hours.";
+  } else {
+    if (!Number.isInteger(slotCount) || slotCount < 1 || slotCount > 24) {
+      errors.slotCount = "Enter at least 1 slot, up to 24.";
+    }
+    if (slotArrangement !== "back_to_back" && slotArrangement !== "concurrent") {
+      errors.slotArrangement = "Say whether the slots run back-to-back or at the same time.";
+    }
   }
   if (!Number.isFinite(guestCount) || guestCount < 1 || guestCount > 500) {
     errors.guestCount = "Enter an estimated headcount between 1 and 500.";
@@ -381,11 +408,19 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
       eventDate,
       ...address,
       locationType: kind.locationType,
-      slotCount,
-      slotArrangement: arrangement,
+      // An event's time frame sets its 4-hour slots, so Mike's calendar math stays the same.
+      slotCount: hours ? Math.ceil(hours / 4) : slotCount,
+      slotArrangement: hours ? "back_to_back" : arrangement,
       guestCount,
       notes,
       companyWebsite: text(data.companyWebsite, 200),
+      services: choice?.id ?? "",
+      barberId,
+      startTime,
+      endTime,
+      crowd: crowd?.id ?? "",
+      massage,
+      massageTable: massage && checked(data.massageTable),
     },
   };
 }
