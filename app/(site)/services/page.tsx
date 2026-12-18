@@ -58,13 +58,7 @@ export default function ServicesPage() {
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader eyebrow="Individual home visits" title="Who a home visit is for." />
-          <RuledList
-            items={[
-              ...servedGroups,
-              { title: "Homebound seniors in detail", href: "/seniors-homebound" },
-              { title: "Sensory-safe visits in detail", href: "/special-needs-sensory" },
-            ]}
-          />
+          <RuledList items={servedGroups} />
         </div>
       </Section>
 
