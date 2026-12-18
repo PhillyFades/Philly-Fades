@@ -10,6 +10,8 @@ import { describeBlocks, type ScheduleBlock } from "@/lib/availability";
 import { referrerRoles, site } from "@/content/site";
 import { addressTypes, attestationLabel, attestationText, qualifyingReasons } from "@/content/compliance";
 import { feePlans, formatDollars, memberships } from "@/content/pricing";
+import { barbers, crowdMixes, eventKindIds, eventServiceChoices, massageRate, nailRate, type CrowdMixId, type EventServiceId } from "@/content/event-services";
+import { eventEstimate } from "@/lib/event-pricing";
 import {
   submitBooking,
   submitEvent,
@@ -768,6 +770,102 @@ function RequestQuery({ onApply }: { onApply: (type: string, detail: string) => 
   return null;
 }
 
+
+function EventServices({ errors, guests }: { errors: FieldErrors; guests: number }) {
+  const [services, setServices] = useState<EventServiceId | "">("");
+  const [barberId, setBarberId] = useState<string>(barbers.length === 1 ? barbers[0].id : "");
+  const [crowd, setCrowd] = useState<CrowdMixId | "">("");
+  const [massage, setMassage] = useState(false);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const choice = eventServiceChoices.find((item) => item.id === services);
+  const estimate = services ? eventEstimate({ services, massage, guests: guests || 1, start, end, crowd: crowd || "mix" }) : null;
+  return (
+    <fieldset className="space-y-5 rounded-2xl border border-white/10 p-5">
+      <legend className="step-label px-1">Event services</legend>
+      <div>
+        <p className="text-sm font-medium text-white">What should the event have?</p>
+        <div className="mt-2 flex flex-wrap gap-2" id="services" aria-invalid={errors.services ? true : undefined}>
+          {eventServiceChoices.map((item) => (
+            <PillToggle key={item.id} name="services" value={item.id} label={item.label} selected={services === item.id} onSelect={(value) => setServices(value as EventServiceId)} />
+          ))}
+        </div>
+        {errors.services ? <p className="mt-2 text-sm text-[#ffb4b4]">{errors.services}</p> : null}
+        <label className="check-row mt-3 text-sm">
+          <input type="checkbox" name="massage" className="accent-sun" checked={massage} onChange={(event) => setMassage(event.target.checked)} />
+          <span>Full spa day: add a chair massage ({formatDollars(massageRate.centsPerHour)} an hour, about {massageRate.servicesPerHour} guests an hour)</span>
+        </label>
+        {massage ? (
+          <label className="check-row mt-2 text-sm">
+            <input type="checkbox" name="massageTable" className="accent-sun" />
+            <span>Request a massage table too</span>
+          </label>
+        ) : null}
+      </div>
+      {choice?.barber ? (
+        <div>
+          <p className="text-sm font-medium text-white">Choose the barber</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2" id="barberId" aria-invalid={errors.barberId ? true : undefined}>
+            {barbers.map((item) => (
+              <label
+                key={item.id}
+                className={`cursor-pointer rounded-xl border p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sun ${barberId === item.id ? "border-sun bg-sun/10" : "border-white/20 hover:border-gold/70"}`}
+              >
+                <input type="radio" name="barberId" value={item.id} className="sr-only" checked={barberId === item.id} onChange={() => setBarberId(item.id)} />
+                <span className="block font-semibold text-white">{item.name}</span>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  {item.skills.map((skill) => (
+                    <span key={skill} className="rounded-full border border-white/15 px-2.5 py-0.5 text-xs text-soft">
+                      {skill}
+                    </span>
+                  ))}
+                </span>
+              </label>
+            ))}
+          </div>
+          {errors.barberId ? <p className="mt-2 text-sm text-[#ffb4b4]">{errors.barberId}</p> : null}
+        </div>
+      ) : null}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Start time" name="startTime" error={errors.startTime}>
+          <input {...inputProps("startTime", errors.startTime)} type="time" value={start} onChange={(event) => setStart(event.target.value)} required />
+        </Field>
+        <Field label="End time" name="endTime" error={errors.endTime}>
+          <input {...inputProps("endTime", errors.endTime)} type="time" value={end} onChange={(event) => setEnd(event.target.value)} required />
+        </Field>
+      </div>
+      {choice?.nails ? (
+        <div>
+          <p className="text-sm font-medium text-white">Who is coming?</p>
+          <div className="mt-2 flex flex-wrap gap-2" id="crowd" aria-invalid={errors.crowd ? true : undefined}>
+            {crowdMixes.map((item) => (
+              <PillToggle key={item.id} name="crowd" value={item.id} label={item.label} selected={crowd === item.id} onSelect={(value) => setCrowd(value as CrowdMixId)} />
+            ))}
+          </div>
+          {errors.crowd ? <p className="mt-2 text-sm text-[#ffb4b4]">{errors.crowd}</p> : null}
+        </div>
+      ) : null}
+      {estimate && (estimate.nails || estimate.massage || estimate.barber) ? (
+        <div className="rounded-xl border border-gold/40 bg-sun/[0.06] p-4 text-sm leading-6 text-soft" aria-live="polite">
+          <p className="font-semibold text-white">Estimate for {estimate.hours} hours</p>
+          <ul className="mt-1 space-y-0.5">
+            {estimate.nails ? (
+              <li>
+                Nails: {estimate.nails.techs} tech{estimate.nails.techs > 1 ? "s" : ""} for about {estimate.nails.clients} guests, {formatDollars(estimate.nails.cents)} ({formatDollars(nailRate.centsPerHour)} an hour each)
+                {estimate.nails.overCap ? ". That is more guests than 3 techs can serve, so Mike will talk through options." : ""}
+              </li>
+            ) : null}
+            {estimate.massage ? <li>Chair massage: room for {estimate.massage.capacity} guests, {formatDollars(estimate.massage.cents)}</li> : null}
+            {estimate.barber ? <li>Barber time: Mike quotes it when he calls</li> : null}
+          </ul>
+          {estimate.cents ? <p className="mt-2 text-white">Estimate before barber time: {formatDollars(estimate.cents)}</p> : null}
+          <p className="mt-1 text-muted">Nothing is charged now. Mike confirms the total and sends a payment link.</p>
+        </div>
+      ) : null}
+    </fieldset>
+  );
+}
+
 export function RequestForm({ configured, blocks = [] }: { configured: boolean; blocks?: ScheduleBlock[] }) {
   const [requestType, setRequestType] = useState("");
   const kind = requestKinds.find((item) => item.id === requestType);
@@ -779,7 +877,10 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
     setDetail(match?.details.some((item) => item.id === nextDetail) ? nextDetail : "");
   }, []);
   const [addressReset, setAddressReset] = useState(0);
+  const [guests, setGuests] = useState(0);
+  const isEvent = eventKindIds.has(requestType);
   const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm((raw) => validateEvent(raw, { blocks }), submitEvent, () => {
+    setGuests(0);
     setRequestType("");
     setDetail("");
     setAddressReset((value) => value + 1);
@@ -849,14 +950,17 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
           <input {...inputProps("eventDate", errors.eventDate)} type="date" required />
           <DateNote blocks={blocks} />
         </Field>
-        <Field label="Number of 4-hour slots" name="slotCount" error={errors.slotCount}>
-          <input {...inputProps("slotCount", errors.slotCount)} type="number" min={1} max={24} defaultValue={1} required />
-        </Field>
-        <Field label="Estimated headcount" name="guestCount" error={errors.guestCount}>
-          <input {...inputProps("guestCount", errors.guestCount)} type="number" min={1} max={500} required />
+        {isEvent ? null : (
+          <Field label="Number of 4-hour slots" name="slotCount" error={errors.slotCount}>
+            <input {...inputProps("slotCount", errors.slotCount)} type="number" min={1} max={24} defaultValue={1} required />
+          </Field>
+        )}
+        <Field label={isEvent ? "Rough attendance" : "Estimated headcount"} name="guestCount" error={errors.guestCount}>
+          <input {...inputProps("guestCount", errors.guestCount)} type="number" min={1} max={500} onChange={(event) => setGuests(Number(event.target.value) || 0)} required />
         </Field>
       </div>
-      <fieldset className="space-y-3">
+      {isEvent ? <EventServices key={addressReset} errors={errors} guests={guests} /> : null}
+      <fieldset className={isEvent ? "hidden" : "space-y-3"} disabled={isEvent}>
         <legend className="text-sm font-medium text-white">How should the slots sit?</legend>
         <p className="text-sm leading-6 text-muted">One slot is a single 4-hour block. Extra slots can run back-to-back or at the same time.</p>
         <label className="check-row text-sm">

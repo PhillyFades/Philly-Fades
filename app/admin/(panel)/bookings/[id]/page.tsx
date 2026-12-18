@@ -129,14 +129,14 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           <Link href={profile} className="text-lg font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
             {row.client_name}
           </Link>
-          <div className="mt-1 space-y-0.5 text-sm">
+          <div className="mt-1 text-sm">
             {tel ? (
-              <a href={tel} className="block text-gold hover:underline">
+              <a href={tel} className="block py-1 text-gold hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="block break-all text-gold hover:underline">
+              <a href={`mailto:${row.client_email}`} className="block break-all py-1 text-gold hover:underline">
                 {row.client_email}
               </a>
             ) : null}

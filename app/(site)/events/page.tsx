@@ -6,6 +6,8 @@ import { Button, CtaBand, PageHero, RuledList, Section, SectionHeader } from "@/
 import { eventPartners, eventTypes } from "@/content/events";
 import { requestPath } from "@/content/requests";
 import { site } from "@/content/site";
+import { barbers, massageRate, nailRate } from "@/content/event-services";
+import { formatDollars } from "@/content/pricing";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
@@ -53,7 +55,7 @@ export default async function EventsPage({
       >
         <p>{copyOf(catalog, "events.intro")}</p>
         <p className="text-base text-muted">
-          Events run under an organizational or sponsorship agreement, not as individual bookings. Barber count, setup, scope, and price are agreed with {site.barber} before the date is held. Nothing on this page is a rate.
+          Events run under an organizational or sponsorship agreement, not as individual bookings. Barber count, setup, scope, and barber price are agreed with {site.barber} before the date is held. Nails and chair massage are priced by the hour, below.
         </p>
       </PageHero>
 
@@ -61,6 +63,22 @@ export default async function EventsPage({
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader eyebrow="Kinds of event days" title="One van, a lot of rooms." />
           <RuledList items={eventTypes.map((item) => ({ title: item.name, body: item.summary, href: requestPath(item.id) }))} />
+        </div>
+      </Section>
+
+      <Section ruled id="services">
+        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <SectionHeader eyebrow="Event services" title="Barber, nails, or a full spa day.">
+            Pick the services when you send the request. The form works out how many nail techs the crowd needs and shows the estimate before you send it.
+          </SectionHeader>
+          <RuledList
+            items={[
+              { title: "Barber", body: `${barbers.map((item) => `${item.name}: ${item.skills.join(", ").toLowerCase()}`).join(". ")}. Barber time is quoted by ${site.barber}.` },
+              { title: `Nails, ${formatDollars(nailRate.centsPerHour)} an hour per tech`, body: `Each tech does 3 to 4 services an hour. One to ${nailRate.maxTechs} techs, depending on the attendance and the crowd.` },
+              { title: `Chair massage, ${formatDollars(massageRate.centsPerHour)} an hour`, body: `About ${massageRate.servicesPerHour} guests an hour. Add a massage table if the room has space.` },
+              { title: "Request an event with these services", href: "/request?type=community-event" },
+            ]}
+          />
         </div>
       </Section>
 

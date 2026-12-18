@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { addressColumns, formatAddress } from "@/lib/address";
 import { findRequestKind } from "@/content/requests";
 import { findFeePlan, findMembership } from "@/content/pricing";
+import { eventServiceLines } from "@/lib/event-pricing";
 import { getPublicCatalog } from "@/lib/cms";
 import { deleteRow, insertRow as insertTableRow, prepareMembershipVisit, saveGoogleEvent } from "@/lib/connect";
 import { googlePublicSentence, noticeFromBooking, syncVisit } from "@/lib/google";
@@ -106,7 +107,7 @@ async function insertRow(
     return {
       ok: false,
       code: "insert_failed",
-      error: "We could not save this request. If Supabase is new, apply the migration in supabase/migrations and try again.",
+      error: `We could not save this request. Try again in a minute, or call ${site.phone}.`,
     };
   }
   return { ok: true, id: saved.id, checkoutUrl: null };
@@ -467,10 +468,11 @@ export async function submitEvent(raw: unknown): Promise<ActionResult> {
   const detail = kind.details.find((item) => item.id === parsed.value.detail);
 
   const arrangement = parsed.value.slotArrangement === "concurrent" ? "at the same time" : "back-to-back";
+  const services = eventServiceLines(parsed.value);
   const notes = [
     detail ? `Detail: ${detail.label}` : "",
-    `Slots requested: ${parsed.value.slotCount}`,
-    `Slot arrangement: ${arrangement}`,
+    services ? services.text : `Slots requested: ${parsed.value.slotCount}`,
+    services ? "" : `Slot arrangement: ${arrangement}`,
     parsed.value.notes,
   ]
     .filter(Boolean)
@@ -483,7 +485,7 @@ export async function submitEvent(raw: unknown): Promise<ActionResult> {
     phone: parsed.value.phone,
     package_id: kind.id,
     package_name: kind.label,
-    starting_price_cents: null,
+    starting_price_cents: services?.cents || null,
     event_date: parsed.value.eventDate,
     event_location: formatAddress(parsed.value),
     location_type: parsed.value.locationType,

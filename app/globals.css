@@ -100,6 +100,12 @@ body {
   transition: border-color 200ms ease, background-color 200ms ease;
 }
 
+/* Gold on white or muted text is too close in brightness, so links inside a sentence also need an underline. */
+:is(p, li, dd, span) > a.text-sun {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+}
+
 .lift:hover {
   border-color: rgb(248 200 0 / 0.45);
 }

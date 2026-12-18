@@ -125,7 +125,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 - **`Photo`:** a rounded, hairline-bordered photo frame. **`Prose`:** long text pages (terms, privacy, confirmations).
 - **`Eyebrow`, `Actions`, `Container`:** small helpers.
 - **`ProgramView`** (`components/ProgramView.tsx`): the one template for the individual service pages (Homebound seniors, Sensory-safe) and the partnership program pages (Veterans, Shelters, Schools). Content is in `content/programs.ts`.
-- **Header:** logo, the five nav links (Who we serve, Care plans, Partnerships, Gallery, About) and "Book a visit". On phones the menu adds the partnership pages, "Book a visit" and the phone number with 44 to 48px rows, and closes itself after a link is followed.
+- **Header:** logo, the five nav links (Who we serve, Care plans, Partnerships, Gallery, About), a call button and "Book a visit". The call button is a 44px phone icon, and shows the number from 1280px up; it hides below 370px so the header never overflows. On phones the menu adds the partnership pages, "Book a visit" and the phone number with 44 to 48px rows, and closes after a link is followed, on Escape, or on a tap outside it.
 - **Footer:** contact and the dispatch shop, a Home visits column (`serviceLinks`) and a Partnerships column (`communityLinks`), then the license disclaimer, the in-shop chair link and the copyright line.
 - **The van:** use `van` from `content/site.ts`, the van cut out on a transparent background (`/images/van-cutout.webp`), at its natural size with `h-auto w-full`. Never crop it into a frame. `vanPhoto` (the full photo with the skyline) is only for link previews and structured data.
 - **`ComplianceNotice`:** the State Board statement and the homebound eligibility note. The wording comes from `content/compliance.ts`. It goes at the very bottom of Who we serve, Care plans and Book, never at the top.
@@ -136,6 +136,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   - The attestation box uses `.attest` (a sun-tinted outline).
   - No county question. The street address is enough.
   - The street address field suggests addresses as you type (`components/AddressFields.tsx`). Picking one fills city, state and ZIP. The list sits in the page flow under the field, never floating over other fields.
+- **Event request form** (`RequestForm`, for Community or private event and Corporate/brand): an "Event services" box with Barber / Nails / Barber and nails pills, a "Full spa day" chair-massage checkbox (and massage table), barber cards with skill chips, start and end time, and a crowd-mix pill row when nails are picked. A gold-outlined estimate box shows the nail-tech count and the nails and massage prices, and says barber time is quoted. Prices, barbers and crowd guesses live in `content/event-services.ts`; the math is in `lib/event-pricing.ts`.
 - **Form errors:** on a failed submit, the box at the top lists every problem as a link to its field, in page order, and the page jumps to the first one. Editing a field clears its error.
 - **Client account** (`app/(site)/account/`): sign-in, the one-time welcome link, the password and details form (with the same eligibility questions and certification as booking), and an account page with upcoming visits, the care plan and its billing. Forms are in `app/(site)/account/forms.tsx`.
 - **Inputs:** 12px radius, dark fill, and a sun border on focus. Invalid inputs get a pink border, and the error text sits under the field.
@@ -166,7 +167,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 
 **Component states**
 
-- Hover: links underline, cards get a gold border on the public site, and admin rows get a white 5% fill.
+- Hover: links underline (gold links inside a sentence are always underlined, set in `globals.css`, because gold and body text are too close in brightness), cards get a gold border on the public site, and admin rows get a white 5% fill.
 - Focus: a 2px sun outline offset by 3px everywhere.
 - Disabled: 50% opacity with a not-allowed cursor, plus a sentence saying what unlocks it.
 - Empty: an `EmptyState` sentence that says what will appear here. Never leave a blank area.

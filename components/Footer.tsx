@@ -42,12 +42,12 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           </p>
           <div className="mt-5 space-y-1 text-[0.95rem]">
             {settings.phone ? (
-              <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="block text-white hover:text-sun">
+              <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="block py-1.5 text-white hover:text-sun">
                 {settings.phone}
               </a>
             ) : null}
             {settings.email ? (
-              <a href={`mailto:${settings.email}`} className="block break-all text-white hover:text-sun">
+              <a href={`mailto:${settings.email}`} className="block break-all py-1.5 text-white hover:text-sun">
                 {settings.email}
               </a>
             ) : null}

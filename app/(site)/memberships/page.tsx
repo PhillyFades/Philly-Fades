@@ -67,6 +67,7 @@ export default async function MembershipsPage() {
       </PageHero>
       <section className="pb-16 md:pb-28">
         <Container>
+          <h2 className="sr-only">Care plans</h2>
           <MembershipGrid plans={plans} />
           <p className="mt-8 text-sm leading-6 text-muted">
             <Link href="/memberships/terms" className="text-sun hover:underline">

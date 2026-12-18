@@ -38,6 +38,27 @@ export function Header() {
     if (menu.current) menu.current.open = false;
   }, [pathname]);
 
+  // Escape or a click outside closes the phone menu, like any other popup.
+  useEffect(() => {
+    const close = (event: Event) => {
+      const details = menu.current;
+      if (!details?.open) return;
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        details.open = false;
+        details.querySelector("summary")?.focus();
+      } else if (!details.contains(event.target as Node)) {
+        details.open = false;
+      }
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -61,6 +82,17 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Many clients and caregivers would rather call; keep the number one tap away on every page. */}
+          <a
+            href={site.phoneHref}
+            aria-label={`Call ${site.phone}`}
+            className="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 px-3 text-sm font-semibold text-white transition-colors hover:border-sun hover:text-sun min-[370px]:inline-flex xl:px-4"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="h-[1.1rem] w-[1.1rem] fill-current">
+              <path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" />
+            </svg>
+            <span className="hidden xl:inline">{site.phone}</span>
+          </a>
           <Button href="/book" className="!min-h-11 whitespace-nowrap !px-5 text-sm">
             Book a visit
           </Button>

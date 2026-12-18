@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
+import { NewEventDrawer } from "@/components/admin/NewRecords";
 import { formatClock, formatWhen } from "@/lib/admin/dates";
 import { loadRequests } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
@@ -17,7 +18,7 @@ async function Requests() {
   const { rows, warning } = await loadRequests();
   return (
     <>
-      <PageHeading title="Requests" lede="Open a name to set the slots and the quote." />
+      <PageHeading title="Requests" lede="Open a name to set the slots, the quote and the payment link." action={<NewEventDrawer />} />
       <Warning message={warning} />
       {rows.length ? null : <EmptyState>No event or program requests yet.</EmptyState>}
       <RecordGrid>
@@ -33,7 +34,10 @@ async function Requests() {
                 ? row.slots.map((slot) => `${formatWhen(slot.slot_date, slot.start_time)}–${formatClock(slot.end_time)}`).join(", ")
                 : "No slots yet"}
             </p>
-            <p className="mt-1 text-sm text-white">{row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}</p>
+            <p className="mt-1 text-sm text-white">
+              {row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}
+              {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
+            </p>
           </RecordCard>
         ))}
       </RecordGrid>

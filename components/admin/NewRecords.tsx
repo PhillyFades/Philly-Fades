@@ -1,10 +1,11 @@
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
-import { AdminField, AdminFields } from "@/components/admin/fields";
+import { AdminCheck, AdminCheckRow, AdminField, AdminFields } from "@/components/admin/fields";
 import { addressTypes, qualifyingReasons } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { site } from "@/content/site";
-import { createBooking, createMembership, inviteClient } from "@/lib/admin/actions";
+import { createBooking, createEventRequest, createMembership, inviteClient } from "@/lib/admin/actions";
+import { barbers, crowdMixes, eventServiceChoices, massageRate, nailRate } from "@/content/event-services";
 import type { PublicPlan } from "@/lib/cms";
 
 const choose = { value: "", label: "Choose" };
@@ -88,6 +89,40 @@ export function InviteClientDrawer({ name = "", email = "", phone = "", trigger 
           <AdminField label="Client name" name="client_name" defaultValue={name} span={3} />
           <AdminField label="Email" name="client_email" type="email" inputMode="email" defaultValue={email} span={3} required />
           <AdminField label="Phone" name="client_phone" type="tel" inputMode="tel" defaultValue={phone} span={3} />
+        </AdminFields>
+      </AdminForm>
+    </EditDrawer>
+  );
+}
+
+export function NewEventDrawer() {
+  return (
+    <EditDrawer title="New event" trigger="New event" tone="primary">
+      <AdminForm action={createEventRequest} submitLabel="Save event">
+        <p className="text-sm leading-5 text-muted">
+          For an event a broker or planner books by phone. Nails are {formatDollars(nailRate.centsPerHour)} an hour per tech, and the tech count comes from the attendance and crowd. Chair massage is {formatDollars(massageRate.centsPerHour)} an hour. Add your barber price to the quote, then make the payment link on the next page.
+        </p>
+        <AdminFields>
+          <AdminField label="Broker name" name="broker_name" span={3} required autoComplete="off" />
+          <AdminField label="Broker email" name="email" type="email" inputMode="email" span={2} required />
+          <AdminField label="Phone" name="phone" type="tel" inputMode="tel" required />
+          <AdminField label="Client or event name" name="organization" span={3} required />
+          <AdminField label="Date" name="event_date" type="date" width="narrow" required />
+          <AdminField label="Start" name="start_time" type="time" width="narrow" required />
+          <AdminField label="End" name="end_time" type="time" width="narrow" required />
+          <AdminField label="Location" name="event_location" span={3} required />
+          <AdminField label="Rough attendance" name="guest_count" type="number" inputMode="decimal" width="narrow" required />
+          <AdminField label="Services" name="services" span={2} required options={[choose, ...eventServiceChoices.map((item) => ({ value: item.id, label: item.label }))]} />
+          <AdminField label="Barber" name="barber_id" span={3} options={barbers.map((item) => ({ value: item.id, label: `${item.name} · ${item.skills.join(", ")}` }))} />
+          <AdminField label="Crowd (for nails)" name="crowd" span={3} options={[choose, ...crowdMixes.map((item) => ({ value: item.id, label: item.label }))]} />
+        </AdminFields>
+        <AdminCheckRow>
+          <AdminCheck name="massage" label="Chair massage (full spa day)" />
+          <AdminCheck name="massage_table" label="Massage table" />
+        </AdminCheckRow>
+        <AdminFields>
+          <AdminField label="Quote in dollars" name="quote" inputMode="decimal" width="narrow" />
+          <AdminField label="Notes" name="notes" rows={3} span={3} />
         </AdminFields>
       </AdminForm>
     </EditDrawer>

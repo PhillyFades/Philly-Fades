@@ -3,7 +3,9 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { eligibilityAttestation, site, siteUrl } from "@/content/site";
-import { portalForCustomer, startMembershipCheckout, stripeClient } from "@/lib/billing";
+import { createEventPaymentLink, portalForCustomer, startMembershipCheckout, stripeClient } from "@/lib/billing";
+import { eventServiceLines } from "@/lib/event-pricing";
+import { findBarber, findCrowdMix, findServiceChoice } from "@/content/event-services";
 import { findMembership, formatDollars } from "@/content/pricing";
 import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
@@ -206,6 +208,103 @@ export async function saveRequest(formData: FormData): Promise<AdminResult> {
   revalidatePath(`/admin/requests/${id}`);
   revalidatePath("/admin/calendar");
   return { ok: true, message: "Saved" };
+}
+
+// A broker or planner calls with an event; Mike enters it here, then sends a payment link.
+export async function createEventRequest(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const broker = text(formData, "broker_name", 120);
+  const client = text(formData, "organization", 160);
+  const email = text(formData, "email", 160);
+  const phone = text(formData, "phone", 40);
+  const date = text(formData, "event_date", 10);
+  const start = text(formData, "start_time", 5);
+  const end = text(formData, "end_time", 5);
+  const location = text(formData, "event_location", 300);
+  const guests = Number(text(formData, "guest_count", 6));
+  const choice = findServiceChoice(text(formData, "services", 20));
+  const barber = choice?.barber ? findBarber(text(formData, "barber_id", 40)) : null;
+  const crowd = choice?.nails ? findCrowdMix(text(formData, "crowd", 20)) : null;
+  const massage = checked(formData, "massage");
+  const quote = text(formData, "quote", 20);
+  if (broker.length < 2) return { ok: false, message: "Add the broker's name." };
+  if (client.length < 2) return { ok: false, message: "Add the client or event name." };
+  if (!emailOk(email)) return { ok: false, message: "Add the broker's email. The payment receipt goes there." };
+  if (digits(phone).length < 10) return { ok: false, message: "Add a 10-digit phone number." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, message: "Set the event date." };
+  if (location.length < 3) return { ok: false, message: "Add where the event is." };
+  if (!Number.isInteger(guests) || guests < 1 || guests > 500) return { ok: false, message: "Enter the rough attendance, 1 to 500." };
+  if (!choice) return { ok: false, message: "Choose barber, nails, or both." };
+  if (choice.barber && !barber) return { ok: false, message: "Choose the barber." };
+  if (choice.nails && !crowd) return { ok: false, message: "Choose the crowd mix so the nail techs can be counted." };
+  const services = eventServiceLines({
+    services: choice.id,
+    barberId: barber?.id ?? "",
+    startTime: start,
+    endTime: end,
+    crowd: crowd?.id ?? "",
+    massage,
+    massageTable: massage && checked(formData, "massage_table"),
+    guestCount: guests,
+  });
+  if (!services) return { ok: false, message: "Set a start and end time on the same day." };
+  const quoteCents = quote ? Math.round(Number(quote) * 100) : null;
+  if (quote && (!Number.isFinite(quoteCents) || (quoteCents ?? 0) < 100)) return { ok: false, message: "Enter the quote in dollars." };
+  if (current.preview) return { ok: true, message: "Preview does not save events." };
+  const saved = await insertRow(current.supabase!, "event_inquiries", {
+    contact_name: broker,
+    organization: client,
+    email,
+    phone,
+    package_id: "community-event",
+    package_name: "Event booked by a broker",
+    starting_price_cents: services.cents || null,
+    quote_cents: quoteCents,
+    event_date: date,
+    event_location: location,
+    location_type: "community_site",
+    guest_count: guests,
+    notes: [`Broker: ${broker}`, services.text, text(formData, "notes", 2000)].filter(Boolean).join("\n\n"),
+    compliance_acknowledged: true,
+    eligibility_confirmed: false,
+    status: quoteCents ? "confirmed" : "reviewing",
+  });
+  if (!saved.ok) return { ok: false, message: saved.error };
+  revalidatePath("/admin/requests");
+  revalidatePath("/admin/calendar");
+  return { ok: true, message: "Event saved.", href: adminPath(`/requests/${saved.id}`) };
+}
+
+export async function makeEventPaymentLink(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  if (current.preview) return { ok: false, message: "Preview cannot open Stripe." };
+  const { data: row, error } = await current.supabase!
+    .from("event_inquiries")
+    .select("id, organization, contact_name, event_date, quote_cents, payment_link_id, paid_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return { ok: false, message: error.message.includes("payment_link") ? "Apply supabase/migrations/20261219000000_event_payment_links.sql first." : error.message };
+  if (!row) return { ok: false, message: "That request is not on file." };
+  if (row.paid_at) return { ok: false, message: "This event is already paid." };
+  if (!row.quote_cents || row.quote_cents < 100) return { ok: false, message: "Set the quote first, then make the link." };
+  const link = await createEventPaymentLink({
+    inquiryId: row.id,
+    amountCents: row.quote_cents,
+    name: `${site.name} event: ${row.organization || row.contact_name}, ${row.event_date}`,
+    previousLinkId: row.payment_link_id,
+  }).catch((failure) => {
+    console.error("Stripe payment link failed", failure instanceof Error ? failure.message : failure);
+    return null;
+  });
+  if (!link) return { ok: false, message: "Stripe could not make a payment link. Check that Stripe is connected." };
+  const stored = await updateRow(current.supabase!, "event_inquiries", row.id, { payment_link_id: link.id, payment_link_url: link.url, payment_link_cents: row.quote_cents });
+  revalidatePath(`/admin/requests/${row.id}`);
+  return {
+    ok: true,
+    message: `Copy the ${formatDollars(row.quote_cents)} payment link below and send it to the broker. It can be paid once${row.payment_link_id ? ", and the earlier link no longer works" : ""}.${stored.ok ? "" : " The link was not saved on the request, so copy it now."}`,
+    link: link.url,
+  };
 }
 
 export async function addSlot(formData: FormData): Promise<AdminResult> {

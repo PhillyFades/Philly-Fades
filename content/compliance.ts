@@ -77,6 +77,7 @@ export const servedGroups = [
   {
     title: "Homebound seniors",
     body: "Older adults whose mobility, health, or age keeps them from getting to a shop. The visit happens in their home, at their pace.",
+    href: "/seniors-homebound",
   },
   {
     title: "Post-op and medical recovery",
@@ -85,6 +86,7 @@ export const servedGroups = [
   {
     title: "Neurodivergent and sensory-safe",
     body: "A quiet, familiar room instead of a loud shop floor. Breaks, slower clippers, and no rush.",
+    href: "/special-needs-sensory",
   },
   {
     title: "Hospice and assisted living",

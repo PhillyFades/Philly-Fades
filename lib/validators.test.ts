@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateBooking, validateMembership } from "./validators";
+import { validateBooking, validateEvent, validateMembership } from "./validators";
 
 // The forms validate in the browser, then send the parsed value to the server, which validates it again.
 // Every answer must survive that second pass.
@@ -53,4 +53,40 @@ test("care plan intake survives a second pass", () => {
   assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
   const second = validateMembership(first.value);
   assert.ok(second.ok, JSON.stringify(!second.ok && second.fieldErrors));
+});
+
+const eventBase = {
+  requestType: "community-event",
+  detail: "private",
+  contactName: "Ann Lee",
+  organization: "Lee wedding",
+  email: "ann@example.com",
+  phone: "215-555-0100",
+  eventDate: "2099-06-15",
+  guestCount: "40",
+  addressLine1: "200 Bridge St",
+  city: "Phoenixville",
+  state: "PA",
+  zip: "19460",
+};
+
+test("event request survives a second pass", () => {
+  const first = validateEvent({ ...eventBase, slotCount: "2", slotArrangement: "concurrent", requestType: "youth", detail: "school" });
+  assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
+  const second = validateEvent(first.value);
+  assert.ok(second.ok, JSON.stringify(!second.ok && second.fieldErrors));
+  assert.deepEqual(second.value, first.value);
+});
+
+test("event with services needs a time frame and derives its slots", () => {
+  const missing = validateEvent({ ...eventBase, services: "both" });
+  assert.ok(!missing.ok);
+  assert.deepEqual(Object.keys(missing.fieldErrors).sort(), ["barberId", "crowd", "endTime", "startTime"]);
+  const first = validateEvent({ ...eventBase, services: "both", barberId: "mike", crowd: "mix", startTime: "13:00", endTime: "18:00", massage: "true", massageTable: "true" });
+  assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
+  assert.equal(first.value.slotCount, 2);
+  assert.equal(first.value.massageTable, true);
+  const second = validateEvent(first.value);
+  assert.ok(second.ok);
+  assert.deepEqual(second.value, first.value);
 });

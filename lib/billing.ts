@@ -95,6 +95,28 @@ export async function startMembershipCheckout(input: {
   return session.url;
 }
 
+/**
+ * A one-time Stripe payment link for an event quote. It can be paid once, and any
+ * earlier link for the same request is switched off so nobody pays twice.
+ */
+export async function createEventPaymentLink(input: { inquiryId: string; amountCents: number; name: string; previousLinkId?: string | null }) {
+  const stripe = stripeClient();
+  if (!stripe) return null;
+  if (input.previousLinkId) {
+    await stripe.paymentLinks.update(input.previousLinkId, { active: false }).catch((error) => {
+      console.error("Old event payment link stayed active", error instanceof Error ? error.message : error);
+    });
+  }
+  const link = await stripe.paymentLinks.create({
+    line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: input.amountCents, product_data: { name: input.name } } }],
+    restrictions: { completed_sessions: { limit: 1 } },
+    metadata: { event_inquiry_id: input.inquiryId },
+    payment_intent_data: { metadata: { event_inquiry_id: input.inquiryId } },
+    after_completion: { type: "hosted_confirmation", hosted_confirmation: { custom_message: "Thank you. Mike will be in touch to confirm the event details." } },
+  });
+  return { id: link.id, url: link.url };
+}
+
 export function statusForSubscription(status: string) {
   if (status === "active" || status === "trialing") return "active";
   if (status === "past_due" || status === "unpaid" || status === "paused") return "paused";
@@ -186,6 +208,10 @@ async function processStripeEvent(supabase: NonNullable<ReturnType<typeof getSup
   if (event.type === "payment_intent.succeeded" || event.type === "payment_intent.payment_failed") {
     const intent = event.data.object as Stripe.PaymentIntent;
     const bookingId = intent.metadata?.booking_id;
+    const inquiryId = intent.metadata?.event_inquiry_id;
+    if (inquiryId && event.type === "payment_intent.succeeded") {
+      await savedOrThrow(updateRow(supabase, "event_inquiries", inquiryId, { amount_paid_cents: intent.amount_received, paid_at: new Date().toISOString(), status: "confirmed" }));
+    }
     if (bookingId) {
       const paid = event.type === "payment_intent.succeeded";
       if (paid) {
