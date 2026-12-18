@@ -1,6 +1,6 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { site, siteUrl } from "@/content/site";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { sendClientEmail } from "@/lib/google";
 import { sendSms } from "@/lib/sms";
 
@@ -62,7 +62,7 @@ export function accountAddress(account: ClientAccount) {
 
 // shortcut: reads the first 1,000 sign-ins only, page through listUsers once there are more.
 export async function listClientAccounts(): Promise<ClientAccount[]> {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return [];
   const { data, error } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (error) {

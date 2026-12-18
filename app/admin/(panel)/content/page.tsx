@@ -16,9 +16,9 @@ export default function ContentPage() {
       <PageHeading title="Content" lede="Pick one area. A save publishes to the public site. If a table is missing, the site keeps the current copy." />
       <div className="grid gap-3 md:grid-cols-2">
         {sections.map(([title, href, body]) => (
-          <Link key={href} href={adminPath(href)} className="rounded-xl border border-[#e4dfd6] bg-white p-4 hover:border-[#1c1915]">
+          <Link key={href} href={adminPath(href)} className="rounded-xl border border-line bg-card p-4 hover:border-gold">
             <h2 className="font-display text-2xl leading-none">{title}</h2>
-            <p className="mt-2 text-sm leading-6 text-[#6b645c]">{body}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{body}</p>
           </Link>
         ))}
       </div>

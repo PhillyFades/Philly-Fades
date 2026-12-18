@@ -1,17 +1,4 @@
-// Desk rules. Admin screens use these and the components in ui.tsx and fields.tsx.
-// The public site stays black and gold. The desk is a light work surface.
-
-export const desk = {
-  canvas: "#f4f1ea",
-  surface: "#ffffff",
-  ink: "#1c1915",
-  muted: "#6b645c",
-  line: "#e4dfd6",
-  accent: "#8a5a12",
-  attention: { bg: "#fff6e0", fg: "#6b4e10" },
-  good: { bg: "#e5f4e8", fg: "#1d6b3a" },
-  quiet: { bg: "#f1efe9", fg: "#3d3a34" },
-} as const;
+// Admin uses the public tokens in app/globals.css. Status chip colors are in ui.tsx.
 
 // One job per status color. Do not invent a new color for a single page.
 export type DeskTone = "attention" | "good" | "quiet" | "muted";

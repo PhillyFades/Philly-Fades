@@ -13,8 +13,8 @@ export default function ClientLoginPage() {
         <Container className="max-w-xl space-y-12">
           <SignInForm />
           <div>
-            <h2 className="font-display text-2xl text-white">Forgot your password?</h2>
-            <p className="mb-5 mt-2 text-sm leading-6 text-white/70">We will send a link to choose a new one.</p>
+            <h2 className="type-h3 text-white">Forgot your password?</h2>
+            <p className="mb-5 mt-2 text-sm leading-6 text-soft">We will send a link to choose a new one.</p>
             <ResetForm />
           </div>
         </Container>

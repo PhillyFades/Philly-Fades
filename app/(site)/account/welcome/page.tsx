@@ -22,7 +22,7 @@ async function WelcomePageBody({ searchParams }: { searchParams: Promise<{ token
 
 export default function WelcomePage({ searchParams }: { searchParams: Promise<{ token?: string; type?: string; password?: string }> }) {
   return (
-    <Suspense fallback={<p className="px-5 pt-40 text-center text-white/70">Loading…</p>}>
+    <Suspense fallback={<p className="px-5 pt-40 text-center text-soft">Loading…</p>}>
       <WelcomePageBody searchParams={searchParams} />
     </Suspense>
   );

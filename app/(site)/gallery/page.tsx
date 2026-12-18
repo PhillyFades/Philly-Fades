@@ -1,5 +1,5 @@
 import { GalleryMasonry } from "@/components/GalleryMasonry";
-import { Button, Container, Gold, PageHero } from "@/components/ui";
+import { Button, Container, CtaBand, PageHero } from "@/components/ui";
 import { getPublicCatalog } from "@/lib/cms";
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
@@ -14,19 +14,23 @@ export default async function GalleryPage() {
   const catalog = await getPublicCatalog();
   return (
     <>
-      <PageHero eyebrow="Gallery" title={<>The chair and the <Gold>van</Gold>.</>}>
+      <PageHero
+        eyebrow="Gallery"
+        title="The chair and the van."
+        actions={
+          <Button href={site.instagramUrl} external variant="ghost">
+            Follow {site.instagramHandle} on Instagram
+          </Button>
+        }
+      >
         Portfolio cuts from Mike Webb Jr., mixed with posts from Instagram. Tap a post to open it.
       </PageHero>
-      <section className="py-16">
+      <section className="pb-16 md:pb-28">
         <Container>
-          <div className="mb-8">
-            <Button href={site.instagramUrl} external>
-              Follow {site.instagramHandle} on Instagram
-            </Button>
-          </div>
           <GalleryMasonry photos={catalog.gallery} />
         </Container>
       </section>
+      <CtaBand />
     </>
   );
 }

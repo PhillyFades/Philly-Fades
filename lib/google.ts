@@ -3,8 +3,11 @@ import { sanitationNote } from "../content/compliance";
 import { sendVisitSms } from "./sms";
 import { formatWhen } from "./admin/dates";
 import { addMinutes, entryKind, onCalendar, visitMoment, HOUSE_CALL_MINUTES } from "./schedule";
+import { getSupabaseAdmin } from "./supabase";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const SCOPES = "openid email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.send";
 const DESK_EMAIL = "michaelwwebb2292@gmail.com";
 
 export type VisitNotice = {
@@ -42,7 +45,11 @@ type GoogleEnv = {
 type SyncDeps = {
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
+  /** Tests pass a stored token here instead of reading the database. */
+  storedToken?: string | null;
 };
+
+export type GoogleConnection = { email: string | null; connected_at: string; last_error: string | null; last_error_at: string | null };
 
 type BookingSource = {
   id: string;
@@ -61,7 +68,7 @@ type BookingSource = {
   google_event_id?: string | null;
 };
 
-let tokenCache: { token: string; expires: number } | null = null;
+let tokenCache: { token: string; expires: number; refreshToken: string } | null = null;
 
 function value(env: Record<string, string | undefined>, ...keys: string[]) {
   for (const key of keys) {
@@ -71,10 +78,16 @@ function value(env: Record<string, string | undefined>, ...keys: string[]) {
   return "";
 }
 
-export function readGoogleEnv(env: Record<string, string | undefined> = process.env): GoogleEnv | null {
+export function googleClient(env: Record<string, string | undefined> = process.env) {
   const clientId = value(env, "GOOGLE_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_ID");
   const clientSecret = value(env, "GOOGLE_CLIENT_SECRET", "GOOGLE_OAUTH_CLIENT_SECRET");
-  const refreshToken = value(env, "GOOGLE_REFRESH_TOKEN", "GOOGLE_OAUTH_REFRESH_TOKEN");
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+}
+
+// The env token wins when it is set; otherwise the one saved by "Connect Google" on admin Account.
+export function readGoogleEnv(env: Record<string, string | undefined> = process.env, storedToken: string | null = null): GoogleEnv | null {
+  const { clientId = "", clientSecret = "" } = googleClient(env) ?? {};
+  const refreshToken = value(env, "GOOGLE_REFRESH_TOKEN", "GOOGLE_OAUTH_REFRESH_TOKEN") || storedToken || "";
   if (!clientId || !clientSecret || !refreshToken) return null;
   return {
     clientId,
@@ -85,11 +98,78 @@ export function readGoogleEnv(env: Record<string, string | undefined> = process.
   };
 }
 
-export function googleDeskLabel(env: Record<string, string | undefined> = process.env) {
-  if (readGoogleEnv(env)) {
-    return "Google Calendar and Gmail are attached. A home visit or membership visit is placed on that calendar, and the client is emailed when the time is requested, confirmed, moved, or cancelled.";
+export async function readGoogleConnection(): Promise<(GoogleConnection & { refresh_token: string }) | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("google_connection").select("email, refresh_token, connected_at, last_error, last_error_at").eq("id", 1).maybeSingle();
+  if (error) console.error("Google connection read failed", error.message);
+  return data ?? null;
+}
+
+async function loadGoogleAccount(deps: SyncDeps) {
+  const env = deps.env || process.env;
+  if (!googleClient(env)) return null;
+  const stored = "storedToken" in deps ? deps.storedToken ?? null : (await readGoogleConnection())?.refresh_token ?? null;
+  return readGoogleEnv(env, stored);
+}
+
+async function noteGoogleError(message: string | null) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+  await supabase.from("google_connection").update({ last_error: message, last_error_at: message ? new Date().toISOString() : null }).eq("id", 1);
+}
+
+export async function googleDeskLabel() {
+  if (await loadGoogleAccount({})) {
+    return "Google Calendar and Gmail are connected. A home visit or care plan visit goes on that calendar, and the client is emailed when the time is requested, confirmed, moved, or cancelled.";
   }
-  return "Google Calendar and Gmail are not visible to this deployment. Visits stay on this desk until GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN are set.";
+  return "Google Calendar and Gmail are not connected, so visits stay on this desk and clients get no email. Connect Google on the Account page.";
+}
+
+export function googleAuthUrl(clientId: string, redirectUri: string, state: string) {
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: SCOPES,
+    access_type: "offline",
+    // Always ask, so Google sends a refresh token even on a reconnect.
+    prompt: "consent",
+    include_granted_scopes: "true",
+    state,
+  });
+  return `${AUTH_URL}?${params}`;
+}
+
+/** Trades the one-time code for a refresh token and the account's email. */
+export async function exchangeGoogleCode(
+  client: { clientId: string; clientSecret: string },
+  code: string,
+  redirectUri: string,
+  fetchImpl: typeof fetch = fetch,
+) {
+  const response = await fetchImpl(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ code, client_id: client.clientId, client_secret: client.clientSecret, redirect_uri: redirectUri, grant_type: "authorization_code" }),
+    signal: AbortSignal.timeout(8000),
+  });
+  const payload = (await response.json().catch(() => ({}))) as { refresh_token?: string; id_token?: string; scope?: string; error_description?: string };
+  if (!response.ok || !payload.refresh_token) {
+    return { ok: false as const, error: payload.error_description || "Google did not return a refresh token." };
+  }
+  const granted = (payload.scope || "").split(" ");
+  if (!granted.some((scope) => scope.endsWith("/calendar.events")) || !granted.some((scope) => scope.endsWith("/gmail.send"))) {
+    return { ok: false as const, error: "Allow both Calendar and Gmail on the Google screen, then connect again." };
+  }
+  // The id_token came straight from Google over TLS, so its claims can be read without checking the signature.
+  let email: string | null = null;
+  try {
+    email = JSON.parse(Buffer.from((payload.id_token || "").split(".")[1] || "", "base64url").toString()).email ?? null;
+  } catch {
+    email = null;
+  }
+  return { ok: true as const, refreshToken: payload.refresh_token, email };
 }
 
 export function noticeFromBooking(row: BookingSource): VisitNotice {
@@ -266,7 +346,7 @@ async function readJson(response: Response) {
 }
 
 async function accessToken(account: GoogleEnv, fetchImpl: typeof fetch, allowCache: boolean) {
-  if (allowCache && tokenCache && tokenCache.expires > Date.now()) return tokenCache.token;
+  if (allowCache && tokenCache && tokenCache.refreshToken === account.refreshToken && tokenCache.expires > Date.now()) return tokenCache.token;
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     client_id: account.clientId,
@@ -284,7 +364,7 @@ async function accessToken(account: GoogleEnv, fetchImpl: typeof fetch, allowCac
     throw new Error(payload.error?.message || "Google did not return an access token.");
   }
   const token = payload.access_token;
-  if (allowCache) tokenCache = { token, expires: Date.now() + Math.max((payload.expires_in || 300) - 60, 30) * 1000 };
+  if (allowCache) tokenCache = { token, refreshToken: account.refreshToken, expires: Date.now() + Math.max((payload.expires_in || 300) - 60, 30) * 1000 };
   return token;
 }
 
@@ -341,7 +421,7 @@ export async function syncVisit(
   const kind = unchanged ? null : mailKind(previous, notice);
   // Texts go out whether or not Google is attached.
   if (kind && notice.phone) await sendVisitSms(notice, kind, deps);
-  const account = readGoogleEnv(deps.env || process.env);
+  const account = await loadGoogleAccount(deps);
   const empty: SyncResult = { configured: false, calendar: "skipped", mailed: false, eventId: notice.eventId, eventUrl: null };
   if (!account) return empty;
   const fetchImpl = deps.fetchImpl || fetch;
@@ -360,9 +440,12 @@ export async function syncVisit(
         : await sendMail(token, account.deskEmail, title, deskLetter(notice, kind), fetchImpl);
       mailed = clientSent || deskSent;
     }
+    if (!deps.fetchImpl) await noteGoogleError(null);
     return { configured: true, calendar: saved.calendar, mailed, eventId: saved.eventId, eventUrl: saved.eventUrl };
   } catch (error) {
-    console.error("Google visit sync failed", error instanceof Error ? error.message : error);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Google visit sync failed", message);
+    if (!deps.fetchImpl) await noteGoogleError(message);
     return { configured: true, calendar: "failed", mailed: false, eventId: notice.eventId, eventUrl: null };
   }
 }
@@ -370,7 +453,7 @@ export async function syncVisit(
 
 /** A plain email to one client through the desk Gmail. False when Google is not connected. */
 export async function sendClientEmail(to: string, subjectLine: string, body: string) {
-  const account = readGoogleEnv();
+  const account = await loadGoogleAccount({});
   if (!account) return false;
   try {
     return await sendMail(await accessToken(account, fetch, true), to, subjectLine, body, fetch);

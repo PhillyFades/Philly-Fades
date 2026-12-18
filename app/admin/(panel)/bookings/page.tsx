@@ -37,14 +37,14 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         action={
           <div className="flex flex-wrap items-center gap-2">
           <NewBookingDrawer />
-          <a href={adminPath("/dispatch-log")} className="inline-flex h-9 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-sm font-medium text-[#1c1915] hover:bg-[#faf8f4]">
+          <a href={adminPath("/dispatch-log")} className="inline-flex h-9 items-center rounded-lg border border-white/20 bg-white/5 px-3 text-sm font-medium text-white hover:bg-white/5">
             Download dispatch log
           </a>
           </div>
         }
       />
       <Warning message={warning} />
-      <form className="mb-4 grid grid-cols-2 items-end gap-2 rounded-xl border border-[#e4dfd6] bg-white p-3 sm:grid-cols-4" action={adminPath("/bookings")}>
+      <form className="mb-4 grid grid-cols-2 items-end gap-2 rounded-xl border border-line bg-card p-3 sm:grid-cols-4" action={adminPath("/bookings")}>
         <label className="text-xs text-muted">
           Status
           <select name="status" defaultValue={filters.status || ""} className="mt-1">
@@ -64,13 +64,13 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
           To
           <input type="date" name="to" defaultValue={filters.to || ""} className="mt-1" />
         </label>
-        <button type="submit" className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1c1915] px-3 text-sm font-medium text-white">
+        <button type="submit" className="inline-flex h-9 items-center justify-center rounded-lg border border-white/20 bg-white/5 px-3 text-sm font-medium text-white hover:border-gold">
           Show
         </button>
       </form>
       {rows.length ? null : <EmptyState>No home visits match this filter.</EmptyState>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-[#6b645c]">
+        <p className="text-sm text-muted">
           {rows.length} {rows.length === 1 ? "visit" : "visits"}, soonest first
         </p>
         <ServiceLegend />

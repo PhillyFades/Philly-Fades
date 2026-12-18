@@ -20,7 +20,6 @@ function ClientFields({ emailRequired = false }: { emailRequired?: boolean }) {
       <AdminField label="City" name="city" defaultValue="Philadelphia" required />
       <AdminField label="State" name="state" defaultValue="PA" width="narrow" required />
       <AdminField label="ZIP" name="zip" inputMode="text" width="narrow" required />
-      <AdminField label="County" name="service_county" options={[choose, ...site.counties.map((county) => ({ value: county, label: county }))]} span={3} required />
       <AdminField label="Why they need a home visit" name="qualifying_reason" options={[choose, ...qualifyingReasons.map((item) => ({ value: item.id, label: item.label }))]} span={3} required />
       <AdminField label="Kind of address" name="service_address_type" options={[choose, ...addressTypes.map((item) => ({ value: item.id, label: item.label }))]} span={3} required />
     </AdminFields>
@@ -31,7 +30,7 @@ export function NewBookingDrawer() {
   return (
     <EditDrawer title="New home visit" trigger="New booking" tone="primary">
       <AdminForm action={createBooking} submitLabel="Add to calendar">
-        <p className="text-sm leading-5 text-[#6b645c]">
+        <p className="text-sm leading-5 text-muted">
           For a new or returning client. The visit goes on the calendar as scheduled, and the client gets the usual text and email.
         </p>
         <ClientFields />
@@ -59,7 +58,7 @@ export function NewMembershipDrawer({ plans }: { plans: PublicPlan[] }) {
   return (
     <EditDrawer title="New care plan" trigger="New care plan" tone="primary">
       <AdminForm action={createMembership} submitLabel="Save and get payment link">
-        <p className="text-sm leading-5 text-[#6b645c]">
+        <p className="text-sm leading-5 text-muted">
           Nobody is charged here. You get a Stripe link for the client, and the plan turns active once they agree to the monthly terms and pay. The link is texted to them when a phone number is on file.
         </p>
         <ClientFields emailRequired />
@@ -82,7 +81,7 @@ export function InviteClientDrawer({ name = "", email = "", phone = "", trigger 
   return (
     <EditDrawer title="Client account" trigger={trigger} tone={trigger === "New client" ? "primary" : "quiet"}>
       <AdminForm action={inviteClient} submitLabel="Send account invite">
-        <p className="text-sm leading-5 text-[#6b645c]">
+        <p className="text-sm leading-5 text-muted">
           The client gets a one-time link by email, and by text when a phone is on file. It opens a form where they choose a password and fill in their address and eligibility. After that they can sign in at {site.name} to see their visits and care plan.
         </p>
         <AdminFields>

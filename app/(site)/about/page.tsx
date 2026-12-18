@@ -1,6 +1,6 @@
-import Image from "next/image";
-import { Button, Container, Eyebrow, Gold, PageHero } from "@/components/ui";
-import { site, van } from "@/content/site";
+import { Button, CtaBand, PageHero, Photo, Section, SectionHeader } from "@/components/ui";
+import { barberLicenseLabel } from "@/content/compliance";
+import { site } from "@/content/site";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
@@ -10,62 +10,70 @@ export const metadata = pageMeta(
   "/about",
 );
 
+const facts = [
+  { label: "License", value: `PA barber #${barberLicenseLabel()}` },
+  { label: "Service area", value: site.serviceArea },
+  { label: "Host shop", value: `${site.dispatchShop}, North Broad Street` },
+];
+
 export default async function AboutPage() {
   const catalog = await getPublicCatalog();
   return (
     <>
-      <PageHero eyebrow="About" title={<><Gold>Mike</Gold> Webb Jr., Pennsylvania licensed barber.</>}>
+      <PageHero eyebrow="About" title="Mike Webb Jr., Pennsylvania licensed barber.">
         {copyOf(catalog, "about.intro")}
       </PageHero>
-      <section className="py-16">
-        <Container className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-3xl border border-white/10">
-            <Image
-              src="/images/mike-webb.webp"
-              alt="Mike Webb Jr. cutting hair in black gloves, Philly Fades cape in the frame."
-              fill
-              className="object-cover"
-              sizes="(min-width: 1024px) 400px, 100vw"
-            />
+
+      <Section ruled>
+        <div className="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <Photo
+            src="/images/mike-webb.webp"
+            alt="Mike Webb Jr. cutting hair in black gloves, Philly Fades cape in the frame."
+            className="aspect-[3/4]"
+            sizes="(min-width: 1024px) 400px, 100vw"
+          />
+          <div>
+            <SectionHeader title="The barber">
+              <div className="space-y-5">
+                <p>
+                  Mike Webb Jr. is the owner and the only barber featured here. He cuts every texture. Out-of-shop visits are reserved for clients who cannot get to a barbershop because of illness, disability, injury, sensory needs, or mobility limits, plus partnership days arranged with organizations.
+                </p>
+                <p>
+                  The mission is a welcoming cut from ages 2 to 99+, seven days by request, including senior communities and local support programs. The vision, carried through BuzzitForward and{" "}
+                  <a className="text-sun hover:underline" href={site.communityCareCutsUrl}>
+                    Community Care Cuts
+                  </a>
+                  , is that looking cared for should not depend on cash on hand or a ride to the shop.
+                </p>
+              </div>
+            </SectionHeader>
+            <dl className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
+              {facts.map((fact) => (
+                <div key={fact.label} className="bg-ink/85 p-5">
+                  <dt className="eyebrow">{fact.label}</dt>
+                  <dd className="mt-2 text-base leading-6 text-white">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="space-y-5 text-lg leading-[1.65] text-white/70">
-            <h2 className="font-display text-4xl leading-none text-white">The barber</h2>
-            <p>
-              Mike Webb Jr. is the owner and the only barber featured here. He cuts every texture. Out-of-shop visits are reserved for clients who cannot get to a barbershop because of illness, disability, injury, sensory needs, or mobility limits, plus partnership days arranged with organizations.
-            </p>
-            <p>
-              The mission is a welcoming cut from ages 2 to 99+, seven days by request, including senior communities and local support programs. The vision, carried through BuzzitForward and{" "}
-              <a className="text-sun hover:underline" href={site.communityCareCutsUrl}>
-                Community Care Cuts
-              </a>
-              , is that looking cared for should not depend on cash on hand or a ride to the shop.
-            </p>
-            <p>{site.cancellation}</p>
-          </div>
-        </Container>
-      </section>
-      <section className="border-y border-white/10">
-        <Container className="grid items-center gap-10 py-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <p className="max-w-lg font-display text-3xl leading-none">Individual visits happen where the client lives or is cared for. The van is for partnership and community days.</p>
-          <Image src={van.src} alt={van.alt} width={van.width} height={van.height} className="h-auto w-full" sizes="(min-width: 1024px) 60vw, 100vw" />
-        </Container>
-      </section>
-      <section className="py-16">
-        <Container>
-          <Eyebrow>Host shop</Eyebrow>
-          <h2 className="mt-3 max-w-3xl font-display text-4xl leading-none">
-            A public-private partnership with <Gold>Barbers on Broad</Gold>
-          </h2>
-          <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-muted">
-            Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, at {site.dispatchAddress}. The shop sits in ZIP 19121, on the North Broad Street corridor Mike’s work is rooted in. The host shop is wheelchair accessible, and in-shop guests can book an ADA-friendly chair there. Anyone who can travel to a shop should book a chair there.
-          </p>
-          <div className="mt-6">
+        </div>
+      </Section>
+
+      <Section ruled>
+        <SectionHeader
+          eyebrow="Host shop"
+          title={`A public-private partnership with ${site.dispatchShop}.`}
+          action={
             <Button href={site.inShopUrl} external variant="ghost">
               {site.inShopLabel}
             </Button>
-          </div>
-        </Container>
-      </section>
+          }
+        >
+          Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, at {site.dispatchAddress}. The shop sits in ZIP 19121, on the North Broad Street corridor Mike’s work is rooted in. It is wheelchair accessible, and anyone who can travel to a shop should book an ADA-friendly chair there. Individual visits happen where the client lives or is cared for. The van is for partnership and community days.
+        </SectionHeader>
+      </Section>
+
+      <CtaBand />
     </>
   );
 }

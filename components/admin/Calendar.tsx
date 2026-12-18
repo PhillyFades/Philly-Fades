@@ -16,9 +16,9 @@ export type CalendarEntry = {
 };
 
 const tones = {
-  booking: "bg-[#fff3cc] text-[#6b4e10] hover:bg-[#ffc72c] hover:text-[#1c1915]",
-  membership: "bg-[#f3ead7] text-[#6a5428] hover:bg-[#c5a059] hover:text-[#1c1915]",
-  event: "bg-[#e7eef6] text-[#1e3a5f] hover:bg-[#c5d4ea] hover:text-[#1c1915]",
+  booking: "bg-sun/15 text-sun hover:bg-sun/25",
+  membership: "bg-[#a796ff]/15 text-[#c9bdff] hover:bg-[#a796ff]/25",
+  event: "bg-[#7fb2ff]/15 text-[#b9d3ff] hover:bg-[#7fb2ff]/25",
 };
 
 function parseDate(iso: string) {
@@ -74,13 +74,13 @@ export function CalendarBoard({
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
-          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm" onClick={() => shift(-1)}>
+          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => shift(-1)}>
             Previous
           </button>
-          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm" onClick={() => setCursor(parseDate(initialDate))}>
+          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => setCursor(parseDate(initialDate))}>
             Today
           </button>
-          <button type="button" className="rounded-lg border border-[#e4dfd6] bg-white px-3 py-2 text-sm" onClick={() => shift(1)}>
+          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => shift(1)}>
             Next
           </button>
         </div>
@@ -91,7 +91,7 @@ export function CalendarBoard({
               key={value}
               type="button"
               onClick={() => setMode(value)}
-              className={`rounded-lg px-3 py-2 text-sm capitalize ${mode === value ? "bg-[#1c1915] text-white" : "border border-[#e4dfd6] bg-white"}`}
+              className={`rounded-lg px-3 py-2 text-sm capitalize ${mode === value ? "bg-white/15 text-white" : "border border-white/20 bg-white/5"}`}
             >
               {value}
             </button>
@@ -99,12 +99,12 @@ export function CalendarBoard({
         </div>
       </div>
       <div className="mb-3 flex flex-wrap gap-3 text-xs">
-        <Legend swatch="bg-[#c5922a]" label="Home visit" />
-        <Legend swatch="bg-[#8a5a12]" label="Membership" />
-        <Legend swatch="bg-[#1e3a5f]" label="Event" />
-        <Legend swatch="bg-[#e7d7a8]" label="Closed" />
+        <Legend swatch="bg-sun" label="Home visit" />
+        <Legend swatch="bg-[#a796ff]" label="Membership" />
+        <Legend swatch="bg-[#7fb2ff]" label="Event" />
+        <Legend swatch="bg-white/20" label="Closed" />
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center sm:gap-2 text-xs font-medium text-[#6b645c]">
+      <div className="grid grid-cols-7 gap-1 text-center sm:gap-2 text-xs font-medium text-muted">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
           <p key={day}>{day}</p>
         ))}
@@ -116,11 +116,11 @@ export function CalendarBoard({
           const today = key === initialDate;
           const closed = blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
           return (
-            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${today ? "border-[#c5922a] bg-[#fff8e8]" : closed ? "border-[#e7d7a8] bg-[#fbf6ea]" : "border-[#e4dfd6] bg-white"}`}>
-              <p className={`text-xs ${today ? "font-semibold text-[#8a5a12]" : "text-[#6b645c]"}`}>
+            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"}`}>
+              <p className={`text-xs ${today ? "font-semibold text-gold" : "text-muted"}`}>
                 {day.getDate()}
                 {today ? <span className="ml-1 hidden sm:inline">Today</span> : null}
-                {closed ? <span className="ml-1 hidden text-[#8a5a12] sm:inline">Closed</span> : null}
+                {closed ? <span className="ml-1 hidden text-gold sm:inline">Closed</span> : null}
               </p>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (

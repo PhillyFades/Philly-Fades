@@ -46,7 +46,7 @@ async function Memberships() {
               <RecordName href={adminPath(`/memberships/${row.id}`)}>{row.full_name}</RecordName>
               <StatusBadge status={row.status} />
             </div>
-            <p className="mt-2 text-sm text-[#1c1915]">
+            <p className="mt-2 text-sm text-white">
               {row.tier_name} · ${Math.round(row.price_cents / 100)}/mo
             </p>
             <p className="mt-1 text-sm text-muted">{usageSentence(used, allowed, today)}</p>

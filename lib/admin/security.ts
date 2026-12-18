@@ -1,5 +1,5 @@
 import { adminPreviewEnabled } from "@/lib/admin/guard";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { deviceLifetimeMs, readDevice } from "@/lib/admin/device-cookie";
 
 export type PasskeyItem = {
@@ -51,7 +51,7 @@ const previewDevices: DeviceItem[] = [
 
 export async function loadSecurity(userId: string | null, preview: boolean) {
   if (preview || adminPreviewEnabled()) return { passkeys: previewPasskeys, devices: previewDevices, warning: null };
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service || !userId) {
     return { passkeys: [] as PasskeyItem[], devices: [] as DeviceItem[], warning: "Passkeys need the service role key on the server." };
   }
@@ -76,7 +76,7 @@ export async function loadSecurity(userId: string | null, preview: boolean) {
 export async function matchingTrustedDevice(userId: string, cookieValue: string | undefined) {
   const parsed = readDevice(cookieValue);
   if (!parsed) return null;
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return null;
   const found = await service
     .from("admin_trusted_devices")
@@ -91,7 +91,7 @@ export async function matchingTrustedDevice(userId: string, cookieValue: string 
 }
 
 export async function rememberDevice(userId: string, userAgent: string, label: string) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return null;
   const expires = new Date(Date.now() + deviceLifetimeMs());
   const inserted = await service

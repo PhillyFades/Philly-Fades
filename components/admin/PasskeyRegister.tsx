@@ -42,7 +42,7 @@ export function PasskeyRegister({ optionsPath, verifyPath }: { optionsPath: stri
         type="button"
         onClick={add}
         disabled={pending}
-        className="inline-flex h-9 items-center rounded-full bg-[#1c1915] px-4 text-sm font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-9 items-center rounded-full bg-sun hover:bg-[#ffd633] px-4 text-sm font-semibold text-ink disabled:opacity-60"
       >
         {pending ? "Waiting for the passkey…" : "Add a passkey"}
       </button>

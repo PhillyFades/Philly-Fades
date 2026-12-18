@@ -89,7 +89,7 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         )}
       </div>
 
-      <dl className="mb-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[#d9d1c3] py-4 sm:grid-cols-4">
+      <dl className="mb-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-4 sm:grid-cols-4">
         <Stat label="Upcoming" value={String(open.length)} />
         <Stat label="Completed" value={String(completed)} />
         <Stat label="Care plans" value={String(plans.length)} />
@@ -100,7 +100,7 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         <Panel title="Eligibility">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
             <Row label="Qualifying reason">
-              {withReason || account?.reason ? reasonLabel(withReason?.qualifying_reason || account?.reason) : <span className="text-[#9a5b12]">Not recorded yet</span>}
+              {withReason || account?.reason ? reasonLabel(withReason?.qualifying_reason || account?.reason) : <span className="text-gold">Not recorded yet</span>}
             </Row>
             <Row label="Address type">{addressTypeLabel(withReason?.service_address_type ?? latest?.service_address_type ?? account?.addressType) || "Not recorded"}</Row>
             <Row label="Last certified">
@@ -121,32 +121,32 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
           {plans.length ? (
             <ul className="space-y-3">
               {plans.map((row) => (
-                <li key={row.id} className="rounded-xl bg-[#f3f0fb] px-3 py-2">
+                <li key={row.id} className="rounded-xl bg-[#a796ff]/10 px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Link href={adminPath(`/memberships/${row.id}`)} className="font-semibold text-[#45389a] hover:underline">
+                    <Link href={adminPath(`/memberships/${row.id}`)} className="font-semibold text-[#c9bdff] hover:underline">
                       {row.tier_name}
                     </Link>
                     <StatusBadge status={row.status} />
                   </div>
-                  <p className="mt-1 text-sm text-[#1c1915]">
+                  <p className="mt-1 text-sm text-white">
                     {formatDollars(row.price_cents)}/mo · {row.visits_per_month} {row.visits_per_month === 1 ? "visit" : "visits"} a month
                   </p>
-                  <p className="text-xs text-[#6b645c]">Started {formatStamp(row.created_at)}</p>
+                  <p className="text-xs text-muted">Started {formatStamp(row.created_at)}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-[#6b645c]">No care plan. Pays per home visit.</p>
+            <p className="text-sm text-muted">No care plan. Pays per home visit.</p>
           )}
           {referrers.length ? (
-            <div className="mt-4 border-t border-[#efeae1] pt-3">
-              <h3 className="text-xs font-medium text-[#6b645c]">Booked on their behalf by</h3>
+            <div className="mt-4 border-t border-line pt-3">
+              <h3 className="text-xs font-medium text-muted">Booked on their behalf by</h3>
               <ul className="mt-1 space-y-1 text-sm">
                 {referrers.map((row) => (
                   <li key={row.id}>
                     {row.referrer_name}
                     {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
-                    {row.referrer_contact ? <span className="block text-xs text-[#6b645c]">{row.referrer_contact}</span> : null}
+                    {row.referrer_contact ? <span className="block text-xs text-muted">{row.referrer_contact}</span> : null}
                   </li>
                 ))}
               </ul>
@@ -170,10 +170,10 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
 
       {notes.length ? (
         <section className="mt-8">
-          <h2 className="text-sm font-medium text-[#6b645c]">Notes</h2>
+          <h2 className="text-sm font-medium text-muted">Notes</h2>
           <ul className="mt-2 space-y-2">
             {[...new Set(notes)].map((note) => (
-              <li key={note} className="rounded-xl border border-[#e4dfd6] bg-white px-3 py-2 text-sm leading-5 text-[#1c1915]">
+              <li key={note} className="rounded-xl border border-line bg-card px-3 py-2 text-sm leading-5 text-white">
                 {note}
               </li>
             ))}
@@ -205,8 +205,8 @@ function yes(value: boolean | null | undefined) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-[#6b645c]">{label}</dt>
-      <dd className="mt-1 font-display text-2xl leading-none text-[#1c1915]">{value}</dd>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-1 font-display text-2xl leading-none text-white">{value}</dd>
     </div>
   );
 }
@@ -218,22 +218,22 @@ function Action({ href, verb, external, children }: { href: string; verb: string
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className={`${pill} gap-2 break-all border-white/80 bg-white/70 font-medium text-[#1c1915] hover:bg-white`}
+      className={`${pill} gap-2 break-all border-line bg-white/5 font-medium text-white hover:bg-white/10`}
     >
-      <span className="text-xs font-normal text-[#6b645c]">{verb}</span>
+      <span className="text-xs font-normal text-muted">{verb}</span>
       {children}
     </a>
   );
 }
 
 function Missing({ children }: { children: ReactNode }) {
-  return <span className={`${pill} border-dashed border-[#d9d1c3] text-[#6b645c]`}>{children}</span>;
+  return <span className={`${pill} border-dashed border-line text-muted`}>{children}</span>;
 }
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="text-sm font-medium text-[#6b645c]">{title}</h2>
+      <h2 className="text-sm font-medium text-muted">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -242,8 +242,8 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-[#6b645c]">{label}</dt>
-      <dd className="mt-0.5 leading-5 text-[#1c1915]">{children}</dd>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 leading-5 text-white">{children}</dd>
     </div>
   );
 }
@@ -251,8 +251,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 function Section({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-sm font-medium text-[#6b645c]">{title}</h2>
-      {children.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div> : <p className="text-sm text-[#6b645c]">{empty}</p>}
+      <h2 className="mb-3 text-sm font-medium text-muted">{title}</h2>
+      {children.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div> : <p className="text-sm text-muted">{empty}</p>}
     </section>
   );
 }

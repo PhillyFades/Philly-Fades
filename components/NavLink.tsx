@@ -29,16 +29,16 @@ const styles = {
     active: `text-sm text-[#F8C800] ${underline}`,
   },
   mobile: {
-    idle: "w-fit text-lg text-white",
-    active: `w-fit text-lg text-[#F8C800] ${underline}`,
+    idle: "flex min-h-12 items-center text-lg text-white",
+    active: `flex min-h-12 items-center text-lg text-[#F8C800] ${underline}`,
   },
   "mobile-sub": {
-    idle: "w-fit text-base text-muted",
-    active: `w-fit text-base text-[#F8C800] ${underline}`,
+    idle: "flex min-h-11 items-center text-base text-soft",
+    active: `flex min-h-11 items-center text-base text-[#F8C800] ${underline}`,
   },
   footer: {
-    idle: "text-sm text-white hover:text-[#F8C800]",
-    active: `text-sm text-[#F8C800] ${underline}`,
+    idle: "text-[0.95rem] text-soft hover:text-white",
+    active: `text-[0.95rem] text-white ${underline}`,
   },
 } as const;
 

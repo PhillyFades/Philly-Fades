@@ -5,26 +5,42 @@ import { PasswordFields } from "@/components/admin/PasswordFields";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { PageHeading, ReadOnlyField, ReadOnlyGrid, RecordCard, RecordGrid } from "@/components/admin/fields";
-import { Warning } from "@/components/admin/ui";
+import { Notice, Warning } from "@/components/admin/ui";
 import { changePassword } from "@/lib/admin/actions";
-import { dismissPasskeyPrompt, revokeDevice, revokePasskey } from "@/lib/admin/auth-actions";
+import { disconnectGoogle, dismissPasskeyPrompt, revokeDevice, revokePasskey } from "@/lib/admin/auth-actions";
 import { PROMPT_COOKIE } from "@/lib/admin/cookies";
 import { formatStamp } from "@/lib/admin/dates";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
 import { loadSecurity } from "@/lib/admin/security";
+import { readGoogleConnection } from "@/lib/google";
 
-export default function AccountPage() {
+type Search = Promise<{ google?: string }>;
+
+const googleMessages: Record<string, string> = {
+  connected: "Google is connected. New and changed visits now go on the calendar, and clients get their emails.",
+  cancelled: "Google was not connected because the Google screen was closed or declined.",
+  expired: "That Google sign-in expired. Press Connect Google again.",
+  failed: "Google did not connect. Press Connect Google again, and allow both Calendar and Gmail.",
+  "not-configured": "Google cannot connect until GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in Vercel.",
+};
+
+export default function AccountPage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<p className="text-muted">Loading your account…</p>}>
-      <Account />
+      <Account searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Account() {
+async function Account({ searchParams }: { searchParams: Search }) {
   const session = await requireAdmin();
-  const security = await loadSecurity(session.userId, session.preview);
+  const [security, google, { google: googleResult }] = await Promise.all([
+    loadSecurity(session.userId, session.preview),
+    session.preview ? null : readGoogleConnection(),
+    searchParams,
+  ]);
+  const googleEnvToken = Boolean(process.env.GOOGLE_REFRESH_TOKEN?.trim());
   const jar = await cookies();
   const prompt = session.preview || jar.get(PROMPT_COOKIE)?.value === "1";
   return (
@@ -55,6 +71,27 @@ async function Account() {
           <ReadOnlyField label="Email" value={session.email} />
           <ReadOnlyField label="Password" value="Hidden" />
         </ReadOnlyGrid>
+      </RecordCard>
+
+      <h2 className="mb-1 mt-6 font-display text-xl leading-none">Google Calendar and Gmail</h2>
+      <p className="mb-3 text-sm leading-5 text-muted">Puts visits on the desk calendar and sends clients their confirmation emails from the desk Gmail.</p>
+      {googleResult && googleMessages[googleResult] ? <Notice tone={googleResult === "connected" ? "plain" : "attention"}>{googleMessages[googleResult]}</Notice> : null}
+      <RecordCard>
+        <ReadOnlyGrid>
+          <ReadOnlyField label="Status" value={google || googleEnvToken ? "Connected" : "Not connected"} />
+          {google ? <ReadOnlyField label="Account" value={google.email || "Google account"} /> : null}
+          {google ? <ReadOnlyField label="Connected" value={formatStamp(google.connected_at)} /> : null}
+          {googleEnvToken && !google ? <ReadOnlyField label="Account" value="Set in Vercel (GOOGLE_REFRESH_TOKEN)" /> : null}
+          {google?.last_error ? <ReadOnlyField wide label={`Last problem, ${formatStamp(google.last_error_at)}`} value={<span className="text-[#ffb547]">{google.last_error}</span>} /> : null}
+        </ReadOnlyGrid>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <a href={adminPath("/google/start")} className="inline-flex h-9 items-center rounded-full bg-sun px-4 text-sm font-semibold text-ink hover:bg-[#ffd633]">
+            {google ? "Reconnect Google" : "Connect Google"}
+          </a>
+          {google ? (
+            <AdminForm action={disconnectGoogle} tone="danger" compact confirmText="Disconnect Google? Visits will stop reaching the calendar and clients will get no email." submitLabel="Disconnect">{null}</AdminForm>
+          ) : null}
+        </div>
       </RecordCard>
 
       <h2 className="mb-1 mt-6 font-display text-xl leading-none">Passkeys</h2>

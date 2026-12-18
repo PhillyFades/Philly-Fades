@@ -25,30 +25,30 @@ export function VisitCard({ row }: { row: BookingRow }) {
           <StatusBadge status={row.status} />
         </div>
 
-        <Link href={adminPath(`/bookings/${row.id}`)} className="mt-3 block hover:text-[#6b3f05]">
-          <span className="block font-display text-xl leading-tight tracking-tight text-[#1c1915]">{when.primary}</span>
-          <span className="text-xs text-[#4a443d]">{when.note}</span>
+        <Link href={adminPath(`/bookings/${row.id}`)} className="mt-3 block hover:text-white">
+          <span className="block font-display text-xl leading-tight tracking-tight text-white">{when.primary}</span>
+          <span className="text-xs text-soft">{when.note}</span>
         </Link>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span className="font-semibold text-[#1c1915]">{planText(row.fee_plan)}</span>
-          {row.fee_cents != null ? <span className="text-[#4a443d]">{formatDollars(row.fee_cents)}</span> : null}
+          <span className="font-semibold text-white">{planText(row.fee_plan)}</span>
+          {row.fee_cents != null ? <span className="text-soft">{formatDollars(row.fee_cents)}</span> : null}
         </p>
 
-        <div className="mt-3 border-t border-[#1c1915]/10 pt-3">
+        <div className="mt-3 border-t border-line pt-3">
           <Link
             href={adminPath(`/clients/${bookingKey(row)}`)}
-            className="text-base font-semibold text-[#1c1915] underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
+            className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
           >
             {row.client_name}
           </Link>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
             {tel ? (
-              <a href={tel} className="text-[#6b3f05] hover:underline">
+              <a href={tel} className="text-gold hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="truncate text-[#6b3f05] hover:underline">
+              <a href={`mailto:${row.client_email}`} className="truncate text-gold hover:underline">
                 {row.client_email}
               </a>
             ) : null}
@@ -59,19 +59,19 @@ export function VisitCard({ row }: { row: BookingRow }) {
           href={mapsUrl(place.line)}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 flex items-start gap-2 rounded-2xl bg-white/65 px-3 py-2 text-sm leading-5 text-[#1c1915] hover:bg-white/90"
+          className="mt-3 flex items-start gap-2 rounded-2xl bg-white/5 px-3 py-2 text-sm leading-5 text-white hover:bg-white/10"
         >
-          <span aria-hidden className="mt-0.5 text-[#6b3f05]">⌖</span>
+          <span aria-hidden className="mt-0.5 text-gold">⌖</span>
           <span>
             {place.line}
-            <span className="block text-xs text-[#4a443d]">
+            <span className="block text-xs text-soft">
               {[addressType, place.county ? `${place.county} County` : ""].filter(Boolean).join(" · ")} · Open in Google Maps
             </span>
           </span>
         </a>
 
-        <p className="mt-3 text-xs text-[#4a443d]">
-          {reason ? reason : <span className="font-medium text-[#8a4b0a]">No qualifying reason on file</span>}
+        <p className="mt-3 text-xs text-soft">
+          {reason ? reason : <span className="font-medium text-[#ffb547]">No qualifying reason on file</span>}
         </p>
       </div>
     </article>

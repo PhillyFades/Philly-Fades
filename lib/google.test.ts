@@ -8,6 +8,8 @@ import {
   googlePublicSentence,
   mailKind,
   noticeFromBooking,
+  exchangeGoogleCode,
+  googleAuthUrl,
   readGoogleEnv,
   safeGoogleUrl,
   syncVisit,
@@ -125,4 +127,32 @@ test("cancelling a visit deletes the Google event", async () => {
   assert.equal(result.calendar, "deleted");
   assert.equal(result.eventId, null);
   assert.equal(methods.some((line) => line.startsWith("DELETE ")), true);
+});
+
+test("the env token wins, and the token saved from admin Account fills in when it is missing", () => {
+  const client = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" };
+  assert.equal(readGoogleEnv(client), null);
+  assert.equal(readGoogleEnv(client, "stored")?.refreshToken, "stored");
+  assert.equal(readGoogleEnv({ ...client, GOOGLE_REFRESH_TOKEN: "env" }, "stored")?.refreshToken, "env");
+  assert.equal(readGoogleEnv({ GOOGLE_CLIENT_ID: "id" }, "stored"), null);
+});
+
+test("Connect Google asks for offline access and both scopes", () => {
+  const url = new URL(googleAuthUrl("id", "https://example.com/admin/google/callback", "abc"));
+  assert.equal(url.searchParams.get("access_type"), "offline");
+  assert.equal(url.searchParams.get("prompt"), "consent");
+  assert.equal(url.searchParams.get("state"), "abc");
+  assert.match(url.searchParams.get("scope") || "", /calendar\.events.*gmail\.send/);
+});
+
+test("the code exchange keeps the refresh token and email, and refuses a partial grant", async () => {
+  const idToken = ["x", Buffer.from(JSON.stringify({ email: "desk@example.com" })).toString("base64url"), "y"].join(".");
+  const reply = (body: object, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+  const client = { clientId: "id", clientSecret: "secret" };
+  const full = "openid email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.send";
+  assert.deepEqual(await exchangeGoogleCode(client, "code", "uri", reply({ refresh_token: "r1", id_token: idToken, scope: full })), { ok: true, refreshToken: "r1", email: "desk@example.com" });
+  const partial = await exchangeGoogleCode(client, "code", "uri", reply({ refresh_token: "r1", scope: "openid https://www.googleapis.com/auth/calendar.events" }));
+  assert.equal(partial.ok, false);
+  const denied = await exchangeGoogleCode(client, "code", "uri", reply({ error_description: "Bad code" }, 400));
+  assert.deepEqual(denied, { ok: false, error: "Bad code" });
 });

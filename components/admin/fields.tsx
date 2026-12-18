@@ -6,14 +6,14 @@ export { PageHeading };
 
 export function RecordName({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="font-display text-2xl leading-none tracking-tight text-[#1c1915] hover:text-[#8a5a12]">
+    <Link href={href} className="font-display text-2xl leading-none tracking-tight text-soft hover:text-white">
       {children}
     </Link>
   );
 }
 
 export function RecordCard({ children }: { children: ReactNode }) {
-  return <article className="flex flex-col rounded-xl border border-[#e4dfd6] bg-white p-4">{children}</article>;
+  return <article className="flex flex-col rounded-xl border border-line bg-card p-4">{children}</article>;
 }
 
 export function RecordGrid({ children }: { children: ReactNode }) {
@@ -28,17 +28,17 @@ export function ReadOnlyField({ label, value, wide }: { label: string; value?: R
   const empty = value == null || value === "";
   return (
     <div className={wide ? "col-span-2 lg:col-span-3" : "min-w-0"}>
-      <dt className="text-xs text-[#6b645c]">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm leading-5 text-[#1c1915]">{empty ? "—" : value}</dd>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm leading-5 text-white">{empty ? "—" : value}</dd>
     </div>
   );
 }
 
 export function Badge({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "sun" | "muted" }) {
   const tones = {
-    gold: "bg-[#f3ead7] text-[#6a5428]",
-    sun: "bg-[#fff3cc] text-[#6b4e10]",
-    muted: "bg-[#f1efe9] text-[#6b645c]",
+    gold: "bg-sun/15 text-sun",
+    sun: "bg-sun/15 text-sun",
+    muted: "bg-white/10 text-muted",
   };
   return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
@@ -53,7 +53,7 @@ export function AdminCheckRow({ children }: { children: ReactNode }) {
 
 export function AdminCheck({ name, label, defaultChecked }: { name: string; label: string; defaultChecked?: boolean }) {
   return (
-    <label className="inline-flex items-center gap-2 text-sm text-[#1c1915]">
+    <label className="inline-flex items-center gap-2 text-sm text-white">
       <input type="checkbox" name={name} defaultChecked={defaultChecked} />
       {label}
     </label>
@@ -99,7 +99,7 @@ export function AdminField({
   const widthClass = width === "narrow" ? "max-w-[9.5rem]" : "";
   const controlled = value !== undefined;
   return (
-    <label className={`block text-xs text-[#6b645c] ${spanClass} ${widthClass}`}>
+    <label className={`block text-xs text-muted ${spanClass} ${widthClass}`}>
       {label}
       {options ? (
         <select name={name} defaultValue={defaultValue == null ? "" : String(defaultValue)} required={required} className="mt-1">

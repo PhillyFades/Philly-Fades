@@ -70,7 +70,7 @@ function PlanCard({ plan }: { plan: PlanRow }) {
           </AdminForm>
         </div>
       </div>
-      <p className="mt-2 text-sm text-[#1c1915]">
+      <p className="mt-2 text-sm text-white">
         {formatDollars(plan.price_cents)} <span className="text-muted">/ {plan.cadence}</span>
       </p>
       <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted">{plan.cuts || plan.summary}</p>

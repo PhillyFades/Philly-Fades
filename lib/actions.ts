@@ -5,7 +5,7 @@ import { addressColumns, formatAddress } from "@/lib/address";
 import { findRequestKind } from "@/content/requests";
 import { findFeePlan, findMembership } from "@/content/pricing";
 import { getPublicCatalog } from "@/lib/cms";
-import { deleteRow, insertFlexible, prepareMembershipVisit, saveGoogleEvent } from "@/lib/connect";
+import { deleteRow, insertRow as insertTableRow, prepareMembershipVisit, saveGoogleEvent } from "@/lib/connect";
 import { googlePublicSentence, noticeFromBooking, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import { newYorkToday } from "@/lib/admin/dates";
@@ -97,11 +97,11 @@ function refreshDesk() {
 async function insertRow(
   table: "bookings" | "membership_signups" | "event_inquiries" | "community_referrals" | "vendor_intakes",
   row: Record<string, unknown>,
-): Promise<ActionResult & { dropped?: string[] }> {
+): Promise<ActionResult> {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { ok: false, code: "not_configured", error: NOT_CONFIGURED_MESSAGE };
 
-  const saved = await insertFlexible(supabase, table, row);
+  const saved = await insertTableRow(supabase, table, row);
   if (!saved.ok) {
     return {
       ok: false,
@@ -109,7 +109,7 @@ async function insertRow(
       error: `We could not save this request. Try again in a minute, or call ${site.phone}.`,
     };
   }
-  return { ok: true, id: saved.id, checkoutUrl: null, dropped: saved.dropped };
+  return { ok: true, id: saved.id, checkoutUrl: null };
 }
 
 function refusalFields(field: "" | "date" | "time" | "email", message: string, booking: boolean): FieldErrors {
@@ -205,7 +205,6 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     requested_date: parsed.value.requestedDate,
     requested_time: parsed.value.requestedTime,
     service_address: formatAddress(parsed.value),
-    service_county: parsed.value.serviceCounty,
     demographic_category: parsed.value.demographicCategory,
     fee_plan: plan?.label ?? parsed.value.feePlan,
     fee_cents: plan?.cents ?? null,
@@ -231,7 +230,6 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
       email: parsed.value.clientEmail,
       phone: parsed.value.clientPhone,
       service_address: formatAddress(parsed.value),
-      service_county: parsed.value.serviceCounty,
       tier_id: membershipPlan.id,
       tier_name: membershipPlan.name,
       price_cents: membershipPlan.priceCents,
@@ -254,20 +252,16 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
     membershipId = membership.id;
   }
 
-  const saved = await insertRow("bookings", {
+  const stored = await insertRow("bookings", {
     ...bookingRow,
     ...(membershipId ? { membership_id: membershipId } : {}),
     ...addressColumns(parsed.value),
     is_veteran: parsed.value.isVeteran,
     has_disability: parsed.value.hasDisability,
   });
-  const stored = saved.ok ? saved : await insertRow("bookings", bookingRow);
   if (!stored.ok) {
     if (createdMembershipId && supabase) await deleteRow(supabase, "membership_signups", createdMembershipId);
     return stored;
-  }
-  if (stored.dropped?.includes("membership_id")) {
-    console.error("bookings.membership_id is missing: apply supabase/migrations/20261201120000_membership_visits.sql");
   }
   detail = await publishVisit({ ...bookingRow, id: stored.id, membership_id: membershipId }, detail);
   refreshDesk();
@@ -357,7 +351,6 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     email: parsed.value.email,
     phone: parsed.value.phone,
     service_address: formatAddress(parsed.value),
-    service_county: parsed.value.serviceCounty,
     tier_id: tier.id,
     tier_name: tier.name,
     price_cents: tier.priceMonthlyCents,
@@ -403,7 +396,6 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
     requested_date: parsed.value.firstVisitDate,
     requested_time: parsed.value.firstVisitTime,
     service_address: formatAddress(parsed.value),
-    service_county: parsed.value.serviceCounty,
     demographic_category: demographicForReason(parsed.value.qualifyingReason),
     fee_plan: tier.name,
     fee_cents: tier.priceMonthlyCents,
@@ -427,9 +419,6 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
   }
 
   let detail = prepared.detail;
-  if (visit.dropped?.includes("membership_id")) {
-    console.error("bookings.membership_id is missing: apply supabase/migrations/20261201120000_membership_visits.sql");
-  }
   detail = await publishVisit({
     id: visit.id,
     client_name: parsed.value.fullName,

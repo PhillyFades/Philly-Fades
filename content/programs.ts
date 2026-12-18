@@ -9,9 +9,7 @@ export const programs = {
   seniors: {
     path: "/seniors-homebound",
     eyebrow: "Homebound senior grooming · Pennsylvania",
-    titleBefore: "Grooming is an",
-    highlight: "IADL",
-    titleAfter: "Keeping it at home keeps people safer.",
+    title: "Grooming is a daily-living task. Keeping it at home keeps people safer.",
     lede: "A haircut is one of the activities of daily living that falls away first when age, illness, or mobility limits keep someone from getting to a shop. Philly Fades Buzz Boxx dispatches a licensed barber to the residence or care facility, on the caregiver’s schedule.",
     kind: "individual",
     points: [
@@ -41,9 +39,7 @@ export const programs = {
   sensory: {
     path: "/special-needs-sensory",
     eyebrow: "Sensory-safe haircuts · Philadelphia",
-    titleBefore: "A special needs mobile barber who",
-    highlight: "does not rush",
-    titleAfter: "the room.",
+    title: "A special needs mobile barber who does not rush the room.",
     lede: "For clients whose sensory-processing needs make a barbershop floor impossible. Mike Webb Jr. offers adaptive visits at home: quiet tools when the room needs them, a visual schedule, and a patience-first pace.",
     kind: "individual",
     points: [
@@ -73,9 +69,7 @@ export const programs = {
   veterans: {
     path: "/veterans-outreach",
     eyebrow: "Veteran community outreach · Philly",
-    titleBefore: "A dignity cut for the",
-    highlight: "next room",
-    titleAfter: "he has to walk into.",
+    title: "A dignity cut for the next room he has to walk into.",
     lede: "Trauma-informed grooming days for veteran groups, National Guard units, and VA or SSVF programs, arranged under an organizational or sponsorship agreement through the coordinator who already has the trust.",
     kind: "partnership",
     points: [
@@ -105,9 +99,7 @@ export const programs = {
   unhoused: {
     path: "/unhoused-dignity",
     eyebrow: "Shelter pop-ups · Philadelphia",
-    titleBefore: "A chair at the",
-    highlight: "shelter",
-    titleAfter: "pantry, or behavioral health center.",
+    title: "A chair at the shelter, pantry, or behavioral health center.",
     lede: "Sponsored dignity days at shelters, food pantries, and behavioral health centers. Adopt-a-Box and Sponsor a Cut cover a block of chairs, and the site lead requests the date under a sponsorship agreement.",
     kind: "partnership",
     points: [
@@ -133,9 +125,7 @@ export const programs = {
   youth: {
     path: "/youth-mentorship",
     eyebrow: "Youth mentorship · Philadelphia",
-    titleBefore: "Confidence starts at the",
-    highlight: "neckline",
-    titleAfter: "Back-to-school, rec centers, and a barber who stays.",
+    title: "Confidence starts at the neckline.",
     lede: "School and rec-center days with a mentorship tone, arranged with the school or program under an organizational agreement: before the first day, at a season start, or on a night when young people are already in the building.",
     kind: "partnership",
     points: [

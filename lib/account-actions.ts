@@ -8,7 +8,7 @@ import { stateCode } from "@/lib/address";
 import { exactly, sendAccountLink } from "@/lib/accounts";
 import { portalForCustomer, startMembershipCheckout } from "@/lib/billing";
 import { clientAddress, loginGate, logAttempt, normalizeEmail } from "@/lib/admin/rate-limit";
-import { createServiceRole } from "@/lib/admin/service";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 type FormState = { message: string } | null;
@@ -98,7 +98,7 @@ export async function requestPasswordReset(_state: FormState, formData: FormData
   if (!gate.ok) return { message: gate.message };
   // Each request counts toward the lockout, so the page cannot be used to flood someone's inbox.
   await logAttempt({ email, ip, success: false, reason: "client_reset" });
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (service) await sendAccountLink(service, { email }, "reset");
   return done;
 }
@@ -117,7 +117,7 @@ async function signedInClient() {
 }
 
 async function ownPlan(email: string, id: string) {
-  const service = createServiceRole();
+  const service = getSupabaseAdmin();
   if (!service) return null;
   const { data } = await service.from("membership_signups").select("*").eq("id", id).ilike("email", exactly(email)).maybeSingle();
   return data as { id: string; tier_id: string; full_name: string; email: string; price_cents: number; stripe_customer_id: string | null; status: string } | null;

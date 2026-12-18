@@ -19,12 +19,12 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 | Name | Where |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key. Insert-only under RLS. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Preferred by the server actions. Never prefix it with `NEXT_PUBLIC_`. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key. Reads published content and signs people in. It cannot write any table. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Required: every form and webhook saves with it. Never prefix it with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, the sitemap, and JSON-LD. |
 | `GOOGLE_CLIENT_ID` | OAuth client for the desk Google account. |
 | `GOOGLE_CLIENT_SECRET` | Server only. Paired with the client id. |
-| `GOOGLE_REFRESH_TOKEN` | Server only. Scopes `calendar.events` and `gmail.send`. |
+| `GOOGLE_REFRESH_TOKEN` | Optional. Server only. Leave it unset and press Connect Google on admin Account instead; that token is stored in the `google_connection` table. If set, it wins. |
 | `GOOGLE_CALENDAR_ID` | Calendar that receives visits. Defaults to `primary`. |
 | `DESK_NOTIFY_EMAIL` | Where the desk copy of a visit email goes. |
 | `TWILIO_ACCOUNT_SID` | Twilio account for visit texts. |
@@ -33,7 +33,7 @@ The site builds and renders when the env vars are empty. Forms then show a “no
 
 There are no Stripe keys. Do not add them until `lib/payments.ts` is implemented.
 
-A home visit or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, when the three Google OAuth values are set. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
+A home visit or membership visit is also written to Google Calendar, and Gmail sends a note to the client and the desk, once Google is connected. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, add `https://<site>/admin/google/callback` (with the admin base path, if it is changed) to the OAuth client's authorized redirect URIs, apply `supabase/migrations/20261212060000_google_connection.sql`, then press Connect Google on admin Account from the production site. Publish the OAuth app (not Testing), or Google ends the connection after 7 days. A later confirmation, move, or cancellation updates that same event. Apply `supabase/migrations/20261201140000_google_visit.sql` so the event id is stored with the visit. The form still saves when Google is not set.
 
 ## Apply the database migration
 
@@ -47,7 +47,7 @@ supabase db push
 
 Or paste the file into the Supabase SQL editor and run it once.
 
-RLS is on for every intake table. `anon` and `authenticated` can insert and cannot read, update, or delete. The service role, used only in server actions, bypasses RLS. Bookings require `eligibility_confirmed = true`.
+RLS is on for every table. The public key can read published content only and cannot insert, so every form goes through the server's validation. The service role, used only on the server (`getSupabaseAdmin()` in `lib/supabase.ts`), bypasses RLS. Signed-in admins read and write through `is_admin()` policies.
 
 ### Tables
 

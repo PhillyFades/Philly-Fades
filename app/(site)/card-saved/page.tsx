@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Container, PageHero } from "@/components/ui";
+import { Container, PageHero, Prose } from "@/components/ui";
 import { site } from "@/content/site";
 
 export const metadata = {
@@ -28,12 +28,14 @@ function Body({ cancelled }: { cancelled: boolean }) {
           ? "Your visit request is still saved. Mike will reach out about payment before the visit."
           : "Nothing has been charged. Mike confirms the time and total with you first, and the card is charged after the visit."}
       </PageHero>
-      <section className="py-16">
-        <Container className="max-w-3xl space-y-4 text-base leading-7 text-muted">
+      <section className="pb-16 md:pb-24">
+        <Container>
+          <Prose>
           <p>{site.cancellation}</p>
           <p>
             Questions? Call <a href={site.phoneHref} className="text-sun hover:underline">{site.phone}</a>.
           </p>
+          </Prose>
         </Container>
       </section>
     </>

@@ -125,7 +125,11 @@ async function photonSuggest(query: string): Promise<AddressSuggestion[]> {
   url.searchParams.set("q", query);
   url.searchParams.set("lat", String(PHILLY.lat));
   url.searchParams.set("lon", String(PHILLY.lon));
-  url.searchParams.set("limit", "6");
+  url.searchParams.set("limit", "8");
+  // Keep results to the service region (Philadelphia, its suburbs, South Jersey, northern Delaware).
+  url.searchParams.set("bbox", "-76.3,39.2,-74.2,40.7");
+  url.searchParams.append("layer", "house");
+  url.searchParams.append("layer", "street");
   url.searchParams.set("lang", "en");
   const response = await fetch(url);
   if (!response.ok) return [];
@@ -145,7 +149,7 @@ async function photonSuggest(query: string): Promise<AddressSuggestion[]> {
       provider: "photon",
     });
   }
-  return suggestions.sort((a, b) => Number(b.parts.state === "PA") - Number(a.parts.state === "PA"));
+  return suggestions.slice(0, 5);
 }
 
 type GooglePrediction = {
@@ -239,4 +243,11 @@ export async function resolveSuggestion(suggestion: AddressSuggestion): Promise<
     }
   }
   return suggestion.parts;
+}
+
+// "3366 S Main Rd unit A" -> street "3366 S Main Rd", unit "A". Geocoders miss addresses that still carry the unit.
+export function splitUnit(value: string) {
+  const match = value.match(/^(.*?)(?:,?\s+(?:(?:apt|apartment|unit|suite|ste)\.?\s+|#\s*)([\w-]+))\s*$/i);
+  // The street part needs a number and a name, so "1 Suite Ave" stays whole.
+  return match && match[1].trim().includes(" ") ? { street: match[1].trim(), unit: match[2] } : { street: value.trim(), unit: "" };
 }

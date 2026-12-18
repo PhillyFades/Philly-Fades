@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { validateBooking, validateMembership } from "./validators";
+
+// The forms validate in the browser, then send the parsed value to the server, which validates it again.
+// Every answer must survive that second pass.
+const base = {
+  clientName: "Test Person",
+  clientPhone: "215-555-0100",
+  clientEmail: "test@example.com",
+  requestedDate: "2099-06-15",
+  requestedTime: "14:00",
+  addressLine1: "200 Bridge St",
+  city: "Phoenixville",
+  state: "PA",
+  zip: "19460",
+  qualifyingReason: "chronic_illness",
+  serviceAddressType: "hospital_room",
+  eligibilityConfirmed: "true",
+  feePlan: "single_house_call",
+};
+
+for (const [isVeteran, hasDisability] of [["yes", "yes"], ["no", "no"], ["", "prefer_not_to_say"], ["no", ""]]) {
+  test(`booking survives a second pass: veteran "${isVeteran}", disability "${hasDisability}"`, () => {
+    const first = validateBooking({ ...base, isVeteran, hasDisability });
+    assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
+    const second = validateBooking(first.value);
+    assert.ok(second.ok, JSON.stringify(!second.ok && second.fieldErrors));
+    assert.deepEqual(second.value, first.value);
+  });
+}
+
+test("care plan intake survives a second pass", () => {
+  const raw = {
+    fullName: "Test Person",
+    email: "test@example.com",
+    phone: "215-555-0100",
+    tierId: "the-lineup",
+    firstVisitDate: "2099-06-15",
+    firstVisitTime: "14:00",
+    addressLine1: "200 Bridge St",
+    city: "Phoenixville",
+    state: "PA",
+    zip: "19460",
+    qualifyingReason: "chronic_illness",
+    serviceAddressType: "private_residence",
+    eligibilityConfirmed: "true",
+    billingConsent: "true",
+    isVeteran: "no",
+    hasDisability: "no",
+  };
+  const first = validateMembership(raw);
+  assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
+  const second = validateMembership(first.value);
+  assert.ok(second.ok, JSON.stringify(!second.ok && second.fieldErrors));
+});

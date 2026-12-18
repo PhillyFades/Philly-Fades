@@ -1,6 +1,6 @@
 import { stateCode, type AddressInput } from "@/lib/address";
 import { isDateOpen, type ScheduleBlock } from "@/lib/availability";
-import { referrerRoles, site } from "@/content/site";
+import { referrerRoles } from "@/content/site";
 import { findRequestKind, requestKinds } from "@/content/requests";
 import { feePlans, memberships } from "@/content/pricing";
 import type { FieldErrors } from "@/lib/types";
@@ -12,7 +12,6 @@ export type BookingInput = AddressInput & {
   clientEmail: string;
   requestedDate: string;
   requestedTime: string;
-  serviceCounty: string;
   demographicCategory: string;
   feePlan: string;
   eligibilityConfirmed: boolean;
@@ -35,7 +34,6 @@ export type MembershipInput = AddressInput & {
   fullName: string;
   email: string;
   phone: string;
-  serviceCounty: string;
   tierId: string;
   serviceLocation: "home";
   firstVisitDate: string;
@@ -99,7 +97,6 @@ type Ok<T> = { ok: true; value: T };
 type Err = { ok: false; fieldErrors: FieldErrors };
 
 const roleIds = new Set<string>(referrerRoles.map((item) => item.id));
-const countyIds = new Set<string>(site.counties);
 const feeIds = new Set(feePlans.map((item) => item.id));
 const tierIds = new Set(memberships.map((item) => item.id));
 const requestKindIds = new Set<string>(requestKinds.map((item) => item.id));
@@ -117,7 +114,8 @@ function checked(value: unknown) {
 }
 
 function optionalPerson(data: Record<string, unknown>, errors: FieldErrors) {
-  const veteranRaw = text(data.isVeteran, 10);
+  // The server re-validates the client's parsed value, where the answer is already true or false.
+  const veteranRaw = data.isVeteran === true ? "yes" : data.isVeteran === false ? "no" : text(data.isVeteran, 10);
   const disabilityRaw = text(data.hasDisability, 20);
   let isVeteran: boolean | null = null;
   let hasDisability: "yes" | "no" | "prefer_not_to_say" | null = null;
@@ -149,11 +147,11 @@ function readIntake(data: Record<string, unknown>, errors: FieldErrors) {
   };
 }
 
-function digits(value: string) {
+export function digits(value: string) {
   return value.replace(/\D/g, "");
 }
 
-function emailOk(value: string) {
+export function emailOk(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
@@ -163,7 +161,7 @@ function todayInPhiladelphia() {
   }).format(new Date());
 }
 
-function readAddress(data: Record<string, unknown>, errors: FieldErrors): AddressInput {
+export function readAddress(data: Record<string, unknown>, errors: FieldErrors): AddressInput {
   const addressLine1 = text(data.addressLine1, 120);
   const addressLine2 = text(data.addressLine2, 40);
   const city = text(data.city, 80);
@@ -208,7 +206,6 @@ export function validateBooking(
   const requestedDate = text(data.requestedDate, 10);
   const requestedTime = text(data.requestedTime, 20);
   const address = readAddress(data, errors);
-  const serviceCounty = text(data.serviceCounty, 40);
   const intake = readIntake(data, errors);
   const demographicCategory = reasonIds.has(intake.qualifyingReason)
     ? demographicForReason(intake.qualifyingReason)
@@ -235,7 +232,6 @@ export function validateBooking(
   }
   dateOk(requestedDate, errors, "requestedDate", "visit date");
   if (!timeOk(requestedTime)) errors.requestedTime = "Choose a time.";
-  if (!countyIds.has(serviceCounty)) errors.serviceCounty = "Choose Philadelphia, Montgomery, or Chester.";
   const allowedFees = new Set(options?.feeIds ?? [...feeIds]);
   if (!allowedFees.has(feePlan)) errors.feePlan = "Choose a plan.";
   rejectClosed(requestedDate, errors, "requestedDate", options?.blocks);
@@ -266,7 +262,6 @@ export function validateBooking(
       requestedDate,
       requestedTime,
       ...address,
-      serviceCounty,
       demographicCategory,
       feePlan,
       eligibilityConfirmed: true,
@@ -296,7 +291,6 @@ export function validateMembership(
   const email = text(data.email, 160);
   const phone = text(data.phone, 40);
   const address = readAddress(data, errors);
-  const serviceCounty = text(data.serviceCounty, 40);
   const tierId = text(data.tierId, 40);
   const firstVisitDate = text(data.firstVisitDate, 10);
   const firstVisitTime = text(data.firstVisitTime, 20);
@@ -305,7 +299,6 @@ export function validateMembership(
   if (fullName.length < 2) errors.fullName = "Enter the member’s name.";
   if (!emailOk(email)) errors.email = "Enter a valid email.";
   if (digits(phone).length < 10) errors.phone = "Enter a 10-digit phone number.";
-  if (!countyIds.has(serviceCounty)) errors.serviceCounty = "Choose Philadelphia, Montgomery, or Chester.";
   const allowedTiers = new Set(options?.tierIds ?? [...tierIds]);
   if (!allowedTiers.has(tierId)) errors.tierId = "Choose a membership.";
   dateOk(firstVisitDate, errors, "firstVisitDate", "first visit date");
@@ -323,7 +316,6 @@ export function validateMembership(
       email,
       phone,
       ...address,
-      serviceCounty,
       tierId,
       serviceLocation: "home",
       firstVisitDate,

@@ -32,8 +32,8 @@ export function EditDrawer({
 
   const triggerClass =
     tone === "primary"
-      ? "inline-flex h-9 items-center rounded-full bg-[#1c1915] px-3 text-sm font-semibold text-white"
-      : "inline-flex h-8 items-center rounded-lg border border-[#e4dfd6] bg-white px-3 text-xs font-semibold text-[#1c1915] hover:border-[#1c1915]";
+      ? "inline-flex h-9 items-center rounded-full bg-sun hover:bg-[#ffd633] px-3 text-sm font-semibold text-ink"
+      : "inline-flex h-8 items-center rounded-lg border border-white/20 bg-white/5 px-3 text-xs font-semibold text-white hover:border-gold";
 
   return (
     <DrawerClose.Provider value={() => setOpen(false)}>
@@ -46,12 +46,12 @@ export function EditDrawer({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="h-full w-full max-w-md overflow-y-auto border-l border-[#e4dfd6] bg-[#f4f1ea] p-4 text-[#1c1915] shadow-2xl"
+            className="h-full w-full max-w-md overflow-y-auto border-l border-line bg-[#141416] p-4 text-white shadow-2xl"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="font-display text-2xl leading-none">{title}</h2>
-              <button type="button" onClick={() => setOpen(false)} className="text-sm text-[#6b645c] hover:text-[#1c1915]">
+              <button type="button" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-white">
                 Close
               </button>
             </div>

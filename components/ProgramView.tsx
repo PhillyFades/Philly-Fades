@@ -1,13 +1,12 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { Button, Container, Eyebrow, Gold } from "@/components/ui";
+import { Button, Container, CtaBand, Photo, Section } from "@/components/ui";
 import { requestPath } from "@/content/requests";
+import { site } from "@/content/site";
 
+// One template for the individual service pages and the partnership program pages.
 export function ProgramView({
   eyebrow,
-  titleBefore,
-  highlight,
-  titleAfter,
+  title,
   lede,
   points,
   sections,
@@ -21,9 +20,7 @@ export function ProgramView({
   children,
 }: {
   eyebrow: string;
-  titleBefore: string;
-  highlight: string;
-  titleAfter: string;
+  title: string;
   lede: string;
   points: readonly string[];
   sections: readonly { heading: string; body: string }[];
@@ -37,22 +34,21 @@ export function ProgramView({
   children?: ReactNode;
 }) {
   const partnerHref = requestPath(partnerType);
+  const individual = kind === "individual";
   return (
     <>
-      <section className="relative overflow-hidden pt-32 pb-16 md:pt-40">
-        <Container className="relative grid items-end gap-8 lg:grid-cols-[1.3fr_0.7fr]">
+      <section className="pb-12 pt-32 md:pb-20 md:pt-44">
+        <Container className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.75fr]">
           <div>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <h1 className="mt-4 font-display text-[clamp(2.3rem,5vw,4rem)] leading-[1] tracking-[-0.02em]">
-              {titleBefore} <Gold>{highlight}</Gold> {titleAfter}
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-[1.65] text-white/70">{lede}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {kind === "individual" ? (
+            <p className="eyebrow">{eyebrow}</p>
+            <h1 className="type-h1 mt-5 text-white">{title}</h1>
+            <p className="type-lead mt-6 max-w-2xl">{lede}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              {individual ? (
                 <>
-                  <Button href={bookHref}>Check eligibility and book</Button>
-                  <Button href={partnerHref} variant="ghost">
-                    Facility or agency inquiry
+                  <Button href={bookHref}>Book a visit</Button>
+                  <Button href={site.phoneHref} variant="ghost">
+                    Call {site.phone}
                   </Button>
                 </>
               ) : (
@@ -65,55 +61,49 @@ export function ProgramView({
               )}
             </div>
           </div>
-          <div className="relative hidden aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 lg:block">
-            <Image src={image} alt={imageAlt} fill className="object-cover" sizes="30vw" />
-          </div>
+          <Photo src={image} alt={imageAlt} className="hidden aspect-[4/5] lg:block" sizes="(min-width: 1024px) 30vw, 0px" />
         </Container>
       </section>
-      <section className="py-14 md:py-20">
-        <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <ul className="panel h-fit divide-y divide-white/10 rounded-3xl border border-white/10">
+
+      <Section ruled>
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <ul className="panel h-fit space-y-4 rounded-2xl border border-white/10 p-6 md:p-8">
             {points.map((point) => (
-              <li key={point} className="px-6 py-5 text-base leading-7 text-white/85">
-                {point}
+              <li key={point} className="flex gap-3 text-base leading-7 text-white">
+                <span aria-hidden className="text-sun">
+                  ✓
+                </span>
+                <span>{point}</span>
               </li>
             ))}
           </ul>
-          <div className="space-y-8">
+          <div className="space-y-10">
             {sections.map((section) => (
               <div key={section.heading}>
-                <h2 className="font-display text-2xl leading-tight md:text-3xl">{section.heading}</h2>
-                <p className="mt-4 text-lg leading-[1.65] text-white/65">{section.body}</p>
+                <h2 className="type-h3 text-white">{section.heading}</h2>
+                <p className="mt-3 text-lg leading-[1.65] text-soft">{section.body}</p>
               </div>
             ))}
+            <div className="border-t border-white/10 pt-8">
+              <h2 className="type-h3 text-white">{partnerHeading}</h2>
+              <p className="mt-3 text-base leading-7 text-soft">{partnerIntro}</p>
+              <Button href={partnerHref} variant="link" className="mt-2">
+                {individual ? "Facility or agency inquiry" : "Partnership inquiry"}
+              </Button>
+              {children}
+            </div>
             <p className="text-sm leading-6 text-muted">
-              {kind === "partnership" ? "This is a partnership program, not an individual booking. " : ""}
-              Can the client travel? Then the shop is the right place:{" "}
-              <a
-                href="https://barbers-on-broad-llc.square.site"
-                className="text-sun hover:underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Book an in-shop chair in North Philly
+              {individual ? "" : "This is a partnership program, not an individual booking. "}
+              Can the person travel? Then the shop is the right place:{" "}
+              <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
+                {site.inShopLabel}
               </a>
               .
             </p>
           </div>
-        </Container>
-      </section>
-      <section className="pb-24">
-        <Container>
-          <div className="panel rounded-3xl border border-white/10 p-7 md:p-10">
-            <h2 className="font-display text-3xl leading-tight">{partnerHeading}</h2>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-muted">{partnerIntro}</p>
-            <div className="mt-6">
-              <Button href={partnerHref}>{kind === "individual" ? "Facility or agency inquiry" : "Partnership inquiry"}</Button>
-            </div>
-            {children}
-          </div>
-        </Container>
-      </section>
+        </div>
+      </Section>
+      <CtaBand partnership={!individual} />
     </>
   );
 }
