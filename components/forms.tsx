@@ -147,7 +147,7 @@ function MinToday({ id }: { id: string }) {
   return null;
 }
 
-function BillingConsent({ error }: { error?: string }) {
+function BillingConsent({ error, plan }: { error?: string; plan?: { name: string; priceCents: number; cadence: string } }) {
   return (
     <div>
       <label className="check-row text-sm leading-6 text-white" htmlFor="billingConsent">
@@ -160,9 +160,11 @@ function BillingConsent({ error }: { error?: string }) {
           aria-describedby={error ? "billingConsent-error" : undefined}
         />
         <span>
-          I agree this membership renews every month at the price shown until I cancel, and that I can cancel online before the next charge.{" "}
+          {plan
+            ? `I agree that ${plan.name} costs ${formatDollars(plan.priceCents)} ${plan.cadence === "monthly" ? "a month" : plan.cadence} and renews every month until I cancel, and that I can cancel online before the next charge.`
+            : "I agree this care plan renews every month at the price shown until I cancel, and that I can cancel online before the next charge."}{" "}
           <Link href="/memberships/terms" className="text-sun hover:underline">
-            Membership terms
+            Care plan terms
           </Link>
         </span>
       </label>
@@ -669,11 +671,13 @@ export function MembershipForm({
   const [addressType, setAddressType] = useState("");
   const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
+  const [tierId, setTierId] = useState("");
   const screened = Boolean(reason && addressType);
   const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm(
     (raw) => validateMembership(raw, { tierIds: choices.map((tier) => tier.id), blocks }),
     submitMembership,
     () => {
+      setTierId("");
       setVeteran("");
       setDisability("");
       setReason("");
@@ -709,7 +713,7 @@ export function MembershipForm({
       {screened ? null : <p className="text-sm leading-6 text-muted">Complete the eligibility intake to open the calendar.</p>}
       <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-40"}>
       <Field label="Care plan" name="tierId" error={errors.tierId}>
-        <select {...inputProps("tierId", errors.tierId)} defaultValue="" required>
+        <select {...inputProps("tierId", errors.tierId)} defaultValue="" required onChange={(event) => setTierId(event.target.value)}>
           <option value="" disabled>
             Choose a care plan
           </option>
@@ -758,7 +762,7 @@ export function MembershipForm({
       <fieldset className="space-y-5">
         <legend className="step-label">Step 3 · Certification</legend>
         <EligibilityBox error={errors.eligibilityConfirmed} checked={attested} onChange={setAttested} />
-        <BillingConsent error={errors.billingConsent} />
+        <BillingConsent error={errors.billingConsent} plan={choices.find((tier) => tier.id === tierId)} />
       </fieldset>
       <FormFoot
         pending={pending}

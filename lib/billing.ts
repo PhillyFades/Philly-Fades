@@ -327,12 +327,12 @@ export async function portalForContact(email: string, phone: string) {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPhone = digits(phone);
   if (!normalizedEmail || normalizedPhone.length < 10) {
-    return { url: null, message: "Enter the email and phone on the membership." };
+    return { url: null, message: "Enter the email and phone on the care plan." };
   }
-  if (!supabase) return { url: null, message: "Card billing is not connected, so there is no paid membership to open." };
+  if (!supabase) return { url: null, message: "Card billing is not connected, so there is no paid care plan to open." };
   const { data } = await supabase.from("membership_signups").select("phone, stripe_customer_id, status").ilike("email", normalizedEmail).limit(10);
   const match = (data ?? []).find((row) => row.stripe_customer_id && digits(String(row.phone ?? "")) === normalizedPhone);
-  if (!match?.stripe_customer_id) return { url: null, message: "No paid membership matches that email and phone." };
+  if (!match?.stripe_customer_id) return { url: null, message: "No paid care plan matches that email and phone." };
   return portalForCustomer(String(match.stripe_customer_id), `${siteUrl()}/memberships/billing`);
 }
 
