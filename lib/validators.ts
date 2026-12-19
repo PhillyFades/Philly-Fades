@@ -247,8 +247,8 @@ export function validateBooking(
   rejectClosed(requestedDate, errors, "requestedDate", options?.blocks);
   const membershipPlanIds = new Set(options?.membershipIds ?? memberships.map((tier) => tier.id));
   if (membershipPlanIds.has(feePlan) && !bookingOnBehalf) {
-    if (!emailOk(clientEmail)) errors.clientEmail = "Add the member’s email so this visit stays on the membership.";
-    if (digits(clientPhone).length < 10) errors.clientPhone = "Add a phone number so the membership can be confirmed.";
+    if (!emailOk(clientEmail)) errors.clientEmail = "Add the member’s email so this visit stays on the care plan.";
+    if (digits(clientPhone).length < 10) errors.clientPhone = "Add a phone number so the care plan can be confirmed.";
     if (!checked(data.billingConsent)) errors.billingConsent = "Accept the monthly price and the cancellation terms.";
   }
   if (bookingOnBehalf) {
@@ -310,7 +310,7 @@ export function validateMembership(
   if (!emailOk(email)) errors.email = "Enter a valid email.";
   if (digits(phone).length < 10) errors.phone = "Enter a 10-digit phone number.";
   const allowedTiers = new Set(options?.tierIds ?? [...tierIds]);
-  if (!allowedTiers.has(tierId)) errors.tierId = "Choose a membership.";
+  if (!allowedTiers.has(tierId)) errors.tierId = "Choose a care plan.";
   dateOk(firstVisitDate, errors, "firstVisitDate", "first visit date");
   if (!timeOk(firstVisitTime)) errors.firstVisitTime = "Choose a time.";
   rejectClosed(firstVisitDate, errors, "firstVisitDate", options?.blocks);

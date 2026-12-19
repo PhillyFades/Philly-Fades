@@ -322,7 +322,7 @@ export async function submitMembership(raw: unknown): Promise<ActionResult> {
       ? { ...fallbackTier, cuts: fallbackTier.cuts }
       : null;
   if (!tier) {
-    return { ok: false, code: "validation", error: "Choose a membership.", fieldErrors: { tierId: "Choose a membership." } };
+    return { ok: false, code: "validation", error: "Choose a care plan.", fieldErrors: { tierId: "Choose a care plan." } };
   }
 
   const prepared = await prepareMembershipVisit({
