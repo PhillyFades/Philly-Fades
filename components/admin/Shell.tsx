@@ -20,7 +20,14 @@ const groups = [
       ["/bookings", "Home visits"],
       ["/clients", "Clients"],
       ["/memberships", "Care plans"],
+      ["/engage", "Engage"],
+    ],
+  },
+  {
+    label: "Events",
+    items: [
       ["/requests", "Requests"],
+      ["/staff", "Staff"],
     ],
   },
   {

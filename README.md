@@ -56,8 +56,13 @@ RLS is on for every table. The public key can read published content only and ca
 - `event_inquiries` — community, corporate, and private event requests.
 - `community_referrals` — program intake, including Sponsor a Cut, shelter, school, caregiver, and veteran requests.
 - `vendor_intakes` — foundations, agencies, and other institutional partners.
+- `staff`, `contacts`, `campaigns` — event staff with their skills, uploaded contacts with opt-outs, and sent promos. Apply `supabase/migrations/20261219010000_staff_and_engage.sql`.
 
 ## Admin
+
+**Events.** Staff (admin Events, Staff) lists each person's cell and skills: barber, cosmetology, nails, eyebrows, massage. When an event request comes in from the site or is entered for a broker, everyone taking gigs with a matching skill and automatic offers on gets a text with the date, area, guest count, skills and nail tech count, but not the client's name or contact. The needed skills come from the request's Services line. Offer to staff on a request page sends it by hand with any skills you pick. Nobody gets the same event twice.
+
+**Engage.** Admin People, Engage sends a promo by text (Twilio), email (the connected Google account) or both to every client and uploaded contact, once each, skipping opt-outs. Upload contacts takes an iPhone or Android .vcf export or a CSV with a header row. Texts end with "Reply STOP to opt out"; Twilio blocks numbers that replied STOP. Emails end with a reply-to-unsubscribe line; use Opt out on the page when someone asks. Personal Gmail sends about 500 emails a day.
 
 Mike can open the sign-in by going to `/admin/login` and bookmarking it. That address works from the keyboard. A 1.5 second press on the footer logo is only an extra way in, and it is not the protection. The protection is the admin list, the rate limit, and passkeys.
 

@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { eventKindIds } from "@/content/event-services";
+import { offerRequestToStaff } from "@/lib/staff";
 import { addressColumns, formatAddress } from "@/lib/address";
 import { findRequestKind } from "@/content/requests";
 import { findFeePlan, findMembership } from "@/content/pricing";
@@ -495,8 +498,18 @@ export async function submitEvent(raw: unknown): Promise<ActionResult> {
     eligibility_confirmed: false,
     status: "requested",
   };
-  const saved = await insertRow("event_inquiries", { ...eventRow, ...addressColumns(parsed.value) });
-  return saved.ok ? saved : insertRow("event_inquiries", eventRow);
+  const first = await insertRow("event_inquiries", { ...eventRow, ...addressColumns(parsed.value) });
+  const saved = first.ok ? first : await insertRow("event_inquiries", eventRow);
+  if (saved.ok && eventKindIds.has(kind.id)) after(() => autoOffer(saved.id));
+  return saved;
+}
+
+// Texts a new event to staff who turned on automatic offers. Never blocks or fails the form.
+async function autoOffer(id: string) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+  const result = await offerRequestToStaff(supabase, id, { auto: true }).catch((error) => ({ message: error instanceof Error ? error.message : String(error) }));
+  console.info("Auto staff offer", id, result.message);
 }
 
 export async function submitReferral(raw: unknown): Promise<ActionResult> {
