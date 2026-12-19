@@ -68,7 +68,7 @@ export async function loadDashboard(): Promise<{
   weekLabel: string;
   counts: { bookings: number; memberships: number; requests: number };
   missingIntake: number;
-  upcoming: { href: string; title: string; when: string; status: string }[];
+  upcoming: { href: string; title: string; when: string; status: string; address: string | null; phone: string | null }[];
   sample: boolean;
   warning: string | null;
 }> {
@@ -135,6 +135,7 @@ function missingIntake(rows: BookingRow[]) {
 
 function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
   const today = newYorkToday();
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const visits = bookings
     .filter((row) => !["cancelled", "completed"].includes(row.status))
     .map((row) => ({
@@ -143,6 +144,8 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
       when: row.scheduled_date || row.requested_date,
       time: row.scheduled_time || row.requested_time,
       status: row.status,
+      address: row.service_address as string | null,
+      phone: row.client_phone as string | null,
     }))
     .filter((row) => row.when >= today);
   const slots = requests.flatMap((row) =>
@@ -154,12 +157,21 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
         when: slot.slot_date,
         time: slot.start_time,
         status: row.status,
+        address: row.event_location as string | null,
+        phone: row.phone as string | null,
       })),
   );
   return [...visits, ...slots]
     .sort((a, b) => `${a.when}${a.time}`.localeCompare(`${b.when}${b.time}`))
     .slice(0, 8)
-    .map((row) => ({ href: row.href, title: row.title, when: formatWhen(row.when, row.time), status: row.status }));
+    .map((row) => ({
+      href: row.href,
+      title: row.title,
+      when: `${row.when === today ? "Today · " : row.when === tomorrow ? "Tomorrow · " : ""}${formatWhen(row.when, row.time)}`,
+      status: row.status,
+      address: row.address || null,
+      phone: row.phone || null,
+    }));
 }
 
 function matchesBooking(row: BookingRow, filters: { status?: string; from?: string; to?: string }) {

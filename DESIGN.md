@@ -150,6 +150,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 ### Admin (`components/admin/`)
 
 - **`AdminShell` (`Shell.tsx`):** the logo on top, then four groups. Schedule holds This week and Calendar. People holds Home visits, Clients, Care plans and Engage. Events holds Requests and Staff. Site holds Content, Prices and Account. The selected item has a white 10% fill and a yellow bar on its left edge.
+- **This week "Coming up":** each row has the name (links to the record), the date with "Today" or "Tomorrow" in front when it applies, the status chip, and gold links underneath for the address (opens Google Maps) and "Call <phone>". Those links are at least 36px tall for tapping on the road.
 - **Requests page:** three sections, each with a count. "Needs a reply" holds requested and reviewing, soonest date first. "Booked" holds confirmed and scheduled, soonest first. "Past and closed" holds declined, completed, cancelled and past-date requests, newest first. The grouping is in `lib/admin/request-groups.ts`.
 - **`PageHeading`, `StatusBadge`, `EmptyState`, `Warning`, `Notice`, `DataTable`** (`ui.tsx`).
 - **`RecordCard`, `RecordGrid`, `ReadOnlyField`, `AdminField`, `Badge`** (`fields.tsx`).

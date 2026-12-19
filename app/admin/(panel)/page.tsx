@@ -8,6 +8,7 @@ import { dismissPasskeyPrompt } from "@/lib/admin/auth-actions";
 import { PROMPT_COOKIE } from "@/lib/admin/cookies";
 import { loadDashboard } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { mapsUrl, telHref } from "@/lib/admin/clients";
 import { licenses } from "@/content/compliance";
 
 export default function DashboardPage() {
@@ -95,14 +96,28 @@ async function Dashboard() {
       {data.upcoming.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
           {data.upcoming.map((item) => (
-            <li key={`${item.href}-${item.when}`}>
-              <Link href={item.href} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/5">
-                <span>
+            <li key={`${item.href}-${item.when}`} className="px-4 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <Link href={item.href} className="min-w-0 hover:underline">
                   <span className="block font-medium text-white">{item.title}</span>
                   <span className="text-sm text-muted">{item.when}</span>
-                </span>
+                </Link>
                 <StatusBadge status={item.status} />
-              </Link>
+              </div>
+              {item.address || telHref(item.phone) ? (
+                <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                  {item.address ? (
+                    <a href={mapsUrl(item.address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">
+                      {item.address}
+                    </a>
+                  ) : null}
+                  {telHref(item.phone) ? (
+                    <a href={telHref(item.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                      Call {item.phone}
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
