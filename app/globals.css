@@ -54,6 +54,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps jumped-to fields and form results clear of the sticky header. */
+  scroll-padding-top: 7rem;
   color-scheme: dark;
 }
 

@@ -134,6 +134,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   - Step 2 stays disabled until Step 1 is complete.
   - The "Confirm Appointment" button is locked until the attestation box is checked.
   - The attestation box uses `.attest` (a sun-tinted outline).
+  - After sending, the page scrolls back up to the result at the top of the form. "Request received" is bold, then what happens next, then "Questions? Call or text" with the phone link. `html` has `scroll-padding-top: 7rem` so jumps land below the sticky header.
   - No county question. The street address is enough.
   - The street address field suggests addresses as you type (`components/AddressFields.tsx`). Picking one fills city, state and ZIP. The list sits in the page flow under the field, never floating over other fields.
 - **Event request form** (`RequestForm`, for Community or private event and Corporate/brand): an "Event services" box with Barber / Nails / Barber and nails pills, a "Full spa day" chair-massage checkbox (and massage table), barber cards with skill chips, start and end time, and a crowd-mix pill row when nails are picked. A gold-outlined estimate box shows the nail-tech count and the nails and massage prices, and says barber time is quoted. Prices, barbers and crowd guesses live in `content/event-services.ts`; the math is in `lib/event-pricing.ts`.
