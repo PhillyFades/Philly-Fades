@@ -118,7 +118,8 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 - **`PageHero`:** eyebrow, `type-h1` title, lead paragraph, `actions` and optional `media` (the van or a photo) on the right from `lg` up. `display` gives the home-page size.
 - **`Section` / `SectionHeader`:** the section wrapper and its eyebrow, `type-h2` title, intro and optional `action` on the right.
 - **`RuledList`:** the one list style for "a short list of things": ruled rows with a `type-h3` title and a sentence. `numbered` adds 01, 02; an `href` makes the row a link with an arrow.
-- **`Steps`:** numbered how-it-works panels, three or four across.
+- **`Steps`:** numbered how-it-works panels, three or four across. On phones the number sits beside the title to keep each panel short.
+- **`MembershipGrid`** (`components/Offers.tsx`): the care plan cards, three across from `md`. With `swipe` (home page) phones get one swipeable row with the next card peeking and a "Swipe to compare" line; the Care plans page keeps the full stack.
 - **`Faq`:** native `details`/`summary` rows with a gold plus. No script.
 - **`CtaBand`:** the closing panel at the end of every public page. The default offers "Book a visit" and the phone number; `partnership` offers "Partnership inquiry" and email.
 - **`Card`:** frosted `bg-card`, hairline border, and a gold border on hover (`.lift`). Motion is turned off for reduced-motion users.
