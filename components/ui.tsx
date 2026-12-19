@@ -215,12 +215,12 @@ export function Steps({ items }: { items: ReadonlyArray<{ title: string; body: R
   return (
     <ol className={cn("grid gap-4", items.length === 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3")}>
       {items.map((item, index) => (
-        <li key={item.title} className="panel rounded-2xl border border-white/10 p-6">
+        <li key={item.title} className="panel grid grid-cols-[auto_1fr] gap-x-4 rounded-2xl border border-white/10 p-5 md:block md:p-6">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gold/60 font-mono text-sm text-gold">
             {index + 1}
           </span>
-          <h3 className="type-h3 mt-5 text-white">{item.title}</h3>
-          <p className="mt-2 text-base leading-7 text-soft">{item.body}</p>
+          <h3 className="type-h3 self-center text-white md:mt-5">{item.title}</h3>
+          <p className="col-start-2 mt-2 text-base leading-7 text-soft">{item.body}</p>
         </li>
       ))}
     </ol>
