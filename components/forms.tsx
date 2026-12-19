@@ -65,12 +65,22 @@ function Notice({ result, errors }: { result: ActionResult | null; errors: Field
   if (!result) return null;
   if (result.ok) {
     return (
-      <p role="status" className="rounded-2xl border border-sun/40 bg-sun/10 px-4 py-3 text-sm leading-6 text-white">
-        Request received
-        {result.id !== "received" ? ` · reference ${result.id.slice(0, 8)}` : ""}.{" "}
-        {result.detail ?? "It is saved as a request with payment still pending. Mike confirms the time before anyone is charged."}
-        {result.checkoutUrl ? " Continue to checkout." : ""}
-      </p>
+      <div role="status" className="rounded-2xl border border-sun/40 bg-sun/10 px-4 py-3 text-sm leading-6 text-white">
+        <p className="font-semibold">
+          Request received{result.id !== "received" ? ` · reference ${result.id.slice(0, 8)}` : ""}.
+        </p>
+        <p className="mt-1">
+          {result.detail ?? "Mike calls or texts to confirm the time and the total. Nothing is charged before that."}
+          {result.checkoutUrl ? " Continue to checkout." : ""}
+        </p>
+        <p className="mt-1">
+          Questions? Call or text{" "}
+          <a href={site.phoneHref} className="text-sun underline underline-offset-2">
+            {site.phone}
+          </a>
+          .
+        </p>
+      </div>
     );
   }
   const problems = Object.entries(errors);
@@ -261,7 +271,8 @@ function useForm<T>(
     setPending(false);
     if (!next.ok && next.fieldErrors) setResult({ ...next, fieldErrors: showErrors(form, next.fieldErrors) });
     else setResult(next);
-    if (!next.ok && !next.fieldErrors) form.scrollIntoView({ block: "start" });
+    // The result shows at the top of the form, so bring it into view (phone users are at the submit button).
+    if (next.ok || !next.fieldErrors) form.scrollIntoView({ block: "start" });
     if (next.ok && next.checkoutUrl) {
       window.location.assign(next.checkoutUrl);
       return;

@@ -158,7 +158,7 @@ export async function submitBooking(raw: unknown): Promise<ActionResult> {
   let paymentMethod: "pending_card" | "invoice" | "voucher" | "membership" = parsed.value.paymentMethod;
   let status = paymentMethod === "pending_card" ? "pending_payment" : "requested";
   let membershipId: string | null = null;
-  let detail = "It is saved as a request with payment still pending. Mike confirms the time before anyone is charged.";
+  let detail = "Mike calls or texts to confirm the time and the total. Nothing is charged before that.";
   let prepared: Awaited<ReturnType<typeof prepareMembershipVisit>> | null = null;
 
   if (selfPayMembership && membershipPlan) {
