@@ -953,7 +953,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
           <input {...inputProps("contactName", errors.contactName)} autoComplete="name" required />
         </Field>
         <Field label="Organization" name="organization" error={errors.organization}>
-          <input {...inputProps("organization", errors.organization)} placeholder="Team, school, venue, or your name if this is private" required />
+          <input {...inputProps("organization", errors.organization)} placeholder="Team, school, venue, or your name if this is private" autoComplete="organization" required />
         </Field>
         <Field label="Email" name="email" error={errors.email}>
           <input {...inputProps("email", errors.email)} type="email" autoComplete="email" required />
@@ -971,7 +971,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
           </Field>
         )}
         <Field label={isEvent ? "Rough attendance" : "Estimated headcount"} name="guestCount" error={errors.guestCount}>
-          <input {...inputProps("guestCount", errors.guestCount)} type="number" min={1} max={500} onChange={(event) => setGuests(Number(event.target.value) || 0)} required />
+          <input {...inputProps("guestCount", errors.guestCount)} type="number" inputMode="numeric" min={1} max={500} onChange={(event) => setGuests(Number(event.target.value) || 0)} required />
         </Field>
       </div>
       {isEvent ? <EventServices key={addressReset} errors={errors} guests={guests} /> : null}

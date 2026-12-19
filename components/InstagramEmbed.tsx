@@ -61,6 +61,7 @@ export function InstagramEmbed({ url, caption }: { url: string; caption?: string
   const frame = useRef<HTMLIFrameElement>(null);
   const loaded = useRef(false);
   const [failed, setFailed] = useState(src == null);
+  const [ready, setReady] = useState(false);
   // The frame is created on the client only, so its load event can never fire before
   // the listener below exists.
   const mounted = useSyncExternalStore(
@@ -75,6 +76,7 @@ export function InstagramEmbed({ url, caption }: { url: string; caption?: string
     let timer = 0;
     const markLoaded = () => {
       loaded.current = true;
+      setReady(true);
       window.clearTimeout(timer);
     };
     node.addEventListener("load", markLoaded);
@@ -99,13 +101,15 @@ export function InstagramEmbed({ url, caption }: { url: string; caption?: string
 
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden bg-ink">
+      {/* The link card shows until the post loads, so a slow or blocked embed is never a blank box. */}
+      {ready ? null : <InstagramFallback url={url} caption={caption} />}
       {mounted ? (
         <iframe
           ref={frame}
           src={src}
           title={caption?.trim() || "Instagram post"}
           loading="lazy"
-          className="absolute inset-0 h-full w-full border-0 bg-ink"
+          className={`absolute inset-0 h-full w-full border-0 bg-ink ${ready ? "" : "pointer-events-none opacity-0"}`}
           referrerPolicy="strict-origin-when-cross-origin"
           allow="encrypted-media; picture-in-picture; web-share"
           onError={() => setFailed(true)}
