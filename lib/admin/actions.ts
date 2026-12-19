@@ -281,7 +281,7 @@ export async function makeEventPaymentLink(formData: FormData): Promise<AdminRes
   if (current.preview) return { ok: false, message: "Preview cannot open Stripe." };
   const { data: row, error } = await current.supabase!
     .from("event_inquiries")
-    .select("id, organization, contact_name, event_date, quote_cents, payment_link_id, paid_at")
+    .select("id, organization, contact_name, phone, event_date, quote_cents, payment_link_id, paid_at")
     .eq("id", id)
     .maybeSingle();
   if (error) return { ok: false, message: error.message.includes("payment_link") ? "Apply supabase/migrations/20261219000000_event_payment_links.sql first." : error.message };
@@ -300,9 +300,11 @@ export async function makeEventPaymentLink(formData: FormData): Promise<AdminRes
   if (!link) return { ok: false, message: "Stripe could not make a payment link. Check that Stripe is connected." };
   const stored = await updateRow(current.supabase!, "event_inquiries", row.id, { payment_link_id: link.id, payment_link_url: link.url, payment_link_cents: row.quote_cents });
   revalidatePath(`/admin/requests/${row.id}`);
+  const texted = checked(formData, "text_link")
+    && await sendSms(row.phone, `${site.name}: here is the ${formatDollars(row.quote_cents)} payment link for ${row.organization || "your event"} on ${row.event_date}: ${link.url} Questions: ${site.phone}. Reply STOP to opt out.`);
   return {
     ok: true,
-    message: `Copy the ${formatDollars(row.quote_cents)} payment link below and send it to the broker. It can be paid once${row.payment_link_id ? ", and the earlier link no longer works" : ""}.${stored.ok ? "" : " The link was not saved on the request, so copy it now."}`,
+    message: `${texted ? `Texted to ${row.phone}. You can also copy` : "Copy"} the ${formatDollars(row.quote_cents)} payment link below${texted ? "" : " and send it to the broker"}. It can be paid once${row.payment_link_id ? ", and the earlier link no longer works" : ""}.${stored.ok ? "" : " The link was not saved on the request, so copy it now."}`,
     link: link.url,
   };
 }

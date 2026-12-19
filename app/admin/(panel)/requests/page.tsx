@@ -29,10 +29,11 @@ async function Requests() {
               <StatusBadge status={row.status} />
             </div>
             <p className="mt-2 text-sm text-white">{row.package_name}</p>
+            {services(row.notes) ? <p className="mt-1 text-sm text-gold">{services(row.notes)}</p> : null}
             <p className="mt-1 line-clamp-2 text-sm text-muted">
               {row.slots?.length
                 ? row.slots.map((slot) => `${formatWhen(slot.slot_date, slot.start_time)}–${formatClock(slot.end_time)}`).join(", ")
-                : "No slots yet"}
+                : `${formatWhen(row.event_date)} · ${row.guest_count} guests · no slots yet`}
             </p>
             <p className="mt-1 text-sm text-white">
               {row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}
@@ -43,4 +44,9 @@ async function Requests() {
       </RecordGrid>
     </>
   );
+}
+
+// Event requests carry their services as the "Services:" line of the notes.
+function services(notes: string | null) {
+  return notes?.match(/^Services: (.+)$/m)?.[1] ?? "";
 }
