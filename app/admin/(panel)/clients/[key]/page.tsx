@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { InviteClientDrawer } from "@/components/admin/NewRecords";
+import { AdminForm } from "@/components/admin/Form";
+import { deleteClient } from "@/lib/admin/actions";
 import { StatusBadge } from "@/components/admin/ui";
 import { VisitCard } from "@/components/admin/VisitCard";
 import { ClientBilling } from "@/components/admin/Billing";
@@ -180,6 +182,22 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
           </ul>
         </section>
       ) : null}
+
+      <section className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <p className="mr-auto max-w-xl text-sm leading-5 text-muted">
+          Deleting removes this client&apos;s {visits.length} visit{visits.length === 1 ? "" : "s"} and {plans.length} care plan{plans.length === 1 ? "" : "s"}
+          {account ? ", and their sign-in account" : ""}. Clients with a charged visit or live Stripe billing cannot be deleted.
+        </p>
+        <AdminForm
+          action={deleteClient}
+          confirmText={`Delete ${name} and all of their visits and care plans for good? This cannot be undone.`}
+          submitLabel="Delete client"
+          tone="danger"
+          compact
+        >
+          <input type="hidden" name="key" value={key} />
+        </AdminForm>
+      </section>
     </>
   );
 }

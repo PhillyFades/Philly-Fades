@@ -6,7 +6,7 @@ import { EditDrawer } from "@/components/admin/drawer";
 import { AdminField, AdminFields } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
-import { saveBooking } from "@/lib/admin/actions";
+import { deleteBooking, saveBooking } from "@/lib/admin/actions";
 import { statusLabel } from "@/components/admin/design";
 import { formatStamp } from "@/lib/admin/dates";
 import { loadBooking, loadMembership, type BookingRow } from "@/lib/admin/data";
@@ -166,6 +166,21 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       <DispatchLog row={row} />
+
+      <section className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <p className="mr-auto max-w-xl text-sm leading-5 text-muted">
+          Delete is for test, duplicate or spam visits. A real visit that is not happening should be cancelled, so it stays in the client&apos;s history.
+        </p>
+        <AdminForm
+          action={deleteBooking}
+          confirmText={`Delete this visit for ${row.client_name} for good? This cannot be undone.`}
+          submitLabel="Delete visit"
+          tone="danger"
+          compact
+        >
+          <input type="hidden" name="id" value={row.id} />
+        </AdminForm>
+      </section>
     </>
   );
 }

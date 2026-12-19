@@ -10,6 +10,8 @@ import { findMembership, formatDollars } from "@/content/pricing";
 import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
+import { deleteBlocker } from "@/lib/admin/clients";
+import { loadClient } from "@/lib/admin/data";
 import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 import { addressColumns, formatAddress } from "@/lib/address";
 import { digits, emailOk, readAddress } from "@/lib/validators";
@@ -19,7 +21,7 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { addressTypes, demographicForReason, dispatchRecord, qualifyingReasons, type AddressType, type QualifyingReason } from "@/content/compliance";
 import { insertRow, saveGoogleEvent, updateRow } from "@/lib/connect";
 import { sendSms } from "@/lib/sms";
-import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
+import { googleAdminNote, noticeFromBooking, removeCalendarEvent, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
 import {
@@ -101,6 +103,60 @@ export async function saveBooking(formData: FormData): Promise<AdminResult> {
   revalidatePath("/admin/calendar");
   revalidatePath("/admin/memberships");
   return { ok: true, message: `Saved${note}` };
+}
+
+// Delete is for test, duplicate or spam records. Real visits should be cancelled so the history stays.
+export async function deleteBooking(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  if (current.preview) return { ok: false, message: "Preview does not delete visits." };
+  const { data: row, error } = await current.supabase!.from("bookings").select("id, payment_status, google_event_id").eq("id", id).maybeSingle();
+  if (error) return { ok: false, message: error.message };
+  if (!row) return { ok: false, message: "That visit is not on file." };
+  const blocked = deleteBlocker([row], []);
+  if (blocked) return { ok: false, message: blocked };
+  const removed = await removeCalendarEvent(row.google_event_id);
+  const { error: deleteError } = await current.supabase!.from("bookings").delete().eq("id", id);
+  if (deleteError) return { ok: false, message: deleteError.message };
+  revalidatePath("/admin", "layout");
+  return {
+    ok: true,
+    message: removed ? "Visit deleted." : "Visit deleted. Google Calendar did not answer, so remove it there by hand.",
+    href: adminPath("/bookings"),
+  };
+}
+
+export async function deleteClient(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const key = text(formData, "key", 400);
+  if (current.preview) return { ok: false, message: "Preview does not delete clients." };
+  const record = await loadClient(key);
+  if (!record) return { ok: false, message: "That client is not on file." };
+  const blocked = deleteBlocker(record.visits, record.plans);
+  if (blocked) return { ok: false, message: blocked };
+  const calendar = await Promise.all(record.visits.map((row) => removeCalendarEvent(row.google_event_id)));
+  const visitIds = record.visits.map((row) => row.id);
+  const planIds = record.plans.map((row) => row.id);
+  if (visitIds.length) {
+    const { error } = await current.supabase!.from("bookings").delete().in("id", visitIds);
+    if (error) return { ok: false, message: error.message };
+  }
+  if (planIds.length) {
+    const { error } = await current.supabase!.from("membership_signups").delete().in("id", planIds);
+    if (error) return { ok: false, message: `Visits deleted, but the care plan was not: ${error.message}` };
+  }
+  let login = "";
+  if (record.account) {
+    const service = getSupabaseAdmin();
+    const { error } = service ? await service.auth.admin.deleteUser(record.account.id) : { error: { message: "no service key" } };
+    login = error ? " Their sign-in account was not removed; try again." : " Their sign-in account was removed too.";
+  }
+  revalidatePath("/admin", "layout");
+  return {
+    ok: true,
+    message: `Client deleted: ${visitIds.length} visit${visitIds.length === 1 ? "" : "s"}, ${planIds.length} care plan${planIds.length === 1 ? "" : "s"}.${login}${calendar.every(Boolean) ? "" : " Some visits may still be on Google Calendar."}`,
+    href: adminPath("/clients"),
+  };
 }
 
 export async function openMemberBilling(formData: FormData): Promise<AdminResult> {
