@@ -6,6 +6,8 @@ import { newYorkToday } from "@/lib/admin/dates";
 import { loadBookings, loadMemberships } from "@/lib/admin/data";
 import { getPublicCatalog } from "@/lib/cms";
 import { adminPath } from "@/lib/admin/path";
+import { telHref } from "@/lib/admin/clients";
+import { formatDollars } from "@/content/pricing";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipsPage() {
@@ -31,13 +33,30 @@ async function Memberships() {
       time: moment.start,
     };
   });
+  // Active plans first, then ones waiting on payment, paused and cancelled; by name within each.
+  const order = (status: string) => ({ active: 0, paused: 2, cancelled: 3 })[status] ?? 1;
+  const sorted = [...rows].sort((a, b) => order(a.status) - order(b.status) || a.full_name.localeCompare(b.full_name));
+  const count = (rank: number) => rows.filter((row) => order(row.status) === rank).length;
+  const active = rows.filter((row) => row.status === "active");
+  const monthly = active.reduce((sum, row) => sum + row.price_cents, 0);
   return (
     <>
       <PageHeading title="Care plans" lede="Open a name to see the plan and the visits left, including cuts carried over." action={<NewMembershipDrawer plans={catalog.plans} />} />
       <Warning message={warning} />
-      {rows.length ? null : <EmptyState>No care plans yet.</EmptyState>}
+      {rows.length ? (
+        <p className="mb-4 text-sm text-muted">
+          <span className="text-white">
+            {active.length} active · {formatDollars(monthly)} a month
+          </span>
+          {count(1) ? ` · ${count(1)} waiting on the first payment` : ""}
+          {count(2) ? ` · ${count(2)} paused` : ""}
+          {count(3) ? ` · ${count(3)} cancelled` : ""}
+        </p>
+      ) : (
+        <EmptyState>No care plans yet.</EmptyState>
+      )}
       <RecordGrid>
-        {rows.map((row) => {
+        {sorted.map((row) => {
           const linked = visitsForMember(row, stamps);
           const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
           return (
@@ -50,7 +69,11 @@ async function Memberships() {
               {row.tier_name} · ${Math.round(row.price_cents / 100)}/mo
             </p>
             <p className="mt-1 text-sm text-muted">{usageSentence(used, allowed, today)}</p>
-            <p className="mt-1 text-sm text-muted">{row.service_county}</p>
+            {telHref(row.phone) ? (
+              <a href={telHref(row.phone)!} className="mt-1 inline-flex min-h-9 items-center text-sm text-gold hover:underline">
+                Call {row.phone}
+              </a>
+            ) : null}
           </RecordCard>
           );
         })}
