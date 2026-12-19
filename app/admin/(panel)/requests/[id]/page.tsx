@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
-import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, RecordCard } from "@/components/admin/fields";
+import { AdminCheck, AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, RecordCard } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { addSlot, deleteSlot, makeEventPaymentLink, saveRequest } from "@/lib/admin/actions";
 import { loadRequest } from "@/lib/admin/data";
@@ -65,6 +65,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                       : "Set the quote with Edit first."}
                     {row.payment_link_url ? " Making a new link switches off the old one." : ""}
                   </p>
+                  {row.phone ? <AdminCheck name="text_link" label={`Text the link to ${row.phone}`} defaultChecked /> : null}
                   {row.payment_link_url ? (
                     <label className="block text-xs text-muted">
                       Current link
