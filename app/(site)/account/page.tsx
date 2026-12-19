@@ -7,6 +7,8 @@ import { formatDollars } from "@/content/pricing";
 import { signOutClient } from "@/lib/account-actions";
 import { accountAddress, accountFromUser, exactly } from "@/lib/accounts";
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { splitVisits, visitStatusLabel } from "@/lib/account-visits";
+import { site } from "@/content/site";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PlanButton } from "./forms";
@@ -32,15 +34,16 @@ async function AccountPageBody() {
         service.from("membership_signups").select("id,tier_name,price_cents,status,stripe_customer_id").ilike("email", exactly(user.email)).neq("status", "cancelled").then((r) => (r.data ?? []) as Plan[]),
       ])
     : [[], []];
-  const today = newYorkToday();
   const dateOf = (row: Visit) => row.scheduled_date || row.requested_date;
-  const upcoming = visits
-    .filter((row) => row.status !== "cancelled" && row.status !== "completed" && dateOf(row) >= today)
-    .sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
+  const { upcoming, recent } = splitVisits(visits, newYorkToday());
   return (
     <>
       <PageHero eyebrow="Your account" title={`Hi, ${account.name.split(" ")[0] || "there"}.`}>
-        Your home visits and care plan in one place. To book or change a visit, call or text Mike.
+        Your home visits and care plan in one place. To book or change a visit, call or text Mike at{" "}
+        <a href={site.phoneHref} className="text-sun hover:underline">
+          {site.phone}
+        </a>
+        .
       </PageHero>
       <section className="pb-16">
         <Container className="grid max-w-4xl gap-4 md:grid-cols-2">
@@ -51,13 +54,24 @@ async function AccountPageBody() {
                 {upcoming.map((row) => (
                   <li key={row.id}>
                     <span className="block text-white">{formatWhen(dateOf(row), row.scheduled_time || row.requested_time)}</span>
-                    <span className="text-sm">{row.status === "scheduled" || row.status === "confirmed" ? "Confirmed" : "Waiting on Mike to confirm"}</span>
+                    <span className="block text-sm">{visitStatusLabel(row.status)}</span>
+                    <span className="block text-sm">{row.service_address}</span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-4 text-soft">No visits on the calendar yet.</p>
             )}
+            {recent.length ? (
+              <>
+                <h3 className="mt-6 text-sm font-semibold text-white">Recent visits</h3>
+                <ul className="mt-2 space-y-1 text-sm text-soft">
+                  {recent.map((row) => (
+                    <li key={row.id}>{formatWhen(dateOf(row), row.scheduled_time || row.requested_time)}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             <Link href="/book" className="mt-6 inline-flex text-sun hover:underline">Request a home visit</Link>
           </Card>
           <Card>
@@ -69,7 +83,7 @@ async function AccountPageBody() {
                   <div key={plan.id} className="mt-4 space-y-4 text-soft">
                     <p>
                       <span className="block text-white">{plan.tier_name} · {formatDollars(plan.price_cents)}/mo</span>
-                      <span className="text-sm">{pending ? "Waiting on the first payment" : plan.status === "active" ? "Active" : plan.status}</span>
+                      <span className="text-sm">{pending ? "Waiting on the first payment" : plan.status === "paused" ? "Paused" : "Active"}</span>
                     </p>
                     {pending || plan.stripe_customer_id ? <PlanButton id={plan.id} pay={pending} /> : null}
                   </div>
