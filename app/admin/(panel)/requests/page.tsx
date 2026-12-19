@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { NewEventDrawer } from "@/components/admin/NewRecords";
-import { formatClock, formatWhen } from "@/lib/admin/dates";
+import { formatClock, formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadRequests } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { groupRequests, requestGroups } from "@/lib/admin/request-groups";
 
 export default function RequestsPage() {
   return (
@@ -16,13 +17,22 @@ export default function RequestsPage() {
 
 async function Requests() {
   const { rows, warning } = await loadRequests();
+  const groups = groupRequests(rows, newYorkToday());
   return (
     <>
-      <PageHeading title="Requests" lede="Open a name to set the slots, the quote and the payment link." action={<NewEventDrawer />} />
+      <PageHeading title="Requests" lede="New requests first, soonest date at the top. Open a name to set the slots, the quote and the payment link." action={<NewEventDrawer />} />
       <Warning message={warning} />
       {rows.length ? null : <EmptyState>No event or program requests yet.</EmptyState>}
-      <RecordGrid>
-        {rows.map((row) => (
+      {rows.length
+        ? requestGroups.map((group) =>
+            groups[group.id].length || group.empty ? (
+              <section key={group.id} className="mb-8">
+                <h2 className="mb-3 font-display text-2xl leading-none">
+                  {group.title} <span className="font-sans text-base text-muted">{groups[group.id].length}</span>
+                </h2>
+                {groups[group.id].length ? null : <p className="text-sm text-muted">{group.empty}</p>}
+                <RecordGrid>
+                  {groups[group.id].map((row) => (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
               <RecordName href={adminPath(`/requests/${row.id}`)}>{row.organization || row.contact_name}</RecordName>
@@ -40,8 +50,12 @@ async function Requests() {
               {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
             </p>
           </RecordCard>
-        ))}
-      </RecordGrid>
+                  ))}
+                </RecordGrid>
+              </section>
+            ) : null,
+          )
+        : null}
     </>
   );
 }

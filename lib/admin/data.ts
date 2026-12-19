@@ -212,9 +212,15 @@ export async function loadRequests(): Promise<Loaded<RequestRow[]>> {
   };
 }
 
-export async function loadRequest(id: string) {
-  const { rows } = await loadRequests();
-  return rows.find((row) => row.id === id) ?? null;
+export async function loadRequest(id: string): Promise<RequestRow | null> {
+  const session = await db();
+  if (session.preview) return sampleRequests().find((row) => row.id === id) ?? null;
+  const [request, slots] = await Promise.all([
+    session.supabase!.from("event_inquiries").select("*").eq("id", id).maybeSingle(),
+    session.supabase!.from("request_slots").select("*").eq("inquiry_id", id).order("slot_date"),
+  ]);
+  if (!request.data) return null;
+  return attachSlots([request.data as RequestRow], (slots.data ?? []) as SlotRecord[])[0];
 }
 
 export async function loadCalendar() {
