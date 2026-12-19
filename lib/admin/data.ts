@@ -206,9 +206,11 @@ export async function loadMemberships(): Promise<Loaded<MembershipRow[]>> {
   return { rows: (result.data ?? []) as MembershipRow[], warning: warn(result.error) };
 }
 
-export async function loadMembership(id: string) {
-  const { rows } = await loadMemberships();
-  return rows.find((row) => row.id === id) ?? null;
+export async function loadMembership(id: string): Promise<MembershipRow | null> {
+  const session = await db();
+  if (session.preview) return sampleMemberships().find((row) => row.id === id) ?? null;
+  const result = await session.supabase!.from("membership_signups").select("*").eq("id", id).maybeSingle();
+  return (result.data as MembershipRow | null) ?? null;
 }
 
 export async function loadRequests(): Promise<Loaded<RequestRow[]>> {
