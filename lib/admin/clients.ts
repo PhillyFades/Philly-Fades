@@ -82,3 +82,19 @@ export function telHref(phone: string | null | undefined) {
   if (d.length === 11 && d.startsWith("1")) return `tel:+${d}`;
   return null;
 }
+
+const keptPayments = new Set(["paid", "partially_refunded", "refunded"]);
+
+/** Why these records cannot be deleted, or "" when they can. Payment history and live Stripe billing must not vanish. */
+export function deleteBlocker(
+  visits: Pick<BookingRow, "payment_status">[],
+  plans: Pick<MembershipRow, "status" | "stripe_subscription_id">[],
+) {
+  if (visits.some((row) => keptPayments.has(String(row.payment_status ?? "")))) {
+    return "A visit here was charged, so it stays on file for the payment records. Cancel it instead.";
+  }
+  if (plans.some((row) => row.stripe_subscription_id && row.status !== "cancelled")) {
+    return "A care plan here still bills through Stripe. Cancel it in Stripe billing first, then delete.";
+  }
+  return "";
+}

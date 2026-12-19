@@ -451,6 +451,25 @@ export async function syncVisit(
 }
 
 
+/** Takes a visit off the desk Google Calendar without texting or emailing anyone. True when it is gone or was never there. */
+export async function removeCalendarEvent(eventId: string | null | undefined, deps: SyncDeps = {}) {
+  if (!eventId) return true;
+  const account = await loadGoogleAccount(deps);
+  if (!account) return true;
+  const fetchImpl = deps.fetchImpl || fetch;
+  try {
+    const token = await accessToken(account, fetchImpl, !deps.fetchImpl);
+    const response = await fetchImpl(
+      `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(account.calendarId)}/events/${encodeURIComponent(eventId)}`,
+      { method: "DELETE", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) },
+    );
+    return response.ok || response.status === 404 || response.status === 410;
+  } catch (error) {
+    console.error("Google event removal failed", error instanceof Error ? error.message : error);
+    return false;
+  }
+}
+
 /** A plain email to one client through the desk Gmail. False when Google is not connected. */
 export async function sendClientEmail(to: string, subjectLine: string, body: string) {
   const account = await loadGoogleAccount({});
