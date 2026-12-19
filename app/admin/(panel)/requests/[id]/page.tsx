@@ -5,8 +5,9 @@ import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { AdminCheck, AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, RecordCard } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
-import { addSlot, deleteSlot, makeEventPaymentLink, saveRequest } from "@/lib/admin/actions";
-import { loadRequest } from "@/lib/admin/data";
+import { addSlot, deleteSlot, makeEventPaymentLink, offerToStaff, saveRequest } from "@/lib/admin/actions";
+import { loadRequest, loadStaff } from "@/lib/admin/data";
+import { matchStaff, nailTechsFromNotes, skillsForNotes, staffSkills } from "@/lib/staff";
 import { adminPath } from "@/lib/admin/path";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
@@ -21,8 +22,12 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const row = await loadRequest(id);
+  const [row, staff] = await Promise.all([loadRequest(id), loadStaff()]);
   if (!row) notFound();
+  const needed = skillsForNotes(row.notes);
+  const offered = staff.rows.filter((person) => row.offered_staff?.includes(person.id));
+  const matching = matchStaff(staff.rows, needed, row.offered_staff ?? []);
+  const techs = nailTechsFromNotes(row.notes);
   return (
     <>
       <Link href={adminPath("/requests")} className="text-xs text-sun hover:underline">
@@ -112,6 +117,34 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Notes" value={row.notes} wide />
         <ReadOnlyField label="Admin notes" value={row.admin_notes} wide />
       </ReadOnlyGrid>
+      <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-xl leading-none">Staff</h2>
+        <EditDrawer title="Offer to staff" trigger="Offer to staff">
+          <AdminForm action={offerToStaff} submitLabel="Text the offer">
+            <input type="hidden" name="id" value={row.id} />
+            <p className="text-sm leading-5 text-muted">
+              Texts the date, area, guest count and skills needed to everyone taking gigs with a checked skill. It leaves out the client&apos;s name and contact. Staff already offered this event are skipped.
+            </p>
+            <fieldset>
+              <legend className="mb-2 text-xs text-muted">Skills needed</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {staffSkills.map((skill) => (
+                  <label key={skill.id} className="inline-flex items-center gap-2 text-sm text-white">
+                    <input type="checkbox" name="skills" value={skill.id} defaultChecked={needed.includes(skill.id)} />
+                    {skill.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </AdminForm>
+        </EditDrawer>
+      </div>
+      <p className="text-sm text-soft">
+        Needs {needed.map((skill) => staffSkills.find((item) => item.id === skill)?.label ?? skill).join(", ")}
+        {techs ? `, ${techs} nail tech${techs > 1 ? "s" : ""}` : ""}.{" "}
+        {offered.length ? `Offered to ${offered.map((person) => person.name).join(", ")}. ` : "Not offered to staff yet. "}
+        {matching.length ? `Can still offer to ${matching.map((person) => person.name).join(", ")}.` : offered.length ? "" : "No staff with these skills yet."}
+      </p>
       <h2 className="mb-2 mt-6 font-display text-xl leading-none">4-hour slots</h2>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {(row.slots ?? []).length ? (

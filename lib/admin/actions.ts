@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { eligibilityAttestation, site, siteUrl } from "@/content/site";
 import { createEventPaymentLink, portalForCustomer, startMembershipCheckout, stripeClient } from "@/lib/billing";
 import { eventServiceLines } from "@/lib/event-pricing";
@@ -18,8 +19,11 @@ import { exactly, sendAccountLink } from "@/lib/accounts";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { addressTypes, demographicForReason, dispatchRecord, qualifyingReasons, type AddressType, type QualifyingReason } from "@/content/compliance";
 import { insertRow, saveGoogleEvent, updateRow } from "@/lib/connect";
-import { sendSms } from "@/lib/sms";
-import { googleAdminNote, noticeFromBooking, syncVisit } from "@/lib/google";
+import { sendSms, toE164 } from "@/lib/sms";
+import { offerRequestToStaff, staffSkills } from "@/lib/staff";
+import { contactKeys, parseContacts, promoEmail, promoSms } from "@/lib/contacts";
+import { loadEngage } from "@/lib/admin/data";
+import { googleAdminNote, noticeFromBooking, sendClientEmail, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
 import {
@@ -270,6 +274,8 @@ export async function createEventRequest(formData: FormData): Promise<AdminResul
     status: quoteCents ? "confirmed" : "reviewing",
   });
   if (!saved.ok) return { ok: false, message: saved.error };
+  const supabase = current.supabase!;
+  after(() => offerRequestToStaff(supabase, saved.id, { auto: true }).then((result) => console.info("Auto staff offer", saved.id, result.message)));
   revalidatePath("/admin/requests");
   revalidatePath("/admin/calendar");
   return { ok: true, message: "Event saved.", href: adminPath(`/requests/${saved.id}`) };
@@ -952,4 +958,124 @@ export async function signOut() {
   const current = await requireAdmin();
   if (!current.preview && current.supabase) await current.supabase.auth.signOut();
   redirect(adminPath("/login"));
+}
+
+const skillIds = new Set<string>(staffSkills.map((skill) => skill.id));
+
+function skillsFrom(formData: FormData) {
+  return formData.getAll("skills").map(String).filter((skill) => skillIds.has(skill));
+}
+
+export async function saveStaff(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  const name = text(formData, "name", 120);
+  const phone = text(formData, "phone", 40);
+  const email = text(formData, "email", 160);
+  const skills = skillsFrom(formData);
+  if (name.length < 2) return { ok: false, message: "Add their name." };
+  if (!toE164(phone)) return { ok: false, message: "Add a 10-digit cell number. Event offers go out by text." };
+  if (email && !emailOk(email)) return { ok: false, message: "Check the email, or leave it blank." };
+  if (!skills.length) return { ok: false, message: "Choose at least one skill." };
+  if (current.preview) return { ok: true, message: "Preview does not save staff." };
+  const row = { name, phone, email: email || null, skills, auto_offers: checked(formData, "auto_offers"), active: checked(formData, "active"), notes: text(formData, "notes", 1000) || null };
+  const saved = id ? await updateRow(current.supabase!, "staff", id, row) : await insertRow(current.supabase!, "staff", row);
+  if (!saved.ok) return { ok: false, message: saved.error.includes("staff") ? "Apply supabase/migrations/20261219010000_staff_and_engage.sql first." : saved.error };
+  revalidatePath("/admin/staff");
+  return { ok: true, message: "Saved" };
+}
+
+export async function deleteStaff(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  if (current.preview) return { ok: true, message: "Removed" };
+  const { error } = await current.supabase!.from("staff").delete().eq("id", text(formData, "id", 80));
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin/staff");
+  return { ok: true, message: "Removed" };
+}
+
+export async function offerToStaff(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  const skills = skillsFrom(formData);
+  if (!skills.length) return { ok: false, message: "Choose at least one skill." };
+  if (current.preview) return { ok: false, message: "Preview does not send texts." };
+  const result = await offerRequestToStaff(current.supabase!, id, { skills });
+  revalidatePath(`/admin/requests/${id}`);
+  return { ok: result.ok && result.sent.length > 0, message: result.message };
+}
+
+export async function importContacts(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const file = formData.get("file");
+  const upload = file instanceof File && file.size ? file : null;
+  if (upload && upload.size > 5_000_000) return { ok: false, message: "That file is over 5 MB. Export fewer contacts at a time." };
+  const parsed = parseContacts([upload ? await upload.text() : "", text(formData, "pasted", 500_000)].join("\n"));
+  if (!parsed.length) return { ok: false, message: "No contacts with a phone or email found. Use a .vcf or a .csv with a header row." };
+  if (current.preview) return { ok: true, message: `Preview read ${parsed.length} contacts and did not save them.` };
+  const existing = await current.supabase!.from("contacts").select("phone, email").limit(20000);
+  if (existing.error) return { ok: false, message: "Apply supabase/migrations/20261219010000_staff_and_engage.sql first." };
+  const known = new Set((existing.data ?? []).flatMap(contactKeys));
+  const fresh = parsed.filter((row) => !contactKeys(row).some((key) => known.has(key)));
+  for (let i = 0; i < fresh.length; i += 500) {
+    const { error } = await current.supabase!.from("contacts").insert(fresh.slice(i, i + 500));
+    if (error) return { ok: false, message: `Saved ${i} contacts, then: ${error.message}` };
+  }
+  revalidatePath("/admin/engage");
+  return { ok: true, message: `Added ${fresh.length} contacts${parsed.length > fresh.length ? `. ${parsed.length - fresh.length} were already on file` : ""}.` };
+}
+
+export async function optOutContact(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const value = text(formData, "contact", 160);
+  const phone = toE164(value) ?? "";
+  const email = emailOk(value) ? value.toLowerCase() : "";
+  if (!phone && !email) return { ok: false, message: "Enter their cell number or email." };
+  if (current.preview) return { ok: true, message: "Opted out" };
+  const match = current.supabase!.from("contacts").update({ opted_out: true });
+  const { data, error } = await (phone ? match.eq("phone", phone) : match.eq("email", email)).select("id");
+  if (error) return { ok: false, message: error.message };
+  if (!data?.length) {
+    const saved = await insertRow(current.supabase!, "contacts", { name: "", phone, email, opted_out: true });
+    if (!saved.ok) return { ok: false, message: saved.error };
+  }
+  revalidatePath("/admin/engage");
+  return { ok: true, message: `${value} will not get promos.` };
+}
+
+export async function sendCampaign(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const channel = text(formData, "channel", 10);
+  const subject = text(formData, "subject", 150);
+  const message = text(formData, "message", 2000);
+  const testTo = text(formData, "test_to", 160);
+  const sms = channel === "sms" || channel === "both";
+  const email = channel === "email" || channel === "both";
+  if (!sms && !email) return { ok: false, message: "Choose text, email or both." };
+  if (message.length < 5) return { ok: false, message: "Write the message." };
+  if (sms && message.length > 300) return { ok: false, message: "Keep texts under 300 characters so they arrive in one piece. Send long newsletters by email only." };
+  if (email && subject.length < 3) return { ok: false, message: "Add an email subject." };
+  if (current.preview) return { ok: false, message: "Preview does not send." };
+  if (testTo) {
+    const sent = emailOk(testTo) ? email && (await sendClientEmail(testTo, subject, promoEmail(message))) : sms && (await sendSms(testTo, promoSms(message)));
+    return sent ? { ok: true, message: `Test sent to ${testTo}.` } : { ok: false, message: "The test did not send. Use a phone for texts or an email for emails, and check that Twilio or Google is connected." };
+  }
+  const people = await loadEngage();
+  const jobs = [
+    ...(sms ? people.texts.map((row) => () => sendSms(row.phone, promoSms(message))) : []),
+    ...(email ? people.emails.map((row) => () => sendClientEmail(row.email, subject, promoEmail(message))) : []),
+  ];
+  let sent = 0;
+  // Ten at a time keeps Twilio and Gmail from rate limiting the send.
+  for (let i = 0; i < jobs.length; i += 10) {
+    const results = await Promise.all(jobs.slice(i, i + 10).map((job) => job()));
+    sent += results.filter(Boolean).length;
+  }
+  const logged = await insertRow(current.supabase!, "campaigns", { channel, subject: email ? subject : null, body: message, sent_count: sent, failed_count: jobs.length - sent });
+  if (!logged.ok) console.error("campaign log", logged.error);
+  revalidatePath("/admin/engage");
+  return {
+    ok: sent > 0,
+    message: `Sent ${sent} of ${jobs.length}.${sent < jobs.length ? " The rest failed. Check that Twilio and Google are connected." : ""}`,
+  };
 }
