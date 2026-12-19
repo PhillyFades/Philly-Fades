@@ -1,0 +1,93 @@
+import { Suspense } from "react";
+import { AdminForm } from "@/components/admin/Form";
+import { EditDrawer } from "@/components/admin/drawer";
+import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
+import { EmptyState, Warning } from "@/components/admin/ui";
+import { deleteStaff, saveStaff } from "@/lib/admin/actions";
+import { loadStaff } from "@/lib/admin/data";
+import { skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
+
+export default function StaffPage() {
+  return (
+    <Suspense fallback={<p className="text-muted">Loading staff…</p>}>
+      <Staff />
+    </Suspense>
+  );
+}
+
+function StaffForm({ row }: { row?: StaffRow }) {
+  return (
+    <AdminForm action={saveStaff}>
+      {row ? <input type="hidden" name="id" value={row.id} /> : null}
+      <AdminFields>
+        <AdminField label="Name" name="name" defaultValue={row?.name} required span={3} />
+        <AdminField label="Cell" name="phone" type="tel" inputMode="tel" defaultValue={row?.phone} required />
+        <AdminField label="Email (optional)" name="email" type="email" inputMode="email" defaultValue={row?.email} span={2} />
+      </AdminFields>
+      <fieldset>
+        <legend className="mb-2 text-xs text-muted">Skills</legend>
+        <AdminCheckRow>
+          {staffSkills.map((skill) => (
+            <label key={skill.id} className="inline-flex items-center gap-2 text-sm text-white">
+              <input type="checkbox" name="skills" value={skill.id} defaultChecked={row?.skills.includes(skill.id)} />
+              {skill.label}
+            </label>
+          ))}
+        </AdminCheckRow>
+      </fieldset>
+      <div className="space-y-2">
+        <AdminCheck name="auto_offers" label="Text them new event requests that match their skills" defaultChecked={row?.auto_offers ?? true} />
+        <AdminCheck name="active" label="Taking gigs" defaultChecked={row?.active ?? true} />
+      </div>
+      <AdminField label="Notes" name="notes" defaultValue={row?.notes} rows={2} />
+    </AdminForm>
+  );
+}
+
+async function Staff() {
+  const { rows, warning } = await loadStaff();
+  return (
+    <>
+      <PageHeading
+        title="Staff"
+        lede="Barbers, nail techs and other pros you send to events. When an event request comes in, everyone taking gigs with a matching skill and automatic offers on gets a text. You can also offer any request from its page."
+        action={
+          <EditDrawer title="Add staff" trigger="+ Staff" tone="primary">
+            <StaffForm />
+          </EditDrawer>
+        }
+      />
+      <Warning message={warning} />
+      {rows.length ? null : <EmptyState>No staff yet. Add the people you send to events, with their skills.</EmptyState>}
+      <RecordGrid>
+        {rows.map((row) => (
+          <RecordCard key={row.id}>
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-display text-2xl leading-none tracking-tight text-white">{row.name}</p>
+              <div className="flex items-center gap-2">
+                <EditDrawer title={`Edit ${row.name}`}>
+                  <StaffForm row={row} />
+                  <div className="mt-6 border-t border-line pt-4">
+                    <AdminForm action={deleteStaff} confirmText={`Remove ${row.name}?`} submitLabel="Remove" tone="danger" compact>
+                      <input type="hidden" name="id" value={row.id} />
+                    </AdminForm>
+                  </div>
+                </EditDrawer>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {row.skills.map((skill) => (
+                <Badge key={skill}>{skillLabel(skill)}</Badge>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-soft">{row.phone}{row.email ? ` · ${row.email}` : ""}</p>
+            <p className="mt-1 text-sm text-muted">
+              {row.active ? (row.auto_offers ? "Gets new event requests by text" : "Offered by hand only") : "Not taking gigs"}
+            </p>
+            {row.notes ? <p className="mt-1 text-sm text-muted">{row.notes}</p> : null}
+          </RecordCard>
+        ))}
+      </RecordGrid>
+    </>
+  );
+}

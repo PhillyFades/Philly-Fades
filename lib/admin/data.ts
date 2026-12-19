@@ -11,6 +11,8 @@ import {
 } from "@/lib/admin/preview";
 import { bookingKey, clientKey, clientRecords, memberKey, readClientKey } from "@/lib/admin/clients";
 import { accountAddress, listClientAccounts, type ClientAccount } from "@/lib/accounts";
+import { audience, type ContactRow } from "@/lib/contacts";
+import type { StaffRow } from "@/lib/staff";
 import { ensureSampleDesk, isSampleId, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 
 const setupMessage =
@@ -39,7 +41,7 @@ export type MembershipRow = ReturnType<typeof sampleMemberships>[number] & {
   stripe_customer_id?: string | null;
   stripe_subscription_id?: string | null;
 };
-export type RequestRow = ReturnType<typeof sampleRequests>[number];
+export type RequestRow = ReturnType<typeof sampleRequests>[number] & { offered_staff?: string[] | null };
 export type BlockRow = ReturnType<typeof sampleBlocks>[number];
 export type PlanRow = (typeof previewPlans)[number];
 export type EventRow = (typeof previewEvents)[number];
@@ -337,4 +339,41 @@ export async function loadClients() {
     if (!map.has(key)) map.set(key, { key, name: account.name, phone: account.phone, email: account.email, visits: 0, plans: 0, last: "", address: accountAddress(account) });
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const previewStaff: StaffRow[] = [
+  { id: "00000000-0000-4000-8000-0000000000a1", name: "Adora", phone: "215-555-0131", email: null, skills: ["barber", "cosmetology"], auto_offers: true, active: true, notes: null },
+  { id: "00000000-0000-4000-8000-0000000000a2", name: "Rubin", phone: "215-555-0132", email: null, skills: ["eyebrows"], auto_offers: true, active: true, notes: "Good with kids." },
+  { id: "00000000-0000-4000-8000-0000000000a3", name: "Shach", phone: "215-555-0133", email: null, skills: ["nails"], auto_offers: false, active: true, notes: null },
+];
+
+export async function loadStaff(): Promise<Loaded<StaffRow[]>> {
+  const session = await db();
+  if (session.preview) return { rows: previewStaff, warning: null };
+  const result = await session.supabase!.from("staff").select("*").order("name");
+  return { rows: (result.data ?? []) as StaffRow[], warning: result.error ? `${staffSetup} ${result.error.message}` : null };
+}
+
+const staffSetup = "Apply supabase/migrations/20261219010000_staff_and_engage.sql in the Supabase SQL editor.";
+
+export type CampaignRow = { id: string; channel: string; subject: string | null; body: string; sent_count: number; failed_count: number; created_at: string };
+
+export async function loadEngage() {
+  const session = await db();
+  const clients = await loadClients();
+  if (session.preview) {
+    const contacts: ContactRow[] = [{ id: "c1", name: "Sample contact", phone: "+12155550140", email: "", opted_out: false }];
+    return { ...audience(clients, contacts), contacts: contacts.length, campaigns: [] as CampaignRow[], warning: null };
+  }
+  const [contacts, campaigns] = await Promise.all([
+    session.supabase!.from("contacts").select("id, name, phone, email, opted_out").limit(10000),
+    session.supabase!.from("campaigns").select("*").order("created_at", { ascending: false }).limit(20),
+  ]);
+  const error = contacts.error || campaigns.error;
+  return {
+    ...audience(clients, (contacts.data ?? []) as ContactRow[]),
+    contacts: contacts.data?.length ?? 0,
+    campaigns: (campaigns.data ?? []) as CampaignRow[],
+    warning: error ? `${staffSetup} ${error.message}` : null,
+  };
 }
