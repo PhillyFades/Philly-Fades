@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { NewBookingDrawer } from "@/components/admin/NewRecords";
@@ -23,6 +24,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
   const filters = await searchParams;
   const { rows, warning } = await loadBookings(filters);
   const today = newYorkToday();
+  const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
   const dateOf = (row: (typeof rows)[number]) => row.scheduled_date || row.requested_date;
   const closed = (row: (typeof rows)[number]) => row.status === "cancelled" || row.status === "completed" || dateOf(row) < today;
   const sorted = [...rows].sort((a, b) => {
@@ -44,6 +46,27 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         }
       />
       <Warning message={warning} />
+      <nav aria-label="Quick filters" className="mb-2 flex flex-wrap gap-2 text-sm">
+        {[
+          { label: "Today", status: "", from: today, to: today },
+          { label: "Next 7 days", status: "", from: today, to: weekEnd },
+          { label: "Needs confirming", status: "new", from: "", to: "" },
+          { label: "All", status: "", from: "", to: "" },
+        ].map(({ label, ...preset }) => {
+          const query = new URLSearchParams(Object.entries(preset).filter(([, value]) => value)).toString();
+          const current = (filters.status || "") === preset.status && (filters.from || "") === preset.from && (filters.to || "") === preset.to;
+          return (
+            <Link
+              key={label}
+              href={adminPath(`/bookings${query ? `?${query}` : ""}`)}
+              aria-current={current ? "page" : undefined}
+              className={`inline-flex min-h-9 items-center rounded-full border px-3 font-medium ${current ? "border-sun bg-sun text-ink" : "border-white/20 bg-white/5 text-white hover:border-gold"}`}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
       <form className="mb-4 grid grid-cols-2 items-end gap-2 rounded-xl border border-line bg-card p-3 sm:grid-cols-4" action={adminPath("/bookings")}>
         <label className="text-xs text-muted">
           Status
