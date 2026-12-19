@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatClock } from "@/lib/admin/dates";
+import { formatClock, formatWhen } from "@/lib/admin/dates";
 import { useMemo, useState } from "react";
 import type { ScheduleBlock } from "@/lib/availability";
 
@@ -100,7 +100,7 @@ export function CalendarBoard({
       </div>
       <div className="mb-3 flex flex-wrap gap-3 text-xs">
         <Legend swatch="bg-sun" label="Home visit" />
-        <Legend swatch="bg-[#a796ff]" label="Membership" />
+        <Legend swatch="bg-[#a796ff]" label="Care plan" />
         <Legend swatch="bg-[#7fb2ff]" label="Event" />
         <Legend swatch="bg-white/20" label="Closed" />
       </div>
@@ -124,7 +124,7 @@ export function CalendarBoard({
               </p>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
-                  <Link key={entry.id} href={entry.href} title={entry.title} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
+                  <Link key={entry.id} href={entry.href} title={entry.title} aria-label={`${entry.title}, ${formatWhen(key, entry.start)}`} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
                     {/* Phone cells are ~45px wide: show the start time only, full slot and name from sm up. */}
                     <span className="block font-semibold sm:hidden">{formatClock(entry.start).replace(/:00| /g, "") || "Visit"}</span>
                     <span className="hidden font-semibold sm:block">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>

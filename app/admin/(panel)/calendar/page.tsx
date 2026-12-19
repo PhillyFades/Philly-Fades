@@ -6,7 +6,7 @@ import { AdminField, AdminFields, Badge, PageHeading, RecordCard } from "@/compo
 import { Warning } from "@/components/admin/ui";
 import { deleteBlock, saveBlock } from "@/lib/admin/actions";
 import { loadCalendar } from "@/lib/admin/data";
-import { newYorkToday } from "@/lib/admin/dates";
+import { formatWhen, newYorkToday } from "@/lib/admin/dates";
 import type { ScheduleBlock } from "@/lib/availability";
 import { googleDeskLabel } from "@/lib/google";
 
@@ -28,6 +28,9 @@ function toBlock(block: { starts_on: string; ends_on: string; kind: string }): S
 
 async function Calendar() {
   const [{ items, blocks, warning }, googleLabel] = await Promise.all([loadCalendar(), googleDeskLabel()]);
+  const today = newYorkToday();
+  // Current and future ranges first, soonest at the top; past ones after, newest first.
+  const sortedBlocks = [...blocks].sort((a, b) => Number(a.ends_on < today) - Number(b.ends_on < today) || (a.ends_on < today ? b.starts_on.localeCompare(a.starts_on) : a.starts_on.localeCompare(b.starts_on)));
   return (
     <>
       <PageHeading
@@ -57,19 +60,21 @@ async function Calendar() {
       />
       <Warning message={warning} />
       <p className="mb-4 max-w-2xl text-sm leading-5 text-muted">{googleLabel}</p>
-      <CalendarBoard items={items} initialDate={newYorkToday()} blocks={blocks.map(toBlock)} />
+      <CalendarBoard items={items} initialDate={today} blocks={blocks.map(toBlock)} />
       <h2 className="mb-2 mt-8 font-display text-xl leading-none">Availability and blackout dates</h2>
       <p className="mb-3 max-w-2xl text-sm leading-5 text-muted">
         A blackout closes those days on the public date pickers. If you add any available window, visits can only be requested inside those windows.
       </p>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {blocks.map((block) => (
+        {sortedBlocks.map((block) => (
           <RecordCard key={block.id}>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <Badge tone={block.kind === "blackout" ? "gold" : "sun"}>{block.kind}</Badge>
-                <p className="mt-2 text-sm text-white">
-                  {block.starts_on} to {block.ends_on}
+                <Badge tone={block.kind === "blackout" ? "gold" : "sun"}>{block.kind === "blackout" ? "Closed" : "Available"}</Badge>
+                <p className={`mt-2 text-sm ${block.ends_on < today ? "text-muted" : "text-white"}`}>
+                  {formatWhen(block.starts_on)}
+                  {block.ends_on && block.ends_on !== block.starts_on ? ` – ${formatWhen(block.ends_on)}` : ""}
+                  {block.ends_on < today ? " · past" : ""}
                 </p>
                 {block.note ? <p className="mt-1 text-sm text-muted">{block.note}</p> : null}
               </div>
