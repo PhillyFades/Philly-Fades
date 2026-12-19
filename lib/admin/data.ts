@@ -336,25 +336,29 @@ export async function loadClients() {
         session.supabase!.from("bookings").select("*").order("created_at", { ascending: false }).limit(2000).then((r) => (r.data ?? []) as BookingRow[]),
         session.supabase!.from("membership_signups").select("*").order("created_at", { ascending: false }).limit(1000).then((r) => (r.data ?? []) as MembershipRow[]),
       ]);
-  const map = new Map<string, { key: string; name: string; phone: string; email: string; visits: number; plans: number; last: string; address: string }>();
+  const today = newYorkToday();
+  const map = new Map<string, { key: string; name: string; phone: string; email: string; visits: number; plans: number; last: string; next: string; address: string }>();
   for (const row of bookings) {
     const key = bookingKey(row);
-    const entry = map.get(key) ?? { key, name: row.client_name, phone: row.client_phone || "", email: row.client_email || "", visits: 0, plans: 0, last: "", address: row.service_address };
+    const entry = map.get(key) ?? { key, name: row.client_name, phone: row.client_phone || "", email: row.client_email || "", visits: 0, plans: 0, last: "", next: "", address: row.service_address };
     entry.visits += 1;
     const date = row.scheduled_date || row.requested_date;
-    if (date > entry.last) entry.last = date;
+    // "Last" is the latest visit before today; "Next" is the soonest open one from today on.
+    if (date < today) {
+      if (row.status !== "cancelled" && date > entry.last) entry.last = date;
+    } else if (!["cancelled", "completed"].includes(row.status) && (!entry.next || date < entry.next)) entry.next = date;
     map.set(key, entry);
   }
   for (const row of members) {
     const key = memberKey(row);
-    const entry = map.get(key) ?? { key, name: row.full_name, phone: row.phone || "", email: row.email || "", visits: 0, plans: 0, last: "", address: row.service_address };
+    const entry = map.get(key) ?? { key, name: row.full_name, phone: row.phone || "", email: row.email || "", visits: 0, plans: 0, last: "", next: "", address: row.service_address };
     entry.plans += 1;
     map.set(key, entry);
   }
   const accounts: ClientAccount[] = session.preview ? [] : await listClientAccounts();
   for (const account of accounts) {
     const key = clientKey({ email: account.email });
-    if (!map.has(key)) map.set(key, { key, name: account.name, phone: account.phone, email: account.email, visits: 0, plans: 0, last: "", address: accountAddress(account) });
+    if (!map.has(key)) map.set(key, { key, name: account.name, phone: account.phone, email: account.email, visits: 0, plans: 0, last: "", next: "", address: accountAddress(account) });
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

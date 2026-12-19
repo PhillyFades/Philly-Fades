@@ -27,6 +27,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
         (row) =>
           row.name.toLowerCase().includes(needle) ||
           row.email.toLowerCase().includes(needle) ||
+          (row.address || "").toLowerCase().includes(needle) ||
           (digits.length >= 3 && row.phone.replace(/\D/g, "").includes(digits)),
       )
     : all;
@@ -44,11 +45,19 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
         }
       />
       <form action={adminPath("/clients")} className="mb-4 flex gap-2 rounded-xl border border-line bg-card p-3">
-        <input type="search" name="q" defaultValue={q} placeholder="Search by name, phone or email" className="flex-1" aria-label="Search clients" />
+        <input type="search" name="q" defaultValue={q} placeholder="Name, phone, email or address" className="flex-1" aria-label="Search clients" />
         <button type="submit" className="inline-flex h-9 items-center rounded-lg border border-white/20 bg-white/5 px-3 text-sm font-medium text-white hover:border-gold">
           Search
         </button>
       </form>
+      {needle ? (
+        <p className="mb-3 text-sm text-muted">
+          {rows.length} of {all.length} {all.length === 1 ? "client" : "clients"} match “{q.trim()}”.{" "}
+          <Link href={adminPath("/clients")} className="text-gold hover:underline">
+            Show all
+          </Link>
+        </p>
+      ) : null}
       {rows.length ? null : <EmptyState>{needle ? "No clients match that search." : "No clients yet."}</EmptyState>}
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((row) => {
@@ -81,6 +90,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
               <p className="mt-3 border-t border-line pt-2 text-xs text-muted">
                 {row.visits} {row.visits === 1 ? "visit" : "visits"}
                 {row.plans ? ` · ${row.plans} care ${row.plans === 1 ? "plan" : "plans"}` : ""}
+                {row.next ? ` · Next ${formatWhen(row.next, null)}` : ""}
                 {row.last ? ` · Last ${formatWhen(row.last, null)}` : ""}
               </p>
             </li>
