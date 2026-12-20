@@ -49,7 +49,6 @@ export async function saveAccount(_state: FormState, formData: FormData): Promis
     city: text(formData, "city", 100),
     state: stateCode(text(formData, "state", 40)),
     zip: text(formData, "zip", 10),
-    service_county: text(formData, "service_county", 40),
     qualifying_reason: reason,
     service_address_type: addressType,
     is_veteran: ["yes", "no"].includes(text(formData, "is_veteran", 10)) ? text(formData, "is_veteran", 10) : "",
@@ -58,7 +57,6 @@ export async function saveAccount(_state: FormState, formData: FormData): Promis
   if (!profile.full_name) return { message: "Add your name." };
   if (profile.phone.replace(/\D/g, "").length < 10) return { message: "Add a phone number Mike can reach you at." };
   if (!profile.address_line1 || !profile.city || !profile.state || !/^\d{5}(-\d{4})?$/.test(profile.zip)) return { message: "Add the full address where the visit happens, with a 5-digit ZIP." };
-  if (!(site.counties as readonly string[]).includes(profile.service_county)) return { message: "Choose the county." };
   if (!qualifyingReasons.some((item) => item.id === reason)) return { message: "Choose why a home visit is needed." };
   if (!addressTypes.some((item) => item.id === addressType)) return { message: "Choose the kind of address." };
   if (formData.get("attest") !== "on") return { message: "Check the certification box to finish." };

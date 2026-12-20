@@ -21,9 +21,11 @@ async function SetupPageBody({ searchParams }: { searchParams: Promise<{ passwor
           : "Choose a password, then check the details Mike will use for home visits."}
       </PageHero>
       <section className="pb-16">
-        <Container className="max-w-xl">
-          <p className="mb-6 text-sm text-soft">Signed in as {account.email}</p>
-          <ProfileForm account={account} passwordRequired={passwordRequired} />
+        <Container>
+          <div className="max-w-xl">
+            <p className="mb-6 text-sm text-soft">Signed in as {account.email}</p>
+            <ProfileForm account={account} passwordRequired={passwordRequired} />
+          </div>
         </Container>
       </section>
     </>
