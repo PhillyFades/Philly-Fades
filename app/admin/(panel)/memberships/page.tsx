@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
 import { NewMembershipDrawer } from "@/components/admin/NewRecords";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
-import { newYorkToday } from "@/lib/admin/dates";
+import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadBookings, loadMemberships } from "@/lib/admin/data";
 import { getPublicCatalog } from "@/lib/cms";
 import { adminPath } from "@/lib/admin/path";
@@ -59,6 +59,9 @@ async function Memberships() {
         {sorted.map((row) => {
           const linked = visitsForMember(row, stamps);
           const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
+          const next = linked
+            .filter((visit) => visit.date >= today && visit.status !== "cancelled" && visit.status !== "completed")
+            .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
           return (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
@@ -69,6 +72,13 @@ async function Memberships() {
               {row.tier_name} · ${Math.round(row.price_cents / 100)}/mo
             </p>
             <p className="mt-1 text-sm text-muted">{usageSentence(used, allowed, today)}</p>
+            {next ? (
+              <p className="mt-1 text-sm text-white">
+                Next visit {formatWhen(next.date, next.time)} <span className="text-muted">· {relativeDay(next.date, today)}</span>
+              </p>
+            ) : row.status === "active" && used < allowed ? (
+              <p className="mt-1 text-sm font-medium text-[#ffb547]">No visit booked yet</p>
+            ) : null}
             {telHref(row.phone) ? (
               <a href={telHref(row.phone)!} className="mt-1 inline-flex min-h-9 items-center text-sm text-gold hover:underline">
                 Call {row.phone}
