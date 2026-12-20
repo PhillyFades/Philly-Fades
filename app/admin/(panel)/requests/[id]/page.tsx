@@ -9,6 +9,8 @@ import { addSlot, deleteSlot, makeEventPaymentLink, offerToStaff, saveRequest } 
 import { loadRequest, loadStaff } from "@/lib/admin/data";
 import { matchStaff, nailTechsFromNotes, skillsForNotes, staffSkills } from "@/lib/staff";
 import { adminPath } from "@/lib/admin/path";
+import { formatClock, formatWhen, relativeDay } from "@/lib/admin/dates";
+import { mapsUrl, telHref } from "@/lib/admin/clients";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
 
@@ -96,13 +98,13 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <ReadOnlyGrid>
         <ReadOnlyField label="Status" value={<StatusBadge status={row.status} />} />
         <ReadOnlyField label="Contact" value={row.contact_name} />
-        <ReadOnlyField label="Email" value={row.email} />
-        <ReadOnlyField label="Phone" value={row.phone} />
-        <ReadOnlyField label="Date" value={row.event_date} />
+        <ReadOnlyField label="Email" value={row.email ? <a href={`mailto:${row.email}`} className="inline-flex min-h-9 items-center break-all text-gold hover:underline">{row.email}</a> : null} />
+        <ReadOnlyField label="Phone" value={telHref(row.phone) ? <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">{row.phone}</a> : row.phone} />
+        <ReadOnlyField label="Date" value={row.event_date ? `${formatWhen(row.event_date)} · ${relativeDay(row.event_date)}` : null} />
         <ReadOnlyField label="Guests" value={row.guest_count} />
         <ReadOnlyField label="Quote" value={row.quote_cents == null ? "—" : `$${Math.round(row.quote_cents / 100)}`} />
-        <ReadOnlyField label="Location type" value={row.location_type} />
-        <ReadOnlyField label="Location" value={row.event_location} wide />
+        <ReadOnlyField label="Location type" value={row.location_type ? String(row.location_type).replaceAll("_", " ") : null} />
+        <ReadOnlyField label="Location" value={row.event_location ? <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">{row.event_location}</a> : null} wide />
         <ReadOnlyField
           label="Payment"
           value={
@@ -152,7 +154,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <RecordCard key={slot.id}>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm text-white">
-                  {slot.slot_date} · {String(slot.start_time).slice(0, 5)}–{String(slot.end_time).slice(0, 5)}
+                  {formatWhen(slot.slot_date, slot.start_time)}–{formatClock(slot.end_time)}
                 </p>
                 <AdminForm action={deleteSlot} confirmText="Remove this slot?" submitLabel="Delete" tone="danger" compact>
                   <input type="hidden" name="id" value={slot.id} />
