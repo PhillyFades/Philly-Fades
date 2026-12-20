@@ -70,7 +70,7 @@ function Fact({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="panel rounded-2xl border border-white/10 p-5">
       <h2 className="text-sm font-semibold text-white">{title}</h2>
-      <div className="mt-2 text-sm leading-6 text-soft">{children}</div>
+      <div className="inline-links mt-2 text-sm leading-6 text-soft">{children}</div>
     </section>
   );
 }

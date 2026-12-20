@@ -103,7 +103,7 @@ body {
 }
 
 /* Gold on white or muted text is too close in brightness, so links inside a sentence also need an underline. */
-:is(p, li, dd, span) > a.text-sun {
+:is(p, li, dd, span, .inline-links) > a.text-sun {
   text-decoration-line: underline;
   text-underline-offset: 3px;
 }

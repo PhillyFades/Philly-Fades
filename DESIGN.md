@@ -184,7 +184,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 
 **Component states**
 
-- Hover: links underline (gold links inside a sentence are always underlined, set in `globals.css`, because gold and body text are too close in brightness), cards get a gold border on the public site, and admin rows get a white 5% fill.
+- Hover: links underline (gold links inside a sentence are always underlined, set in `globals.css`, because gold and body text are too close in brightness. The rule covers links directly inside `p`, `li`, `dd`, `span` and any wrapper with the `inline-links` class, which `PageHero`, `SectionHeader` intros and the Book page side panels use), cards get a gold border on the public site, and admin rows get a white 5% fill.
 - Focus: a 2px sun outline offset by 3px everywhere.
 - Disabled: 50% opacity with a not-allowed cursor, plus a sentence saying what unlocks it.
 - Empty: an `EmptyState` sentence that says what will appear here. Never leave a blank area.
