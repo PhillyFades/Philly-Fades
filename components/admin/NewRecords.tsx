@@ -10,31 +10,33 @@ import type { PublicPlan } from "@/lib/cms";
 
 const choose = { value: "", label: "Choose" };
 
-function ClientFields({ emailRequired = false }: { emailRequired?: boolean }) {
+type ClientDefaults = Partial<Record<string, string | null>>;
+
+function ClientFields({ emailRequired = false, client = {} }: { emailRequired?: boolean; client?: ClientDefaults }) {
   return (
     <AdminFields>
-      <AdminField label="Client name" name="client_name" span={3} required autoComplete="off" />
-      <AdminField label="Phone" name="client_phone" type="tel" inputMode="tel" span={emailRequired ? 3 : undefined} />
-      <AdminField label={emailRequired ? "Email" : "Email (or phone)"} name="client_email" type="email" inputMode="email" span={emailRequired ? 3 : 2} required={emailRequired} />
-      <AdminField label="Street address" name="address_line1" span={3} required />
-      <AdminField label="Apt, unit or room" name="address_line2" span={3} />
-      <AdminField label="City" name="city" defaultValue="Philadelphia" required />
-      <AdminField label="State" name="state" defaultValue="PA" width="narrow" required />
-      <AdminField label="ZIP" name="zip" inputMode="text" width="narrow" required />
-      <AdminField label="Why they need a home visit" name="qualifying_reason" options={[choose, ...qualifyingReasons.map((item) => ({ value: item.id, label: item.label }))]} span={3} required />
-      <AdminField label="Kind of address" name="service_address_type" options={[choose, ...addressTypes.map((item) => ({ value: item.id, label: item.label }))]} span={3} required />
+      <AdminField label="Client name" name="client_name" span={3} required autoComplete="off" defaultValue={client.client_name} />
+      <AdminField label="Phone" name="client_phone" type="tel" inputMode="tel" span={emailRequired ? 3 : undefined} defaultValue={client.client_phone} />
+      <AdminField label={emailRequired ? "Email" : "Email (or phone)"} name="client_email" type="email" inputMode="email" span={emailRequired ? 3 : 2} required={emailRequired} defaultValue={client.client_email} />
+      <AdminField label="Street address" name="address_line1" span={3} required defaultValue={client.address_line1} />
+      <AdminField label="Apt, unit or room" name="address_line2" span={3} defaultValue={client.address_line2} />
+      <AdminField label="City" name="city" defaultValue={client.city || "Philadelphia"} required />
+      <AdminField label="State" name="state" defaultValue={client.state || "PA"} width="narrow" required />
+      <AdminField label="ZIP" name="zip" inputMode="text" width="narrow" required defaultValue={client.zip} />
+      <AdminField label="Why they need a home visit" name="qualifying_reason" options={[choose, ...qualifyingReasons.map((item) => ({ value: item.id, label: item.label }))]} span={3} required defaultValue={client.qualifying_reason} />
+      <AdminField label="Kind of address" name="service_address_type" options={[choose, ...addressTypes.map((item) => ({ value: item.id, label: item.label }))]} span={3} required defaultValue={client.service_address_type} />
     </AdminFields>
   );
 }
 
-export function NewBookingDrawer({ date, trigger = "New booking" }: { date?: string; trigger?: string }) {
+export function NewBookingDrawer({ date, client, trigger = "New booking" }: { date?: string; client?: ClientDefaults; trigger?: string }) {
   return (
     <EditDrawer title="New home visit" trigger={trigger} tone="primary">
       <AdminForm action={createBooking} submitLabel="Add to calendar">
         <p className="text-sm leading-5 text-muted">
           For a new or returning client. The visit goes on the calendar as scheduled, and the client gets the usual text and email.
         </p>
-        <ClientFields />
+        <ClientFields client={client} />
         <AdminFields>
           <AdminField label="Date" name="visit_date" type="date" width="narrow" defaultValue={date} required />
           <AdminField label="Time" name="visit_time" type="time" width="narrow" required />

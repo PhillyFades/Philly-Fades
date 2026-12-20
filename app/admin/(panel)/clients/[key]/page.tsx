@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { PageHeading } from "@/components/admin/fields";
-import { InviteClientDrawer } from "@/components/admin/NewRecords";
+import { InviteClientDrawer, NewBookingDrawer } from "@/components/admin/NewRecords";
 import { AdminForm } from "@/components/admin/Form";
 import { deleteClient } from "@/lib/admin/actions";
 import { StatusBadge } from "@/components/admin/ui";
@@ -74,7 +74,26 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
       <PageHeading
         title={name}
         lede={[personLabel(category), `Client since ${formatStamp(earliest(visits, plans) || account?.invitedAt)}`, accountStatus(account)].filter(Boolean).join(" · ")}
-        action={<InviteClientDrawer name={name} email={email} phone={phone} trigger={account ? "Resend account invite" : "Send account invite"} />}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <NewBookingDrawer
+              trigger="Book a visit"
+              client={{
+                client_name: name,
+                client_phone: phone,
+                client_email: email,
+                address_line1: latest?.address_line1,
+                address_line2: latest?.address_line2,
+                city: latest?.city,
+                state: latest?.state,
+                zip: latest?.zip,
+                qualifying_reason: withReason?.qualifying_reason || account?.reason,
+                service_address_type: withReason?.service_address_type ?? latest?.service_address_type ?? account?.addressType,
+              }}
+            />
+            <InviteClientDrawer name={name} email={email} phone={phone} trigger={account ? "Resend account invite" : "Send account invite"} />
+          </div>
+        }
       />
 
       <div className="-mt-2 mb-6 flex flex-wrap gap-2">
@@ -161,12 +180,12 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
 
       <Section title="Upcoming visits" empty="Nothing on the books.">
         {open.map((row) => (
-          <VisitCard key={row.id} row={row} />
+          <VisitCard key={row.id} row={row} hideClient />
         ))}
       </Section>
       <Section title="Visit history" empty="No past visits yet.">
         {past.map((row) => (
-          <VisitCard key={row.id} row={row} />
+          <VisitCard key={row.id} row={row} hideClient />
         ))}
       </Section>
 

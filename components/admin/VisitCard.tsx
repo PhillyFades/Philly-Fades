@@ -7,7 +7,8 @@ import type { BookingRow } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { visitPlace, visitWhen } from "@/lib/admin/visit";
 
-export function VisitCard({ row }: { row: BookingRow }) {
+// hideClient: on the client's own page the name and contacts are already in the header.
+export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideClient?: boolean }) {
   const when = visitWhen(row);
   const place = visitPlace(row);
   const type = serviceType(row);
@@ -34,7 +35,7 @@ export function VisitCard({ row }: { row: BookingRow }) {
           {row.fee_cents != null ? <span className="text-soft">{formatDollars(row.fee_cents)}</span> : null}
         </p>
 
-        <div className="mt-3 border-t border-line pt-3">
+        {hideClient ? null : <div className="mt-3 border-t border-line pt-3">
           <Link
             href={adminPath(`/clients/${bookingKey(row)}`)}
             className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
@@ -53,7 +54,7 @@ export function VisitCard({ row }: { row: BookingRow }) {
               </a>
             ) : null}
           </div>
-        </div>
+        </div>}
 
         <a
           href={mapsUrl(place.line)}
