@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { formatClock, formatWhen } from "@/lib/admin/dates";
+import { NewBookingDrawer } from "@/components/admin/NewRecords";
+import { formatClock, formatWhen, relativeDay } from "@/lib/admin/dates";
 import { useMemo, useState } from "react";
 import type { ScheduleBlock } from "@/lib/availability";
 
@@ -51,6 +52,7 @@ export function CalendarBoard({
 }) {
   const [cursor, setCursor] = useState(() => parseDate(initialDate));
   const [mode, setMode] = useState<"month" | "week">("month");
+  const [selected, setSelected] = useState(initialDate);
   const byDate = useMemo(() => {
     const map = new Map<string, CalendarEntry[]>();
     for (const item of items) {
@@ -63,6 +65,10 @@ export function CalendarBoard({
 
   const days = mode === "week" ? weekDays(cursor) : weeksFrom(cursor, 5);
   const label = `${days[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${days[days.length - 1].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+
+  function isClosed(key: string) {
+    return blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
+  }
 
   function shift(direction: number) {
     const next = new Date(cursor);
@@ -77,7 +83,7 @@ export function CalendarBoard({
           <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => shift(-1)}>
             Previous
           </button>
-          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => setCursor(parseDate(initialDate))}>
+          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => { setCursor(parseDate(initialDate)); setSelected(initialDate); }}>
             Today
           </button>
           <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => shift(1)}>
@@ -114,14 +120,20 @@ export function CalendarBoard({
           const key = isoDate(day);
           const entries = (byDate.get(key) ?? []).slice().sort((a, b) => a.start.localeCompare(b.start));
           const today = key === initialDate;
-          const closed = blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
+          const closed = isClosed(key);
           return (
-            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"}`}>
-              <p className={`text-xs ${today ? "font-semibold text-gold" : "text-muted"}`}>
+            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${key === selected ? "ring-2 ring-gold" : ""} ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"}`}>
+              <button
+                type="button"
+                onClick={() => setSelected(key)}
+                aria-pressed={key === selected}
+                aria-label={`Show ${formatWhen(key)}`}
+                className={`block min-h-6 w-full rounded-md text-left text-xs hover:bg-white/10 ${today ? "font-semibold text-gold" : "text-muted"}`}
+              >
                 {day.getDate()}
                 {today ? <span className="ml-1 hidden sm:inline">Today</span> : null}
                 {closed ? <span className="ml-1 hidden text-gold sm:inline">Closed</span> : null}
-              </p>
+              </button>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
                   <Link key={entry.id} href={entry.href} title={entry.title} aria-label={`${entry.title}, ${formatWhen(key, entry.start)}`} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
@@ -136,7 +148,37 @@ export function CalendarBoard({
           );
         })}
       </div>
+      <DayAgenda date={selected} today={initialDate} closed={isClosed(selected)} entries={(byDate.get(selected) ?? []).slice().sort((a, b) => a.start.localeCompare(b.start))} />
     </div>
+  );
+}
+
+// The phone grid shows start times only, so the picked day is spelled out below it, with a way to book that day.
+function DayAgenda({ date, today, closed, entries }: { date: string; today: string; closed: boolean; entries: CalendarEntry[] }) {
+  return (
+    <section aria-live="polite" className="mt-4 rounded-xl border border-white/20 bg-white/5 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-display text-xl leading-none">
+          {formatWhen(date)} <span className="text-base text-muted">· {relativeDay(date, today)}</span>
+        </h3>
+        {date >= today ? <NewBookingDrawer key={date} date={date} trigger="+ Visit this day" /> : null}
+      </div>
+      {closed ? <p className="mt-2 text-sm text-gold">Closed on the public forms.</p> : null}
+      {entries.length ? (
+        <ul className="mt-3 space-y-2">
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <Link href={entry.href} className={`flex min-h-11 flex-wrap items-center gap-x-3 rounded-lg px-3 py-2 text-sm ${tones[entry.kind]}`}>
+                <span className="font-semibold">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
+                <span>{entry.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-muted">Nothing booked.</p>
+      )}
+    </section>
   );
 }
 

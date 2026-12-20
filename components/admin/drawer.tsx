@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 const DrawerClose = createContext<(() => void) | null>(null);
 
@@ -40,8 +41,9 @@ export function EditDrawer({
       <button type="button" onClick={() => setOpen(true)} className={triggerClass}>
         {trigger}
       </button>
-      {open ? (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70" onMouseDown={() => setOpen(false)}>
+      {/* Portal: a frosted (backdrop-filter) ancestor would otherwise trap the fixed overlay inside its box. */}
+      {open ? createPortal(
+        <div className="admin-ui fixed inset-0 z-50 flex justify-end bg-black/70" onMouseDown={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"
@@ -57,7 +59,8 @@ export function EditDrawer({
             </div>
             {children}
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </DrawerClose.Provider>
   );
