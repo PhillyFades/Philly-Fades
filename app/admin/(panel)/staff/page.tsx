@@ -5,6 +5,7 @@ import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading,
 import { EmptyState, Warning } from "@/components/admin/ui";
 import { deleteStaff, saveStaff } from "@/lib/admin/actions";
 import { loadStaff } from "@/lib/admin/data";
+import { telHref } from "@/lib/admin/clients";
 import { skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
 
 export default function StaffPage() {
@@ -80,7 +81,20 @@ async function Staff() {
                 <Badge key={skill}>{skillLabel(skill)}</Badge>
               ))}
             </div>
-            <p className="mt-3 text-sm text-soft">{row.phone}{row.email ? ` · ${row.email}` : ""}</p>
+            <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
+              {telHref(row.phone) ? (
+                <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  {row.phone}
+                </a>
+              ) : (
+                <span className="inline-flex min-h-9 items-center text-soft">{row.phone}</span>
+              )}
+              {row.email ? (
+                <a href={`mailto:${row.email}`} className="inline-flex min-h-9 items-center break-all text-gold hover:underline">
+                  {row.email}
+                </a>
+              ) : null}
+            </p>
             <p className="mt-1 text-sm text-muted">
               {row.active ? (row.auto_offers ? "Gets new event requests by text" : "Offered by hand only") : "Not taking gigs"}
             </p>

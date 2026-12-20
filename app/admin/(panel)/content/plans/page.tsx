@@ -22,7 +22,7 @@ async function Plans() {
     <>
       <PageHeading
         title="Prices"
-        lede="Membership plans and the single home-visit fee. Stripe price IDs stay empty until checkout is connected."
+        lede="Care plans and the single home-visit fee. Stripe price IDs stay empty until checkout is connected."
         action={
           <EditDrawer title="New plan" trigger="+ New plan" tone="primary">
             <PlanForm />

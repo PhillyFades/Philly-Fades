@@ -18,9 +18,6 @@ export default function MembershipRequestPage() {
       <section className="pb-16 md:pb-24">
         <Container>
           <div className="form-surface mx-auto max-w-4xl rounded-2xl border border-white/15 p-6 md:p-10">
-            <p className="mb-8 max-w-2xl text-base leading-7 text-muted">
-              The first visit is held on the calendar and counts toward the month. A later visit can use the home-visit form with the same email and plan.
-            </p>
             <MembershipIntake configured={isIntakeConfigured()} />
           </div>
         </Container>

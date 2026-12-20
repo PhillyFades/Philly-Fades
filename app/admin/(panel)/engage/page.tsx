@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
-import { AdminField, AdminFields, PageHeading, RecordCard } from "@/components/admin/fields";
+import { AdminField, PageHeading, RecordCard } from "@/components/admin/fields";
+import { PromoFields } from "@/components/admin/PromoFields";
 import { DataTable, EmptyState, Td, Th, Warning } from "@/components/admin/ui";
 import { importContacts, optOutContact, sendCampaign } from "@/lib/admin/actions";
 import { loadEngage } from "@/lib/admin/data";
@@ -72,14 +73,9 @@ async function Engage() {
       <section className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
         <h2 className="mb-3 font-display text-xl leading-none">New promo</h2>
         <AdminForm action={sendCampaign} submitLabel="Send" confirmText={`Send this to everyone on the list? Texts go to ${data.texts.length} and emails to ${data.emails.length}, depending on what you chose.`}>
-          <AdminFields>
-            <AdminField label="Send by" name="channel" options={channels} defaultValue="sms" />
-            <AdminField label="Email subject" name="subject" span={2} placeholder="Holiday cuts: 20% off this week" />
-            <AdminField label="Message" name="message" rows={5} span={3} required placeholder="Book a holiday cut this week and get 20% off. Book at phillyfadesbuzzboxx.com" />
-            <AdminField label="Send a test only to (your cell or email)" name="test_to" span={3} />
-          </AdminFields>
+          <PromoFields channels={channels} />
           <p className="text-xs leading-5 text-muted">
-            Texts end with &ldquo;Reply STOP to opt out&rdquo; and stay under 300 characters. Emails go from the Google account connected on Account and end with an unsubscribe line. Fill in the test box to see it on your own phone first; leave it empty to send to everyone.
+            Texts end with &ldquo;Reply STOP to opt out&rdquo;. Emails go from the Google account connected on Account and end with an unsubscribe line. Fill in the test box to see it on your own phone first; leave it empty to send to everyone.
           </p>
         </AdminForm>
       </section>
