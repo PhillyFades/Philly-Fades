@@ -12,8 +12,10 @@ async function WelcomePageBody({ searchParams }: { searchParams: Promise<{ token
         {type === "recovery" ? "Press Continue to choose a new password." : "Press Continue to choose a password and fill in your details. It takes about two minutes."}
       </PageHero>
       <section className="pb-16">
-        <Container className="max-w-xl">
-          <WelcomeForm token={token} type={type} />
+        <Container>
+          <div className="max-w-xl">
+            <WelcomeForm token={token} type={type} />
+          </div>
         </Container>
       </section>
     </>

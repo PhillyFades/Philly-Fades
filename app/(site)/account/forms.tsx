@@ -2,7 +2,6 @@
 
 import { useActionState, type ReactNode } from "react";
 import { addressTypes, attestationLabel, attestationText, qualifyingReasons } from "@/content/compliance";
-import { site } from "@/content/site";
 import { acceptAccountLink, openAccountBilling, payForPlan, requestPasswordReset, saveAccount, signInClient } from "@/lib/account-actions";
 import type { ClientAccount } from "@/lib/accounts";
 
@@ -105,14 +104,6 @@ export function ProfileForm({ account, passwordRequired }: { account: ClientAcco
             <input name="zip" required inputMode="numeric" defaultValue={account.zip} autoComplete="postal-code" />
           </Field>
         </div>
-        <Field label="County">
-          <select name="service_county" required defaultValue={account.county}>
-            <option value="">Choose</option>
-            {site.counties.map((county) => (
-              <option key={county} value={county}>{county}</option>
-            ))}
-          </select>
-        </Field>
       </fieldset>
       <fieldset className="space-y-5">
         <legend className="step-label">Eligibility</legend>

@@ -18,7 +18,6 @@ export type ClientAccount = {
   city: string;
   state: string;
   zip: string;
-  county: string;
   reason: string;
   addressType: string;
   isVeteran: string;
@@ -42,7 +41,6 @@ export function accountFromUser(user: User): ClientAccount {
     city: read("city"),
     state: read("state"),
     zip: read("zip"),
-    county: read("service_county"),
     reason: read("qualifying_reason"),
     addressType: read("service_address_type"),
     isVeteran: read("is_veteran"),
