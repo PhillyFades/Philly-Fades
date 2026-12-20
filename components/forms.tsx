@@ -893,9 +893,11 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
   }, []);
   const [addressReset, setAddressReset] = useState(0);
   const [guests, setGuests] = useState(0);
+  const [slots, setSlots] = useState(1);
   const isEvent = eventKindIds.has(requestType);
   const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm((raw) => validateEvent(raw, { blocks }), submitEvent, () => {
     setGuests(0);
+    setSlots(1);
     setRequestType("");
     setDetail("");
     setAddressReset((value) => value + 1);
@@ -967,7 +969,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
         </Field>
         {isEvent ? null : (
           <Field label="Number of 4-hour slots" name="slotCount" error={errors.slotCount}>
-            <input {...inputProps("slotCount", errors.slotCount)} type="number" min={1} max={24} defaultValue={1} required />
+            <input {...inputProps("slotCount", errors.slotCount)} type="number" inputMode="numeric" min={1} max={24} defaultValue={1} onChange={(event) => setSlots(Number(event.target.value) || 1)} required />
           </Field>
         )}
         <Field label={isEvent ? "Rough attendance" : "Estimated headcount"} name="guestCount" error={errors.guestCount}>
@@ -975,9 +977,9 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
         </Field>
       </div>
       {isEvent ? <EventServices key={addressReset} errors={errors} guests={guests} /> : null}
-      <fieldset className={isEvent ? "hidden" : "space-y-3"} disabled={isEvent}>
-        <legend className="text-sm font-medium text-white">How should the slots sit?</legend>
-        <p className="text-sm leading-6 text-muted">One slot is a single 4-hour block. Extra slots can run back-to-back or at the same time.</p>
+      <fieldset className={isEvent || slots < 2 ? "hidden" : "space-y-3"} disabled={isEvent || slots < 2}>
+        <legend className="text-sm font-medium text-white">How should the {slots} slots sit?</legend>
+        <p className="text-sm leading-6 text-muted">Back-to-back covers a longer day. At the same time puts more chairs in the room at once.</p>
         <label className="check-row text-sm">
           <input type="radio" name="slotArrangement" value="back_to_back" className="accent-sun" required />
           <span>Back-to-back</span>

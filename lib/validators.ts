@@ -386,7 +386,8 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
     if (!Number.isInteger(slotCount) || slotCount < 1 || slotCount > 24) {
       errors.slotCount = "Enter at least 1 slot, up to 24.";
     }
-    if (slotArrangement !== "back_to_back" && slotArrangement !== "concurrent") {
+    // One slot has nothing to arrange, so the question only applies from two slots up.
+    if (slotCount > 1 && slotArrangement !== "back_to_back" && slotArrangement !== "concurrent") {
       errors.slotArrangement = "Say whether the slots run back-to-back or at the same time.";
     }
   }

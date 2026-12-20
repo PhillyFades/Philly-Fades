@@ -70,6 +70,14 @@ const eventBase = {
   zip: "19460",
 };
 
+test("one slot needs no arrangement, two slots do", () => {
+  const one = validateEvent({ ...eventBase, slotCount: "1", requestType: "youth", detail: "school" });
+  assert.ok(one.ok, JSON.stringify(!one.ok && one.fieldErrors));
+  assert.equal(one.value.slotArrangement, "back_to_back");
+  const two = validateEvent({ ...eventBase, slotCount: "2", requestType: "youth", detail: "school" });
+  assert.ok(!two.ok && two.fieldErrors.slotArrangement);
+});
+
 test("event request survives a second pass", () => {
   const first = validateEvent({ ...eventBase, slotCount: "2", slotArrangement: "concurrent", requestType: "youth", detail: "school" });
   assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
