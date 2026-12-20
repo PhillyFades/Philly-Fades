@@ -117,7 +117,7 @@ export function SectionHeader({
       <div className="max-w-2xl">
         {eyebrow ? <Eyebrow className="mb-4">{eyebrow}</Eyebrow> : null}
         <h2 className="type-h2 text-white">{title}</h2>
-        {children ? <div className="mt-5 text-lg leading-[1.6] text-soft">{children}</div> : null}
+        {children ? <div className="inline-links mt-5 text-lg leading-[1.6] text-soft">{children}</div> : null}
       </div>
       {action}
     </div>
@@ -146,7 +146,7 @@ export function PageHero({
         <div>
           <Eyebrow>{eyebrow}</Eyebrow>
           <h1 className={cn("mt-5 max-w-4xl text-white", display ? "type-display" : "type-h1")}>{title}</h1>
-          {children ? <div className="type-lead mt-6 max-w-2xl space-y-4">{children}</div> : null}
+          {children ? <div className="inline-links type-lead mt-6 max-w-2xl space-y-4">{children}</div> : null}
           {actions ? <Actions className="mt-9">{actions}</Actions> : null}
         </div>
         {media}
