@@ -27,16 +27,16 @@ function ClientFields({ emailRequired = false }: { emailRequired?: boolean }) {
   );
 }
 
-export function NewBookingDrawer() {
+export function NewBookingDrawer({ date, trigger = "New booking" }: { date?: string; trigger?: string }) {
   return (
-    <EditDrawer title="New home visit" trigger="New booking" tone="primary">
+    <EditDrawer title="New home visit" trigger={trigger} tone="primary">
       <AdminForm action={createBooking} submitLabel="Add to calendar">
         <p className="text-sm leading-5 text-muted">
           For a new or returning client. The visit goes on the calendar as scheduled, and the client gets the usual text and email.
         </p>
         <ClientFields />
         <AdminFields>
-          <AdminField label="Date" name="visit_date" type="date" width="narrow" required />
+          <AdminField label="Date" name="visit_date" type="date" width="narrow" defaultValue={date} required />
           <AdminField label="Time" name="visit_time" type="time" width="narrow" required />
           <AdminField
             label="Payment"
