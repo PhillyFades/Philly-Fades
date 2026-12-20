@@ -166,14 +166,14 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 - **`InviteClientDrawer`** (`NewRecords.tsx`): "New client" on Clients and "Send account invite" on a client profile. It emails and texts a one-time link to the client account form.
 - **`VisitCard`** (`VisitCard.tsx`) shows information in this order, top to bottom:
   1. service type chip and status
-  2. date and time, which links to the visit
+  2. date and time, which links to the visit, with how far off it is underneath ("Today", "Tomorrow", "In 4 days", "2 days ago", from `relativeDay` in `lib/admin/dates.ts`) and the requested time when it differs
   3. the service (plan or "Single home visit") and price, directly under the date
   4. client name, which links to the client profile, with tap-to-call and email
   5. address block, which opens Google Maps in a new tab
   6. qualifying reason. A missing reason shows in amber.
 
   Cancelled and completed visits are dimmed to 75%.
-- **Visit detail** (`app/admin/(panel)/bookings/[id]/page.tsx`): a header panel tinted with the booking color that leads with the date and time, then the service and price, then the client. Below it is an action row. The one next status step is a yellow pill (Confirm visit, Mark scheduled, Mark completed). Call, Text, Email, Directions and Client profile are ghost pills. Cancel visit is a red outline pill on the right that asks for confirmation. Under the header are Client, Where and Payment panels (the Payment panel shows the card on file and payment status, a Charge card button with the visit total, or a card link to text the client when no card is saved), then the dispatch log, grouped as Eligibility, Dispatch and Notes. Missing compliance fields show in amber.
+- **Visit detail** (`app/admin/(panel)/bookings/[id]/page.tsx`): a header panel tinted with the booking color that leads with the date and time and how far off it is, then the service and price, then the client. Below it is an action row. The one next status step is a yellow pill (Confirm visit, Mark scheduled, Mark completed). Call, Text, Email, Directions and Client profile are ghost pills. Cancel visit is a red outline pill on the right that asks for confirmation. Under the header are Client, Where and Payment panels (the Payment panel shows the card on file and payment status, a Charge card button with the visit total, or a card link to text the client when no card is saved), then the dispatch log, grouped as Eligibility, Dispatch and Notes. Missing compliance fields show in amber.
 - **Delete:** the visit page and the client page end with a red outline "Delete visit" / "Delete client" button under a short note, after a hairline rule. It asks to confirm first. Delete is for test, duplicate or spam records; real visits are cancelled. Records with a charged visit or live Stripe billing cannot be deleted (`deleteBlocker` in `lib/admin/clients.ts`).
 - **Client profile** (`app/admin/(panel)/clients/[key]/page.tsx`): stat tiles, then Contact, Eligibility and Care plan panels, then a Billing panel (care plan subscription status from Stripe, card on file, what has been charged and what still needs a card or a charge; `components/admin/Billing.tsx`), then upcoming visits, history and notes.
 

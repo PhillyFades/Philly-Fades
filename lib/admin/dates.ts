@@ -67,3 +67,13 @@ export function formatWhen(date: string, time?: string | null) {
 export function formatRange(start: string, end: string) {
   return `${formatWhen(start)} – ${formatWhen(end)}`;
 }
+
+// "Today", "Tomorrow", "In 4 days", "2 days ago" for a YYYY-MM-DD date, counted in New York days.
+export function relativeDay(date: string, today = newYorkToday()) {
+  const days = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  if (Number.isNaN(days)) return "";
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Yesterday";
+  return days > 0 ? `In ${days} days` : `${-days} days ago`;
+}
