@@ -10,6 +10,7 @@ import { loadDashboard } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
 import { licenses } from "@/content/compliance";
+import { newYorkToday } from "@/lib/admin/dates";
 
 export default function DashboardPage() {
   return (
@@ -60,6 +61,7 @@ async function Dashboard() {
         </Notice>
       ) : null}
       <Warning message={data.warning} />
+      <NeedsYou todo={data.todo} />
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           ["Home visits", "New this week", data.counts.bookings, adminPath("/bookings")],
@@ -125,5 +127,35 @@ async function Dashboard() {
         <EmptyState>Nothing is scheduled after today.</EmptyState>
       )}
     </>
+  );
+}
+
+function NeedsYou({ todo }: { todo: { confirm: number; reply: number; close: number } }) {
+  const yesterday = new Date(Date.parse(`${newYorkToday()}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const items = [
+    { count: todo.confirm, label: todo.confirm === 1 ? "home visit to confirm" : "home visits to confirm", href: adminPath("/bookings?status=new") },
+    { count: todo.reply, label: todo.reply === 1 ? "event request needs a reply" : "event requests need a reply", href: adminPath("/requests") },
+    { count: todo.close, label: todo.close === 1 ? "past visit to mark done" : "past visits to mark done", href: adminPath(`/bookings?status=open&to=${yesterday}`) },
+  ].filter((item) => item.count > 0);
+  return (
+    <section aria-labelledby="needs-you" className="mb-3 rounded-2xl border border-line bg-card px-4 py-3 sm:px-5">
+      <h2 id="needs-you" className="text-sm font-medium text-white">
+        Needs you
+      </h2>
+      {items.length ? (
+        <ul className="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-6">
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} className="inline-flex min-h-10 items-center gap-2 text-sm text-gold hover:underline">
+                <span className="font-display text-xl leading-none text-white">{item.count}</span>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-sm text-muted">Nothing waiting on you.</p>
+      )}
+    </section>
   );
 }

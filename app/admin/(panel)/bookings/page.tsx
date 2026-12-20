@@ -73,6 +73,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
           <select name="status" defaultValue={filters.status || ""} className="mt-1">
             <option value="">Any</option>
             <option value="new">New</option>
+            <option value="open">Not done yet</option>
             <option value="confirmed">Confirmed</option>
             <option value="scheduled">Scheduled</option>
             <option value="completed">Completed</option>
