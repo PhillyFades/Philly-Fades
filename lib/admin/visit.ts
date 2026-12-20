@@ -1,5 +1,5 @@
 import { demographics } from "@/content/site";
-import { formatWhen } from "@/lib/admin/dates";
+import { formatWhen, relativeDay } from "@/lib/admin/dates";
 import type { BookingRow } from "@/lib/admin/data";
 
 export function personLabel(id: string | null | undefined) {
@@ -14,10 +14,15 @@ export function visitPlace(row: Pick<BookingRow, "address_line1" | "address_line
   return { line, county: row.service_county };
 }
 
-export function visitWhen(row: Pick<BookingRow, "requested_date" | "requested_time" | "scheduled_date" | "scheduled_time">) {
+export function visitWhen(
+  row: Pick<BookingRow, "requested_date" | "requested_time" | "scheduled_date" | "scheduled_time">,
+  today?: string,
+) {
   const requested = formatWhen(row.requested_date, row.requested_time);
   const scheduled = row.scheduled_date ? formatWhen(row.scheduled_date, row.scheduled_time) : "";
-  if (scheduled && scheduled !== requested) return { primary: scheduled, note: `Requested ${requested}` };
-  if (scheduled) return { primary: scheduled, note: "Scheduled" };
-  return { primary: requested, note: "Requested" };
+  const day = relativeDay(row.scheduled_date || row.requested_date, today);
+  const note = (text: string) => [day, text].filter(Boolean).join(" · ");
+  if (scheduled && scheduled !== requested) return { primary: scheduled, note: note(`Requested ${requested}`) };
+  if (scheduled) return { primary: scheduled, note: day || "Scheduled" };
+  return { primary: requested, note: note("Requested time") };
 }
