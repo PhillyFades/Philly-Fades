@@ -7,19 +7,21 @@ import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesN
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { openMemberBilling, saveMembership, scheduleMembershipVisit, sendPaymentLink } from "@/lib/admin/actions";
-import { formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
-import { memberKey } from "@/lib/admin/clients";
+import { mapsUrl, memberKey, telHref } from "@/lib/admin/clients";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading the membership…</p>}>
+    <Suspense fallback={<p className="text-muted">Loading the care plan…</p>}>
       <Detail params={params} />
     </Suspense>
   );
 }
+
+const link = "inline-flex min-h-9 items-center text-gold hover:underline";
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -66,7 +68,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                   name="status"
                   width="narrow"
                   defaultValue={status}
-                  options={["pending", "active", "paused", "cancelled"].map((value) => ({ value, label: value }))}
+                  options={["pending", "active", "paused", "cancelled"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
                 />
                 <AdminField label="Notes" name="admin_notes" defaultValue={row.admin_notes || ""} rows={3} span={3} />
               </AdminFields>
@@ -79,14 +81,14 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Plan" value={row.tier_name} />
         <ReadOnlyField label="This month" value={usageSentence(used, allowed, today)} />
         <ReadOnlyField label="Price" value={`${formatDollars(row.price_cents)}/mo`} />
-        <ReadOnlyField label="Email" value={row.email} />
-        <ReadOnlyField label="Phone" value={row.phone} />
+        <ReadOnlyField label="Phone" value={telHref(row.phone) ? <a href={telHref(row.phone)!} className={link}>{row.phone}</a> : row.phone} />
+        <ReadOnlyField label="Email" value={row.email ? <a href={`mailto:${row.email}`} className={`${link} break-all`}>{row.email}</a> : null} wide />
         <ReadOnlyField label="County" value={row.service_county} />
-        <ReadOnlyField label="Location" value={row.service_location} />
+        <ReadOnlyField label="Location" value={row.service_location?.replaceAll("_", " ")} />
         <ReadOnlyField label="Eligibility confirmed" value={yesNo(row.eligibility_confirmed)} />
         <ReadOnlyField label="Veteran" value={yesNo(row.is_veteran)} />
-        <ReadOnlyField label="Disability" value={row.has_disability} />
-        <ReadOnlyField label="Address" value={row.service_address} wide />
+        <ReadOnlyField label="Disability" value={row.has_disability?.replaceAll("_", " ")} />
+        <ReadOnlyField label="Address" value={row.service_address ? <a href={mapsUrl(row.service_address)} target="_blank" rel="noreferrer" className={link}>{row.service_address}</a> : null} wide />
         <ReadOnlyField label="Household notes" value={row.household_notes} wide />
         <ReadOnlyField label="Admin notes" value={row.admin_notes} wide />
       </ReadOnlyGrid>
@@ -117,13 +119,14 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <section className="mt-8">
         <h2 className="font-display text-2xl leading-none">Visits</h2>
         <p className="mt-2 max-w-2xl text-sm leading-5 text-muted">
-          These home visits are on this membership and on the calendar. A cancelled visit does not use one of the monthly cuts.
+          These home visits are on this care plan and on the calendar. A cancelled visit does not use one of the monthly cuts.
         </p>
         <ul className="mt-3 divide-y divide-white/10">
           {linked.length ? linked.map((visit) => (
             <li key={visit.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <Link href={adminPath(`/bookings/${visit.id}`)} className="text-sm text-sun underline">
-                {formatWhen(visit.date, visit.time)}
+              <Link href={adminPath(`/bookings/${visit.id}`)} className="inline-flex min-h-9 items-center gap-2 text-sm">
+                <span className="text-sun underline">{formatWhen(visit.date, visit.time)}</span>
+                <span className="text-muted">{relativeDay(visit.date, today)}</span>
               </Link>
               <StatusBadge status={visit.status} />
             </li>
