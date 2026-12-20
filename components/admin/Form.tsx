@@ -31,7 +31,10 @@ export function AdminForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (confirmText && !window.confirm(confirmText)) return;
+    // A field named confirm_text overrides the prop, so the fields can word the question for what was filled in ("" skips it).
+    const field = event.currentTarget.elements.namedItem("confirm_text");
+    const question = field instanceof HTMLInputElement ? field.value : confirmText;
+    if (question && !window.confirm(question)) return;
     setPending(true);
     const result = await action(new FormData(event.currentTarget));
     setPending(false);

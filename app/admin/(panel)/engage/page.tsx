@@ -5,6 +5,7 @@ import { AdminField, PageHeading, RecordCard } from "@/components/admin/fields";
 import { PromoFields } from "@/components/admin/PromoFields";
 import { DataTable, EmptyState, Td, Th, Warning } from "@/components/admin/ui";
 import { importContacts, optOutContact, sendCampaign } from "@/lib/admin/actions";
+import { formatStamp } from "@/lib/admin/dates";
 import { loadEngage } from "@/lib/admin/data";
 
 // A promo to every client can take a few minutes of texts and emails.
@@ -72,8 +73,8 @@ async function Engage() {
       </div>
       <section className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
         <h2 className="mb-3 font-display text-xl leading-none">New promo</h2>
-        <AdminForm action={sendCampaign} submitLabel="Send" confirmText={`Send this to everyone on the list? Texts go to ${data.texts.length} and emails to ${data.emails.length}, depending on what you chose.`}>
-          <PromoFields channels={channels} />
+        <AdminForm action={sendCampaign} submitLabel="Send">
+          <PromoFields channels={channels} texts={data.texts.length} emails={data.emails.length} />
           <p className="text-xs leading-5 text-muted">
             Texts end with &ldquo;Reply STOP to opt out&rdquo;. Emails go from the Google account connected on Account and end with an unsubscribe line. Fill in the test box to see it on your own phone first; leave it empty to send to everyone.
           </p>
@@ -93,7 +94,7 @@ async function Engage() {
           <tbody>
             {data.campaigns.map((row) => (
               <tr key={row.id}>
-                <Td>{row.created_at.slice(0, 10)}</Td>
+                <Td>{formatStamp(row.created_at)}</Td>
                 <Td>{channels.find((item) => item.value === row.channel)?.label}</Td>
                 <Td>
                   {row.subject ? <span className="block font-medium">{row.subject}</span> : null}
