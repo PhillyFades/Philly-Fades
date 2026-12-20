@@ -2,6 +2,7 @@ import { createdInWeek, formatRange, formatWhen, newYorkToday, weekBounds } from
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
+import { deskTodo, stillOpen, toConfirm } from "@/lib/admin/todo";
 import {
   previewCopy,
   previewEvents,
@@ -68,6 +69,7 @@ export async function loadDashboard(): Promise<{
   weekLabel: string;
   counts: { bookings: number; memberships: number; requests: number };
   missingIntake: number;
+  todo: ReturnType<typeof deskTodo>;
   upcoming: { href: string; title: string; when: string; status: string; address: string | null; phone: string | null }[];
   sample: boolean;
   warning: string | null;
@@ -84,6 +86,7 @@ export async function loadDashboard(): Promise<{
       weekLabel: formatRange(bounds.start, bounds.end),
       counts: { bookings: bookings.length, memberships: memberships.length, requests: requests.length },
       missingIntake: missingIntake(sampleBookings()),
+      todo: deskTodo(sampleBookings(), sampleRequests(), bounds.today),
       upcoming: upcomingFrom(sampleBookings(), sampleRequests()),
       sample: false,
       warning: null,
@@ -109,6 +112,7 @@ export async function loadDashboard(): Promise<{
       requests: requestRows.filter((row) => createdInWeek(row.created_at, bounds)).length,
     },
     missingIntake: missingIntake(bookingRows),
+    todo: deskTodo(bookingRows, requestRows, bounds.today),
     upcoming: upcomingFrom(bookingRows, requestRows),
     sample: bookingRows.some((row) => isSampleId(row.id)),
     warning,
@@ -176,8 +180,9 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
 
 function matchesBooking(row: BookingRow, filters: { status?: string; from?: string; to?: string }) {
   const status = filters.status || "";
-  if (status === "new" && !["new", "requested", "pending_payment"].includes(row.status)) return false;
-  if (status && status !== "new" && row.status !== status) return false;
+  if (status === "new" && !toConfirm.includes(row.status)) return false;
+  if (status === "open" && !stillOpen.includes(row.status)) return false;
+  if (status && status !== "new" && status !== "open" && row.status !== status) return false;
   const day = row.scheduled_date || row.requested_date;
   if (filters.from && day < filters.from) return false;
   if (filters.to && day > filters.to) return false;
