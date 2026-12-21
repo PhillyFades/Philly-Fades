@@ -27,7 +27,7 @@ Tokens are in `app/globals.css` under `@theme inline`. Use them as Tailwind clas
 
 The brand yellow is `#F8C800`, the same yellow as the logo and the van graphics. `gold` and `sun` are both set to it, so every yellow on the public site matches. Don't add another yellow. Use solid yellow fills for the main call to action on a screen, not for decoration. Never color a word inside a headline yellow; headlines are plain white. Body text uses only `text-white`, `text-soft` and `text-muted`, never ad hoc `text-white/65` style grays.
 
-**Logo.** The logo is `/images/logo.webp` (transparent background), set as `logo` in `content/site.ts` and drawn by `Logo` in `components/Logo.tsx`. The favicon is `app/icon.png` and `app/apple-icon.png`, and link previews use `/images/og-logo.jpg` (`ogImage`). Regenerate all three from the same source file when the logo changes.
+**Logo.** The logo is `/images/logo.webp` (transparent background), set as `logo` in `content/site.ts` and drawn by `Logo` in `components/Logo.tsx`. The favicon is `app/icon.png` and `app/apple-icon.png`, and link previews use `/images/og-logo.jpg` (`ogImage`). Regenerate all three from the same source file when the logo changes. `Logo` asks for `sizes="128px"` (its widest use, the footer), so phones load the 384px file, not the 640px one.
 
 ### Admin desk
 
@@ -88,7 +88,7 @@ Frosted glass only works if something real sits behind it. Both surfaces use a f
 
 | Class | Where | Recipe |
 | --- | --- | --- |
-| `.site-backdrop` | Public, behind everything | `mike-work-02.webp`, covered by an ink gradient from 86% to 98% |
+| `.site-backdrop` | Public, behind everything | `backdrop.webp` (a 13 KB softened copy of `mike-work-02.webp`; the gallery keeps the original), covered by an ink gradient from 86% to 98% |
 | `.panel` | Public feature panels | `rgb(30 30 32 / .55)`, `blur(20px) saturate(140%)`, inset top highlight, soft drop shadow |
 | `.bg-card` | Public cards | Same blur as `.panel`, with only the inset highlight |
 | `.form-surface` | Public intake and request forms | `rgb(22 22 24 / .94)`, almost solid so the backdrop photo never shows behind the fields. Muted text inside it is lifted to `#c9c6bf`. Inputs use a `white/7` fill with a `white/28` border |

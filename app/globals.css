@@ -73,7 +73,7 @@ body {
   z-index: -1;
   background:
     linear-gradient(180deg, rgb(11 11 12 / 0.86), rgb(11 11 12 / 0.94) 55%, rgb(11 11 12 / 0.98)),
-    url("/images/mike-work-02.webp") center / cover no-repeat;
+    url("/images/backdrop.webp") center / cover no-repeat;
 }
 
 .bg-card {
@@ -187,7 +187,7 @@ textarea::placeholder {
 .admin-canvas {
   background:
     linear-gradient(180deg, rgb(11 11 12 / 0.86), rgb(11 11 12 / 0.94) 55%, rgb(11 11 12 / 0.98)),
-    url("/images/mike-work-02.webp") center / cover fixed no-repeat;
+    url("/images/backdrop.webp") center / cover fixed no-repeat;
 }
 
 /* Every rounded panel in admin is the public .panel glass. */

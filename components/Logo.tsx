@@ -14,7 +14,7 @@ export function Logo({
       alt={logo.alt}
       width={logo.width}
       height={logo.height}
-      sizes="160px"
+      sizes="128px"
       className={`object-contain ${className}`}
       priority={priority}
     />
