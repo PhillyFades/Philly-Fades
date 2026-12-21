@@ -158,9 +158,9 @@ function DayAgenda({ date, today, closed, entries }: { date: string; today: stri
   return (
     <section aria-live="polite" className="mt-4 rounded-xl border border-white/20 bg-white/5 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-xl leading-none">
+        <h2 className="font-display text-xl leading-none">
           {formatWhen(date)} <span className="text-base text-muted">· {relativeDay(date, today)}</span>
-        </h3>
+        </h2>
         {date >= today ? <NewBookingDrawer key={date} date={date} trigger="+ Visit this day" /> : null}
       </div>
       {closed ? <p className="mt-2 text-sm text-gold">Closed on the public forms.</p> : null}
