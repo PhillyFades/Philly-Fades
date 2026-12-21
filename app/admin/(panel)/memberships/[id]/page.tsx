@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
+import { EditClientDrawer } from "@/components/admin/EditClient";
 import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesNo } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
@@ -56,7 +57,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         </Link>
       </div>
       <PageHeading
-        title={row.full_name}
+        title={
+          <EditClientDrawer client={{ name: row.full_name, phone: row.phone, email: row.email }}>
+            {row.full_name}
+          </EditClientDrawer>
+        }
         lede={`${row.tier_name} · ${formatDollars(row.price_cents)}/mo`}
         action={
           <EditDrawer title="Edit care plan">

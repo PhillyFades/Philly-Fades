@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
 import { NewMembershipDrawer } from "@/components/admin/NewRecords";
+import { EditClientDrawer } from "@/components/admin/EditClient";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadBookings, loadMemberships } from "@/lib/admin/data";
@@ -66,7 +67,10 @@ async function Memberships() {
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
               <RecordName href={adminPath(`/memberships/${row.id}`)}>{row.full_name}</RecordName>
-              <StatusBadge status={row.status} />
+              <span className="-mt-1.5 flex items-center gap-1">
+                <StatusBadge status={row.status} />
+                <EditClientDrawer client={{ name: row.full_name, phone: row.phone, email: row.email }} />
+              </span>
             </div>
             <p className="mt-2 text-sm text-white">
               {row.tier_name} · ${Math.round(row.price_cents / 100)}/mo

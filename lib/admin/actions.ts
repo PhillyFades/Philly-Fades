@@ -11,7 +11,7 @@ import { findMembership, formatDollars } from "@/content/pricing";
 import { newYorkToday, plusFourHours } from "@/lib/admin/dates";
 import { requireAdmin, type AdminSession } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
-import { deleteBlocker } from "@/lib/admin/clients";
+import { clientKey, deleteBlocker } from "@/lib/admin/clients";
 import { loadClient } from "@/lib/admin/data";
 import { clearSampleRecords, sampleBlocks, sampleBookings, sampleMemberships, sampleRequests } from "@/lib/admin/sample";
 import { addressColumns, formatAddress } from "@/lib/address";
@@ -160,6 +160,54 @@ export async function deleteClient(formData: FormData): Promise<AdminResult> {
     ok: true,
     message: `Client deleted: ${visitIds.length} visit${visitIds.length === 1 ? "" : "s"}, ${planIds.length} care plan${planIds.length === 1 ? "" : "s"}.${login}${calendar.every(Boolean) ? "" : " Some visits may still be on Google Calendar."}`,
     href: adminPath("/clients"),
+  };
+}
+
+// A client is not a table: their name, phone and email live on every visit and care plan, and on their sign-in account.
+export async function saveClient(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const key = text(formData, "key", 400);
+  const name = text(formData, "client_name", 120);
+  const phone = text(formData, "client_phone", 40);
+  const email = text(formData, "client_email", 200).toLowerCase();
+  if (name.length < 2) return { ok: false, message: "Add the client's name." };
+  if (email && !emailOk(email)) return { ok: false, message: "That email does not look right." };
+  if (phone && digits(phone).length < 7) return { ok: false, message: "That phone number is too short." };
+  if (!email && !phone) return { ok: false, message: "Keep a phone or an email so you can reach them." };
+  if (current.preview) return { ok: true, message: "Preview does not save clients." };
+  const record = await loadClient(key);
+  if (!record) return { ok: false, message: "That client is not on file." };
+  if (record.plans.length && !email) return { ok: false, message: "A care plan needs an email for billing." };
+  if (record.account && !email) return { ok: false, message: "Their account signs in with an email, so keep one." };
+  // The sign-in account goes first: if its email is taken, nothing else changes and the client stays in one piece.
+  if (record.account) {
+    const service = getSupabaseAdmin();
+    const found = service ? await service.auth.admin.getUserById(record.account.id) : null;
+    const user = found?.data.user;
+    if (!service || !user) return { ok: false, message: "Their sign-in account could not be reached, so nothing was changed. Try again." };
+    const { error } = await service.auth.admin.updateUserById(user.id, {
+      ...(email !== record.account.email.toLowerCase() ? { email, email_confirm: true } : {}),
+      user_metadata: { ...user.user_metadata, full_name: name, phone },
+    });
+    if (error) return { ok: false, message: error.code === "email_exists" ? "Another sign-in already uses that email." : `Nothing was changed: ${error.message}` };
+  }
+  const visitIds = record.visits.map((row) => row.id);
+  const planIds = record.plans.map((row) => row.id);
+  if (visitIds.length) {
+    const { error } = await current.supabase!.from("bookings").update({ client_name: name, client_phone: phone || null, client_email: email || null }).in("id", visitIds);
+    if (error) return { ok: false, message: error.message };
+  }
+  if (planIds.length) {
+    const { error } = await current.supabase!.from("membership_signups").update({ full_name: name, phone, email }).in("id", planIds);
+    if (error) return { ok: false, message: `Visits saved, but the care plan was not: ${error.message}` };
+  }
+  revalidatePath("/admin", "layout");
+  const moved = clientKey({ email, phone, name });
+  return {
+    ok: true,
+    message: "Client saved.",
+    // The profile URL is built from the email or phone, so send the browser to the new one when it changed.
+    ...(formData.get("profile") && moved !== key ? { href: adminPath(`/clients/${moved}`) } : {}),
   };
 }
 

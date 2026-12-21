@@ -8,7 +8,7 @@ const toneClass: Record<DeskTone, string> = {
   muted: "border border-line text-muted",
 };
 
-export function PageHeading({ title, lede, action }: { title: string; lede?: string; action?: ReactNode }) {
+export function PageHeading({ title, lede, action }: { title: ReactNode; lede?: string; action?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>

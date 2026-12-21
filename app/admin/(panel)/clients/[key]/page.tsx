@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { InviteClientDrawer, NewBookingDrawer } from "@/components/admin/NewRecords";
 import { AdminForm } from "@/components/admin/Form";
+import { EditClientDrawer } from "@/components/admin/EditClient";
 import { deleteClient } from "@/lib/admin/actions";
 import { StatusBadge } from "@/components/admin/ui";
 import { VisitCard } from "@/components/admin/VisitCard";
@@ -72,7 +73,11 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         All clients
       </Link>
       <PageHeading
-        title={name}
+        title={
+          <EditClientDrawer client={{ name, phone, email }} profile>
+            {name}
+          </EditClientDrawer>
+        }
         lede={[personLabel(category), `Client since ${formatStamp(earliest(visits, plans) || account?.invitedAt)}`, accountStatus(account)].filter(Boolean).join(" · ")}
         action={
           <div className="flex flex-wrap gap-2">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EditClientDrawer } from "@/components/admin/EditClient";
 import { StatusBadge } from "@/components/admin/ui";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
@@ -36,12 +37,15 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
         </p>
 
         {hideClient ? null : <div className="mt-3 border-t border-line pt-3">
+          <div className="-my-1.5 flex items-center justify-between gap-2">
           <Link
             href={adminPath(`/clients/${bookingKey(row)}`)}
             className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
           >
             {row.client_name}
           </Link>
+          <EditClientDrawer client={{ name: row.client_name, phone: row.client_phone, email: row.client_email }} />
+          </div>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
             {tel ? (
               <a href={tel} className="text-gold hover:underline">
