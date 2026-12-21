@@ -50,14 +50,14 @@ function GalleryCard({ item }: { item: GalleryRow }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h2 className="line-clamp-2 font-display text-lg leading-tight">{item.alt || "Untitled"}</h2>
-            <div className="flex shrink-0 items-center gap-2">
-              <EditDrawer title="Edit gallery item">
-                <GalleryEditor item={item} />
-              </EditDrawer>
-              <AdminForm action={deleteGalleryItem} confirmText="Remove this gallery item?" submitLabel="Delete" tone="danger" compact>
-                <input type="hidden" name="id" value={item.id} />
-              </AdminForm>
-            </div>
+            <EditDrawer title="Edit gallery item">
+              <GalleryEditor item={item} />
+              <div className="mt-6 border-t border-line pt-4">
+                <AdminForm action={deleteGalleryItem} confirmText="Remove this gallery item?" submitLabel="Delete photo" tone="danger" compact>
+                  <input type="hidden" name="id" value={item.id} />
+                </AdminForm>
+              </div>
+            </EditDrawer>
           </div>
           {item.instagram_url ? <p className="mt-1 truncate text-xs text-muted">{item.instagram_url}</p> : null}
           <div className="mt-2 flex flex-wrap gap-1.5">
