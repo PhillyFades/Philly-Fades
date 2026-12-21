@@ -102,11 +102,11 @@ export function NewEventDrawer() {
     <EditDrawer title="New event" trigger="New event" tone="primary">
       <AdminForm action={createEventRequest} submitLabel="Save event">
         <p className="text-sm leading-5 text-muted">
-          For an event a broker or planner books by phone. Nails are {formatDollars(nailRate.centsPerHour)} an hour per tech, and the tech count comes from the attendance and crowd. Chair massage is {formatDollars(massageRate.centsPerHour)} an hour. Add your barber price to the quote, then make the payment link on the next page.
+          For an event an event host or planner books by phone. Nails are {formatDollars(nailRate.centsPerHour)} an hour per tech, and the tech count comes from the attendance and crowd. Chair massage is {formatDollars(massageRate.centsPerHour)} an hour. Add your barber price to the quote, then make the payment link on the next page.
         </p>
         <AdminFields>
-          <AdminField label="Broker name" name="broker_name" span={3} required autoComplete="off" />
-          <AdminField label="Broker email" name="email" type="email" inputMode="email" span={2} required />
+          <AdminField label="Event host" name="broker_name" span={3} required autoComplete="off" />
+          <AdminField label="Event host email" name="email" type="email" inputMode="email" span={2} required />
           <AdminField label="Phone" name="phone" type="tel" inputMode="tel" required />
           <AdminField label="Client or event name" name="organization" span={3} required />
           <AdminField label="Date" name="event_date" type="date" width="narrow" required />

@@ -319,7 +319,7 @@ export async function saveRequest(formData: FormData): Promise<AdminResult> {
   return { ok: true, message: "Saved" };
 }
 
-// A broker or planner calls with an event; Mike enters it here, then sends a payment link.
+// An event host or planner calls with an event; Mike enters it here, then sends a payment link.
 export async function createEventRequest(formData: FormData): Promise<AdminResult> {
   const current = await session();
   const broker = text(formData, "broker_name", 120);
@@ -336,9 +336,9 @@ export async function createEventRequest(formData: FormData): Promise<AdminResul
   const crowd = choice?.nails ? findCrowdMix(text(formData, "crowd", 20)) : null;
   const massage = checked(formData, "massage");
   const quote = text(formData, "quote", 20);
-  if (broker.length < 2) return { ok: false, message: "Add the broker's name." };
+  if (broker.length < 2) return { ok: false, message: "Add the event host's name." };
   if (client.length < 2) return { ok: false, message: "Add the client or event name." };
-  if (!emailOk(email)) return { ok: false, message: "Add the broker's email. The payment receipt goes there." };
+  if (!emailOk(email)) return { ok: false, message: "Add the event host's email. The payment receipt goes there." };
   if (digits(phone).length < 10) return { ok: false, message: "Add a 10-digit phone number." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, message: "Set the event date." };
   if (location.length < 3) return { ok: false, message: "Add where the event is." };
@@ -366,14 +366,14 @@ export async function createEventRequest(formData: FormData): Promise<AdminResul
     email,
     phone,
     package_id: "community-event",
-    package_name: "Event booked by a broker",
+    package_name: "Event booked by an event host",
     starting_price_cents: services.cents || null,
     quote_cents: quoteCents,
     event_date: date,
     event_location: location,
     location_type: "community_site",
     guest_count: guests,
-    notes: [`Broker: ${broker}`, services.text, text(formData, "notes", 2000)].filter(Boolean).join("\n\n"),
+    notes: [`Event host: ${broker}`, services.text, text(formData, "notes", 2000)].filter(Boolean).join("\n\n"),
     compliance_acknowledged: true,
     eligibility_confirmed: false,
     status: quoteCents ? "confirmed" : "reviewing",
@@ -415,7 +415,7 @@ export async function makeEventPaymentLink(formData: FormData): Promise<AdminRes
     && await sendSms(row.phone, `${site.name}: here is the ${formatDollars(row.quote_cents)} payment link for ${row.organization || "your event"} on ${row.event_date}: ${link.url} Questions: ${site.phone}. Reply STOP to opt out.`);
   return {
     ok: true,
-    message: `${texted ? `Texted to ${row.phone}. You can also copy` : "Copy"} the ${formatDollars(row.quote_cents)} payment link below${texted ? "" : " and send it to the broker"}. It can be paid once${row.payment_link_id ? ", and the earlier link no longer works" : ""}.${stored.ok ? "" : " The link was not saved on the request, so copy it now."}`,
+    message: `${texted ? `Texted to ${row.phone}. You can also copy` : "Copy"} the ${formatDollars(row.quote_cents)} payment link below${texted ? "" : " and send it to the event host"}. It can be paid once${row.payment_link_id ? ", and the earlier link no longer works" : ""}.${stored.ok ? "" : " The link was not saved on the request, so copy it now."}`,
     link: link.url,
   };
 }
