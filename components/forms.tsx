@@ -428,10 +428,10 @@ function PersonQuestions({
   );
 }
 
-function DateNote({ blocks }: { blocks: ScheduleBlock[] }) {
+function DateNote({ blocks, className = "mt-2" }: { blocks: ScheduleBlock[]; className?: string }) {
   const notes = describeBlocks(blocks);
   if (!notes.length) return null;
-  return <p className="mt-2 text-sm leading-6 text-muted">{notes.join(". ")}.</p>;
+  return <p className={`${className} text-sm leading-6 text-muted`}>{notes.join(". ")}.</p>;
 }
 
 function EligibilityBox({
@@ -541,14 +541,17 @@ export function BookingForm({
                 <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
               </Field>
             </div>
+          </div>
+          {/* Date and time share a row on phones too, so the form is shorter. */}
+          <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-5">
             <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
               <input {...inputProps("requestedDate", errors.requestedDate)} type="date" required />
-              <DateNote blocks={blocks} />
             </Field>
             <Field label="Preferred time" name="requestedTime" error={errors.requestedTime}>
               <input {...inputProps("requestedTime", errors.requestedTime)} type="time" required />
             </Field>
           </div>
+          <DateNote blocks={blocks} className="-mt-2" />
           <AddressFields legend="Service address" errors={errors} resetKey={addressReset} onFill={dropErrors} />
           <Field label="Visit type" name="feePlan" error={errors.feePlan}>
             <select
@@ -729,15 +732,15 @@ export function MembershipForm({
         <p className="text-sm leading-6 text-muted">
           This visit is held on the calendar and counts toward the plan. Later visits use the home-visit form with this email.
         </p>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-5">
           <Field label="Date" name="firstVisitDate" error={errors.firstVisitDate}>
             <input {...inputProps("firstVisitDate", errors.firstVisitDate)} type="date" required />
-            <DateNote blocks={blocks} />
           </Field>
           <Field label="Time" name="firstVisitTime" error={errors.firstVisitTime}>
             <input {...inputProps("firstVisitTime", errors.firstVisitTime)} type="time" required />
           </Field>
         </div>
+        <DateNote blocks={blocks} className="-mt-2" />
       </fieldset>
       <div className="grid gap-5 md:grid-cols-2">
         <div className="md:col-span-2">

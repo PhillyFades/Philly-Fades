@@ -102,8 +102,9 @@ export function AddressFields({
   return (
     <fieldset className="space-y-4">
       <legend className="text-base font-semibold text-white">{legend}</legend>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="text-sm text-white md:col-span-2">
+      {/* Two columns on phones too: street, unit and city span both; state and ZIP share a row. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-x-3 gap-y-5 md:grid-cols-2 md:gap-5">
+        <div className="col-span-2 text-sm text-white">
         <label className="block" htmlFor="addressLine1">
           <span className="mb-2 block font-medium">Street address</span>
           <input
@@ -150,7 +151,7 @@ export function AddressFields({
         ) : null}
         {errors.addressLine1 ? <span className="mt-2 block text-sm text-[#ffb4b4]">{errors.addressLine1}</span> : null}
         </div>
-        <label className="block text-sm text-white" htmlFor="addressLine2">
+        <label className="block text-sm text-white max-md:col-span-2" htmlFor="addressLine2">
           <span className="mb-2 block font-medium">Apt, suite, or unit</span>
           <input
             id="addressLine2"
@@ -160,7 +161,7 @@ export function AddressFields({
             onChange={(event) => setLine2(event.target.value)}
           />
         </label>
-        <label className="block text-sm text-white" htmlFor="city">
+        <label className="block text-sm text-white max-md:col-span-2" htmlFor="city">
           <span className="mb-2 block font-medium">City</span>
           <input
             id="city"
