@@ -5,7 +5,7 @@ import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { AdminCheck, AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, RecordCard } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
-import { addSlot, deleteSlot, makeEventPaymentLink, offerToStaff, saveRequest } from "@/lib/admin/actions";
+import { addSlot, deleteSlot, makeEventPaymentLink, offerToStaff, saveRequest, sendEventInvoice } from "@/lib/admin/actions";
 import { loadRequest, loadStaff } from "@/lib/admin/data";
 import { matchStaff, nailTechsFromNotes, skillsForNotes, staffSkills } from "@/lib/staff";
 import { adminPath } from "@/lib/admin/path";
@@ -80,6 +80,23 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     </label>
                   ) : null}
                 </AdminForm>
+                {row.payment_link_url ? (
+                  <div className="mt-6 border-t border-line pt-4">
+                    <AdminForm
+                      action={sendEventInvoice}
+                      submitLabel="Send invoice"
+                      confirmText={row.email ? `Email the $${Math.round((row.payment_link_cents ?? 0) / 100)} invoice to ${row.email}?` : undefined}
+                    >
+                      <input type="hidden" name="id" value={row.id} />
+                      <h3 className="font-display text-lg leading-none">Invoice</h3>
+                      <p className="text-sm leading-5 text-muted">
+                        {row.email
+                          ? `Emails ${row.email} an invoice for $${Math.round((row.payment_link_cents ?? 0) / 100)} with a Pay button for the current link, from the desk Gmail.`
+                          : "Add the client's email with Edit first."}
+                      </p>
+                    </AdminForm>
+                  </div>
+                ) : null}
               </EditDrawer>
             )}
             <EditDrawer title="Add a 4-hour slot" trigger="+ Slot" tone="primary">

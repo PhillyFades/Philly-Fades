@@ -221,6 +221,7 @@ The site's wording is part of its compliance. Wording strings live in `content/`
 | Business details (name, phone, email, starting price) | `content/site.ts` |
 | Compliance wording, qualifying reasons, address types, license | `content/compliance.ts` |
 | Photos and logo | `public/images/` |
+| Event invoice email: amount due and due date only (inline-styled HTML: `ink` page, `#161618` card, `sun` Pay button; logo is `logo-email.png` because email clients drop webp) | `lib/invoice-email.ts` |
 
 ## 8. Changing the theme safely
 

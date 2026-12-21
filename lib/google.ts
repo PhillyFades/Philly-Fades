@@ -293,14 +293,15 @@ function subject(notice: VisitNotice, kind: MailKind) {
   return `${titles[kind]} · ${headerSafe(notice.name)} · ${whenLabel(notice)}`;
 }
 
-function rawMessage(to: string, subjectLine: string, body: string) {
+function rawMessage(to: string, subjectLine: string, body: string, html?: string) {
+  const boundary = "pf-alt-boundary";
   const message = [
     `To: ${headerSafe(to)}`,
     `Subject: ${headerSafe(subjectLine)}`,
     "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=utf-8",
-    "",
-    body,
+    ...(html
+      ? [`Content-Type: multipart/alternative; boundary="${boundary}"`, "", `--${boundary}`, "Content-Type: text/plain; charset=utf-8", "", body, `--${boundary}`, "Content-Type: text/html; charset=utf-8", "", html, `--${boundary}--`]
+      : ["Content-Type: text/plain; charset=utf-8", "", body]),
   ].join("\r\n");
   return Buffer.from(message).toString("base64url");
 }
@@ -399,12 +400,12 @@ async function calendarCall(account: GoogleEnv, token: string, notice: VisitNoti
   return { calendar: updating ? ("updated" as const) : ("created" as const), eventId: payload.id, eventUrl: safeGoogleUrl(payload.htmlLink) };
 }
 
-async function sendMail(token: string, to: string, subjectLine: string, body: string, fetchImpl: typeof fetch) {
+async function sendMail(token: string, to: string, subjectLine: string, body: string, fetchImpl: typeof fetch, html?: string) {
   if (!emailOk(to)) return false;
   const response = await fetchImpl("https://www.googleapis.com/gmail/v1/users/me/messages/send", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ raw: rawMessage(to, subjectLine, body) }),
+    body: JSON.stringify({ raw: rawMessage(to, subjectLine, body, html) }),
     signal: AbortSignal.timeout(8000),
   });
   return response.ok;
@@ -471,11 +472,11 @@ export async function removeCalendarEvent(eventId: string | null | undefined, de
 }
 
 /** A plain email to one client through the desk Gmail. False when Google is not connected. */
-export async function sendClientEmail(to: string, subjectLine: string, body: string) {
+export async function sendClientEmail(to: string, subjectLine: string, body: string, html?: string) {
   const account = await loadGoogleAccount({});
   if (!account) return false;
   try {
-    return await sendMail(await accessToken(account, fetch, true), to, subjectLine, body, fetch);
+    return await sendMail(await accessToken(account, fetch, true), to, subjectLine, body, fetch, html);
   } catch (error) {
     console.error("Client email failed", error instanceof Error ? error.message : error);
     return false;
