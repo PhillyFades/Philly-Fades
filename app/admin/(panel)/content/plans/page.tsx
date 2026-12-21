@@ -61,14 +61,14 @@ function PlanCard({ plan }: { plan: PlanRow }) {
     <RecordCard>
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-display text-xl leading-none">{plan.name}</h2>
-        <div className="flex shrink-0 items-center gap-2">
-          <EditDrawer title={`Edit ${plan.name}`}>
-            <PlanForm plan={plan} />
-          </EditDrawer>
-          <AdminForm action={deletePlan} confirmText={`Delete ${plan.name}?`} submitLabel="Delete" tone="danger" compact>
-            <input type="hidden" name="id" value={plan.id} />
-          </AdminForm>
-        </div>
+        <EditDrawer title={`Edit ${plan.name}`}>
+          <PlanForm plan={plan} />
+          <div className="mt-6 border-t border-line pt-4">
+            <AdminForm action={deletePlan} confirmText={`Delete ${plan.name}?`} submitLabel="Delete plan" tone="danger" compact>
+              <input type="hidden" name="id" value={plan.id} />
+            </AdminForm>
+          </div>
+        </EditDrawer>
       </div>
       <p className="mt-2 text-sm text-white">
         {formatDollars(plan.price_cents)} <span className="text-muted">/ {plan.cadence}</span>

@@ -33,14 +33,14 @@ async function EventsAdmin() {
           <RecordCard key={item.id}>
             <div className="flex items-start justify-between gap-2">
               <h2 className="font-display text-xl leading-none">{item.title}</h2>
-              <div className="flex shrink-0 items-center gap-2">
-                <EditDrawer title={`Edit ${item.title}`}>
-                  <EventForm item={item} />
-                </EditDrawer>
-                <AdminForm action={deleteEvent} confirmText="Delete this event?" submitLabel="Delete" tone="danger" compact>
-                  <input type="hidden" name="id" value={item.id} />
-                </AdminForm>
-              </div>
+              <EditDrawer title={`Edit ${item.title}`}>
+                <EventForm item={item} />
+                <div className="mt-6 border-t border-line pt-4">
+                  <AdminForm action={deleteEvent} confirmText={`Delete ${item.title}?`} submitLabel="Delete event" tone="danger" compact>
+                    <input type="hidden" name="id" value={item.id} />
+                  </AdminForm>
+                </div>
+              </EditDrawer>
             </div>
             <p className="mt-2 text-sm text-white">{item.event_date || "Date not set"}</p>
             {item.location ? <p className="mt-1 line-clamp-1 text-sm text-muted">{item.location}</p> : null}

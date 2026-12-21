@@ -6,6 +6,7 @@ import { EmptyState, Warning } from "@/components/admin/ui";
 import { deleteStaff, saveStaff } from "@/lib/admin/actions";
 import { loadStaff } from "@/lib/admin/data";
 import { telHref } from "@/lib/admin/clients";
+import { smsHref } from "@/lib/admin/reminder";
 import { skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
 
 export default function StaffPage() {
@@ -89,6 +90,11 @@ async function Staff() {
               ) : (
                 <span className="inline-flex min-h-9 items-center text-soft">{row.phone}</span>
               )}
+              {telHref(row.phone) ? (
+                <a href={smsHref(telHref(row.phone)!, `Hi ${row.name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  Text
+                </a>
+              ) : null}
               {row.email ? (
                 <a href={`mailto:${row.email}`} className="inline-flex min-h-9 items-center break-all text-gold hover:underline">
                   {row.email}
