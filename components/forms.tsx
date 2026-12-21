@@ -534,14 +534,27 @@ export function BookingForm({
               <input {...inputProps("clientName", errors.clientName)} autoComplete="name" required />
             </Field>
             <Field label="Phone" name="clientPhone" error={errors.clientPhone}>
-              <input {...inputProps("clientPhone", errors.clientPhone)} type="tel" autoComplete="tel" />
+              <input
+                {...inputProps("clientPhone", errors.clientPhone)}
+                type="tel"
+                autoComplete="tel"
+                aria-describedby={errors.clientPhone ? "clientPhone-error contact-note" : "contact-note"}
+              />
             </Field>
             <div className="md:col-span-2">
               <Field label="Email" name="clientEmail" error={errors.clientEmail}>
-                <input {...inputProps("clientEmail", errors.clientEmail)} type="email" autoComplete="email" />
+                <input
+                  {...inputProps("clientEmail", errors.clientEmail)}
+                  type="email"
+                  autoComplete="email"
+                  aria-describedby={errors.clientEmail ? "clientEmail-error contact-note" : "contact-note"}
+                />
               </Field>
             </div>
           </div>
+          <p id="contact-note" className="-mt-2 text-sm leading-6 text-muted">
+            Give a mobile number or an email, so Mike can confirm the visit. A mobile also gets text updates.
+          </p>
           {/* Date and time share a row on phones too, so the form is shorter. */}
           <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-5">
             <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
