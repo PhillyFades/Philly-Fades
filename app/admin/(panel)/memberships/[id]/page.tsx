@@ -49,10 +49,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="flex gap-4 text-xs">
-        <Link href={adminPath("/memberships")} className="text-sun hover:underline">
+        <Link href={adminPath("/memberships")} className="inline-flex min-h-6 items-center text-sun hover:underline">
           All care plans
         </Link>
-        <Link href={adminPath(`/clients/${memberKey(row)}`)} className="text-sun hover:underline">
+        <Link href={adminPath(`/clients/${memberKey(row)}`)} className="inline-flex min-h-6 items-center text-sun hover:underline">
           Client profile
         </Link>
       </div>
