@@ -126,10 +126,18 @@ textarea {
   border: 1px solid rgb(255 255 255 / 0.28);
   background: rgb(255 255 255 / 0.07);
   color: #f5f3ee;
-  padding: 0.8rem 0.9rem;
+  padding: 0.8rem var(--field-px, 0.9rem);
   font: inherit;
   font-size: 16px;
   line-height: 1.4;
+}
+
+/* Date and time share a row on phones: slimmer side padding keeps "12/28/2026" and "10:00 AM" from clipping. */
+@media (max-width: 767px) {
+  input[type="date"],
+  input[type="time"] {
+    --field-px: 0.6rem;
+  }
 }
 
 input[type="checkbox"],
