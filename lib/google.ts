@@ -293,14 +293,20 @@ function subject(notice: VisitNotice, kind: MailKind) {
   return `${titles[kind]} · ${headerSafe(notice.name)} · ${whenLabel(notice)}`;
 }
 
-function rawMessage(to: string, subjectLine: string, body: string, html?: string) {
+// Base64 parts keep HTML lines under the 998-character mail limit, and base64 can never contain the boundary.
+function part(type: "plain" | "html", content: string) {
+  const encoded = Buffer.from(content).toString("base64").replace(/.{76}/g, "$&\r\n");
+  return [`Content-Type: text/${type}; charset=utf-8`, "Content-Transfer-Encoding: base64", "", encoded];
+}
+
+export function rawMessage(to: string, subjectLine: string, body: string, html?: string) {
   const boundary = "pf-alt-boundary";
   const message = [
     `To: ${headerSafe(to)}`,
     `Subject: ${headerSafe(subjectLine)}`,
     "MIME-Version: 1.0",
     ...(html
-      ? [`Content-Type: multipart/alternative; boundary="${boundary}"`, "", `--${boundary}`, "Content-Type: text/plain; charset=utf-8", "", body, `--${boundary}`, "Content-Type: text/html; charset=utf-8", "", html, `--${boundary}--`]
+      ? [`Content-Type: multipart/alternative; boundary="${boundary}"`, "", `--${boundary}`, ...part("plain", body), `--${boundary}`, ...part("html", html), `--${boundary}--`]
       : ["Content-Type: text/plain; charset=utf-8", "", body]),
   ].join("\r\n");
   return Buffer.from(message).toString("base64url");

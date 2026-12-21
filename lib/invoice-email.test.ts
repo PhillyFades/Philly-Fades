@@ -23,3 +23,12 @@ test("the invoice escapes client text and carries the pay link", () => {
 test("the invoice refuses a pay link that is not https", () => {
   assert.throws(() => eventInvoiceEmail({ ...base, payUrl: "javascript:alert(1)" }));
 });
+
+test("the HTML invoice goes out as base64 parts with short lines", async () => {
+  const { rawMessage } = await import("./google");
+  const mail = eventInvoiceEmail(base);
+  const raw = Buffer.from(rawMessage("a@b.co", mail.subject, mail.text, mail.html), "base64url").toString();
+  assert.ok(raw.split("\r\n").every((line) => line.length <= 998));
+  const htmlPart = raw.split("--pf-alt-boundary")[2].split("\r\n\r\n")[1].replace(/\r\n/g, "");
+  assert.equal(Buffer.from(htmlPart, "base64").toString(), mail.html);
+});
