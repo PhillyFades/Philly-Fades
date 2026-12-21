@@ -73,7 +73,7 @@ async function Memberships() {
               </span>
             </div>
             <p className="mt-2 text-sm text-white">
-              {row.tier_name} · ${Math.round(row.price_cents / 100)}/mo
+              {row.tier_name} · {formatDollars(row.price_cents)}/mo
             </p>
             <p className="mt-1 text-sm text-muted">{usageSentence(used, allowed, today)}</p>
             {next ? (

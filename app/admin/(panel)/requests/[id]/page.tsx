@@ -9,7 +9,8 @@ import { addSlot, deleteSlot, makeEventPaymentLink, offerToStaff, saveRequest, s
 import { loadRequest, loadStaff } from "@/lib/admin/data";
 import { matchStaff, nailTechsFromNotes, skillsForNotes, staffSkills } from "@/lib/staff";
 import { adminPath } from "@/lib/admin/path";
-import { formatClock, formatWhen, relativeDay } from "@/lib/admin/dates";
+import { formatDollars } from "@/content/pricing";
+import { formatClock, formatStamp, formatWhen, relativeDay } from "@/lib/admin/dates";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
@@ -68,7 +69,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                   <input type="hidden" name="id" value={row.id} />
                   <p className="text-sm leading-5 text-muted">
                     {row.quote_cents
-                      ? `A Stripe link for the $${Math.round(row.quote_cents / 100)} quote that can be paid once. Send it to ${row.contact_name}. The request turns confirmed when it is paid.`
+                      ? `A Stripe link for the ${formatDollars(row.quote_cents)} quote that can be paid once. Send it to ${row.contact_name}. The request turns confirmed when it is paid.`
                       : "Set the quote with Edit first."}
                     {row.payment_link_url ? " Making a new link switches off the old one." : ""}
                   </p>
@@ -85,13 +86,13 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     <AdminForm
                       action={sendEventInvoice}
                       submitLabel="Send invoice"
-                      confirmText={row.email ? `Email the $${Math.round((row.payment_link_cents ?? 0) / 100)} invoice to ${row.email}?` : undefined}
+                      confirmText={row.email ? `Email the ${formatDollars(row.payment_link_cents ?? 0)} invoice to ${row.email}?` : undefined}
                     >
                       <input type="hidden" name="id" value={row.id} />
                       <h3 className="font-display text-lg leading-none">Invoice</h3>
                       <p className="text-sm leading-5 text-muted">
                         {row.email
-                          ? `Emails ${row.email} an invoice for $${Math.round((row.payment_link_cents ?? 0) / 100)} with a Pay button for the current link, from the desk Gmail.`
+                          ? `Emails ${row.email} an invoice for ${formatDollars(row.payment_link_cents ?? 0)} with a Pay button for the current link, from the desk Gmail.`
                           : "Add the client's email with Edit first."}
                       </p>
                     </AdminForm>
@@ -119,16 +120,16 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Phone" value={telHref(row.phone) ? <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">{row.phone}</a> : row.phone} />
         <ReadOnlyField label="Date" value={row.event_date ? `${formatWhen(row.event_date)} · ${relativeDay(row.event_date)}` : null} />
         <ReadOnlyField label="Guests" value={row.guest_count} />
-        <ReadOnlyField label="Quote" value={row.quote_cents == null ? "—" : `$${Math.round(row.quote_cents / 100)}`} />
+        <ReadOnlyField label="Quote" value={row.quote_cents == null ? "—" : formatDollars(row.quote_cents)} />
         <ReadOnlyField label="Location type" value={row.location_type ? String(row.location_type).replaceAll("_", " ") : null} />
         <ReadOnlyField label="Location" value={row.event_location ? <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">{row.event_location}</a> : null} wide />
         <ReadOnlyField
           label="Payment"
           value={
             row.paid_at
-              ? `Paid $${Math.round((row.amount_paid_cents ?? 0) / 100)} on ${String(row.paid_at).slice(0, 10)}`
+              ? `Paid ${formatDollars(row.amount_paid_cents ?? 0)} on ${formatStamp(row.paid_at)}`
               : row.payment_link_url
-                ? `Link for $${Math.round((row.payment_link_cents ?? 0) / 100)} sent, not paid yet${row.payment_link_cents !== row.quote_cents ? ". The quote changed, so make a new link" : ""}`
+                ? `Link for ${formatDollars(row.payment_link_cents ?? 0)} sent, not paid yet${row.payment_link_cents !== row.quote_cents ? ". The quote changed, so make a new link" : ""}`
                 : "No payment link yet"
           }
           wide

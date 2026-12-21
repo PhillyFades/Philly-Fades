@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { NewEventDrawer } from "@/components/admin/NewRecords";
-import { formatClock, formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { formatDollars } from "@/content/pricing";
+import { formatClock, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadRequests } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { groupRequests, requestGroups } from "@/lib/admin/request-groups";
@@ -17,7 +18,8 @@ export default function RequestsPage() {
 
 async function Requests() {
   const { rows, warning } = await loadRequests();
-  const groups = groupRequests(rows, newYorkToday());
+  const today = newYorkToday();
+  const groups = groupRequests(rows, today);
   return (
     <>
       <PageHeading title="Requests" lede="New requests first, soonest date at the top. Open a name to set the slots, the quote and the payment link." action={<NewEventDrawer />} />
@@ -38,7 +40,9 @@ async function Requests() {
               <RecordName href={adminPath(`/requests/${row.id}`)}>{row.organization || row.contact_name}</RecordName>
               <StatusBadge status={row.status} />
             </div>
-            <p className="mt-2 text-sm text-white">{row.package_name}</p>
+            <p className="mt-2 text-sm text-white">
+              {[row.package_name, relativeDay(row.slots?.[0]?.slot_date || row.event_date || "", today)].filter(Boolean).join(" · ")}
+            </p>
             {services(row.notes) ? <p className="mt-1 text-sm text-gold">{services(row.notes)}</p> : null}
             <p className="mt-1 line-clamp-2 text-sm text-muted">
               {row.slots?.length
@@ -46,7 +50,7 @@ async function Requests() {
                 : `${formatWhen(row.event_date)} · ${row.guest_count} guests · no slots yet`}
             </p>
             <p className="mt-1 text-sm text-white">
-              {row.quote_cents == null ? "No quote" : `$${Math.round(row.quote_cents / 100)}`}
+              {row.quote_cents == null ? "No quote" : formatDollars(row.quote_cents)}
               {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
             </p>
           </RecordCard>
