@@ -6,7 +6,8 @@ import { Card, Container, PageHero } from "@/components/ui";
 import { formatDollars } from "@/content/pricing";
 import { signOutClient } from "@/lib/account-actions";
 import { accountAddress, accountFromUser, exactly } from "@/lib/accounts";
-import { formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
+import { smsHref } from "@/lib/admin/reminder";
 import { splitVisits, visitStatusLabel } from "@/lib/account-visits";
 import { site } from "@/content/site";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -35,10 +36,12 @@ async function AccountPageBody() {
       ])
     : [[], []];
   const dateOf = (row: Visit) => row.scheduled_date || row.requested_date;
-  const { upcoming, recent } = splitVisits(visits, newYorkToday());
+  const today = newYorkToday();
+  const { upcoming, recent } = splitVisits(visits, today);
+  const first = account.name.split(" ")[0] || "";
   return (
     <>
-      <PageHero eyebrow="Your account" title={`Hi, ${account.name.split(" ")[0] || "there"}.`}>
+      <PageHero eyebrow="Your account" title={`Hi, ${first || "there"}.`}>
         Your home visits and care plan in one place. To book or change a visit, call or text Mike at{" "}
         <a href={site.phoneHref} className="text-sun hover:underline">
           {site.phone}
@@ -51,13 +54,21 @@ async function AccountPageBody() {
             <h2 className="type-h3 text-white">Upcoming visits</h2>
             {upcoming.length ? (
               <ul className="mt-4 space-y-3 text-soft">
-                {upcoming.map((row) => (
-                  <li key={row.id}>
-                    <span className="block text-white">{formatWhen(dateOf(row), row.scheduled_time || row.requested_time)}</span>
-                    <span className="block text-sm">{visitStatusLabel(row.status)}</span>
-                    <span className="block text-sm">{row.service_address}</span>
-                  </li>
-                ))}
+                {upcoming.map((row) => {
+                  const when = formatWhen(dateOf(row), row.scheduled_time || row.requested_time);
+                  return (
+                    <li key={row.id}>
+                      <span className="block text-white">
+                        {when} <span className="text-soft">· {relativeDay(dateOf(row), today)}</span>
+                      </span>
+                      <span className="block text-sm">{visitStatusLabel(row.status)}</span>
+                      <span className="block text-sm">{row.service_address}</span>
+                      <a href={smsHref(site.phoneHref, `Hi Mike, it's ${first || account.name}. About my home visit on ${when.replace(" · ", " at ")}: `)} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
+                        Text Mike about this visit
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="mt-4 text-soft">No visits on the calendar yet.</p>
