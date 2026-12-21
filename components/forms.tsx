@@ -556,7 +556,7 @@ export function BookingForm({
             Give a mobile number or an email, so Mike can confirm the visit. A mobile also gets text updates.
           </p>
           {/* Date and time share a row on phones too, so the form is shorter. */}
-          <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-5">
+          <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 max-[359px]:grid-cols-1 md:grid-cols-2 md:gap-5">
             <Field label="Preferred date" name="requestedDate" error={errors.requestedDate}>
               <input {...inputProps("requestedDate", errors.requestedDate)} type="date" required />
             </Field>
@@ -740,12 +740,13 @@ export function MembershipForm({
           ))}
         </select>
       </Field>
-      <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4">
-        <legend className="px-2 text-[11px] uppercase tracking-[0.2em] text-gold">First visit</legend>
+      {/* On phones the box loses its side borders and padding, so the date and time inputs are as wide as on the book form. */}
+      <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:px-0">
+        <legend className="px-2 text-[11px] uppercase tracking-[0.2em] text-gold max-sm:px-0 max-sm:pr-2">First visit</legend>
         <p className="text-sm leading-6 text-muted">
           This visit is held on the calendar and counts toward the plan. Later visits use the home-visit form with this email.
         </p>
-        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-5">
+        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 max-[359px]:grid-cols-1 md:grid-cols-2 md:gap-5">
           <Field label="Date" name="firstVisitDate" error={errors.firstVisitDate}>
             <input {...inputProps("firstVisitDate", errors.firstVisitDate)} type="date" required />
           </Field>

@@ -135,6 +135,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   - Step 1 is the eligibility intake: qualifying reason, address type and attestation.
   - Step 2 stays disabled until Step 1 is complete.
   - Under Phone and Email, a muted line says either one is enough: "Give a mobile number or an email, so Mike can confirm the visit. A mobile also gets text updates." Both inputs point to it with `aria-describedby`, matching the server rule in `lib/validators.ts`.
+  - The care plan form groups the first visit's date and time in a "First visit" box. Below 640px the box drops its side borders and padding (top and bottom rules only), so the date and time inputs are not clipped. Below 360px (iPhone SE), date and time stack on both forms.
   - The "Confirm Appointment" button is locked until the attestation box is checked.
   - The attestation box uses `.attest` (a sun-tinted outline).
   - The care plan billing checkbox names the chosen plan and its monthly price ("I agree that The Rotation costs $275 a month and renews every month until I cancel...") and links "Care plan terms".
