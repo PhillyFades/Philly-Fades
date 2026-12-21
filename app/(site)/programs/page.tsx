@@ -65,7 +65,7 @@ export default async function ProgramsPage() {
         <ul className="divide-y divide-white/10 border-y border-white/10">
           {programCards.map((program) => (
             <li key={program.name}>
-              <Link href={program.href} className="group grid grid-cols-[4.5rem_1fr_auto] items-center gap-5 py-5 sm:grid-cols-[6rem_1fr_auto] sm:gap-8">
+              <Link href={program.href} className="group grid grid-cols-[3.5rem_1fr] items-start gap-4 py-5 sm:grid-cols-[6rem_1fr_auto] sm:items-center sm:gap-8">
                 <span className="relative block aspect-square overflow-hidden rounded-xl border border-white/10">
                   <Image src={program.image} alt={program.imageAlt} fill className="object-cover" sizes="96px" />
                 </span>
@@ -73,7 +73,8 @@ export default async function ProgramsPage() {
                   <span className="type-h3 block text-white group-hover:text-sun">{program.name}</span>
                   <span className="mt-2 block max-w-2xl text-base leading-7 text-soft">{program.serves}</span>
                 </span>
-                <span aria-hidden className="text-gold">
+                {/* Phones drop the arrow and shrink the photo so the text gets the width. */}
+                <span aria-hidden className="text-gold max-sm:hidden">
                   →
                 </span>
               </Link>
