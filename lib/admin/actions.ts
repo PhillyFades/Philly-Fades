@@ -25,6 +25,7 @@ import { sendSms, toE164 } from "@/lib/sms";
 import { offerRequestToStaff, staffSkills } from "@/lib/staff";
 import { contactKeys, parseContacts, promoEmail, promoSms } from "@/lib/contacts";
 import { loadEngage } from "@/lib/admin/data";
+import { eventInvoiceEmail } from "@/lib/invoice-email";
 import { googleAdminNote, noticeFromBooking, removeCalendarEvent, sendClientEmail, syncVisit } from "@/lib/google";
 import { loadDesk } from "@/lib/holds";
 import type { ScheduleBlock } from "@/lib/availability";
@@ -369,6 +370,38 @@ export async function makeEventPaymentLink(formData: FormData): Promise<AdminRes
     message: `${texted ? `Texted to ${row.phone}. You can also copy` : "Copy"} the ${formatDollars(row.quote_cents)} payment link below${texted ? "" : " and send it to the broker"}. It can be paid once${row.payment_link_id ? ", and the earlier link no longer works" : ""}.${stored.ok ? "" : " The link was not saved on the request, so copy it now."}`,
     link: link.url,
   };
+}
+
+export async function sendEventInvoice(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  if (current.preview) return { ok: false, message: "Preview cannot send email." };
+  const { data: row, error } = await current.supabase!
+    .from("event_inquiries")
+    .select("id, organization, contact_name, email, event_date, event_location, guest_count, package_name, payment_link_url, payment_link_cents, paid_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return { ok: false, message: error.message };
+  if (!row) return { ok: false, message: "That request is not on file." };
+  if (row.paid_at) return { ok: false, message: "This event is already paid." };
+  if (!row.payment_link_url || !row.payment_link_cents) return { ok: false, message: "Make the payment link first, then send the invoice." };
+  if (!row.email || !emailOk(row.email)) return { ok: false, message: "Add the client's email with Edit first." };
+  const mail = eventInvoiceEmail({
+    id: row.id,
+    organization: row.organization,
+    contactName: row.contact_name,
+    eventDate: row.event_date,
+    eventLocation: row.event_location,
+    guestCount: row.guest_count,
+    packageName: row.package_name,
+    amountCents: row.payment_link_cents,
+    payUrl: row.payment_link_url,
+    issued: newYorkToday(),
+  });
+  const sent = await sendClientEmail(row.email, mail.subject, mail.text, mail.html);
+  return sent
+    ? { ok: true, message: `Invoice for ${formatDollars(row.payment_link_cents)} emailed to ${row.email}.` }
+    : { ok: false, message: "The invoice did not send. Connect Google on the Account page, then try again." };
 }
 
 export async function addSlot(formData: FormData): Promise<AdminResult> {
