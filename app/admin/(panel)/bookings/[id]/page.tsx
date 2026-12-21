@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
+import { EditClientDrawer } from "@/components/admin/EditClient";
 import { AdminField, AdminFields } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
@@ -82,6 +83,9 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               <Link href={profile} className="font-semibold text-white underline decoration-[#1c1915]/30 underline-offset-4 hover:decoration-[#1c1915]">
                 {row.client_name}
               </Link>
+              <span className="-my-2 ml-1 inline-flex align-middle">
+                <EditClientDrawer client={{ name: row.client_name, phone: row.client_phone, email: row.client_email }} />
+              </span>
             </p>
           </div>
           <EditDrawer title="Edit visit">
@@ -130,9 +134,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <Panel label="Client">
-          <Link href={profile} className="text-lg font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
-            {row.client_name}
-          </Link>
+          <div className="-my-1.5 flex items-center justify-between gap-2">
+            <Link href={profile} className="text-lg font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]">
+              {row.client_name}
+            </Link>
+            <EditClientDrawer client={{ name: row.client_name, phone: row.client_phone, email: row.client_email }} />
+          </div>
           <div className="mt-1 text-sm">
             {tel ? (
               <a href={tel} className="block py-1 text-gold hover:underline">

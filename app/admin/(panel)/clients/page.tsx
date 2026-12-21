@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
 import { InviteClientDrawer, NewBookingDrawer, NewMembershipDrawer } from "@/components/admin/NewRecords";
+import { EditClientDrawer } from "@/components/admin/EditClient";
 import { EmptyState } from "@/components/admin/ui";
 import { formatWhen } from "@/lib/admin/dates";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
@@ -64,12 +65,15 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
           const tel = telHref(row.phone);
           return (
             <li key={row.key} className="rounded-2xl border border-line bg-card p-4">
+              <div className="-my-1.5 flex items-center justify-between gap-2">
               <Link
                 href={adminPath(`/clients/${row.key}`)}
                 className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
               >
                 {row.name || "Unnamed client"}
               </Link>
+              <EditClientDrawer client={row} />
+              </div>
               <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
                 {tel ? (
                   <a href={tel} className="py-1 text-gold hover:underline">
