@@ -378,7 +378,7 @@ export async function sendEventInvoice(formData: FormData): Promise<AdminResult>
   if (current.preview) return { ok: false, message: "Preview cannot send email." };
   const { data: row, error } = await current.supabase!
     .from("event_inquiries")
-    .select("id, organization, contact_name, email, event_date, event_location, guest_count, package_name, payment_link_url, payment_link_cents, paid_at")
+    .select("id, contact_name, email, event_date, payment_link_url, payment_link_cents, paid_at")
     .eq("id", id)
     .maybeSingle();
   if (error) return { ok: false, message: error.message };
@@ -388,15 +388,10 @@ export async function sendEventInvoice(formData: FormData): Promise<AdminResult>
   if (!row.email || !emailOk(row.email)) return { ok: false, message: "Add the client's email with Edit first." };
   const mail = eventInvoiceEmail({
     id: row.id,
-    organization: row.organization,
     contactName: row.contact_name,
-    eventDate: row.event_date,
-    eventLocation: row.event_location,
-    guestCount: row.guest_count,
-    packageName: row.package_name,
     amountCents: row.payment_link_cents,
+    dueDate: row.event_date,
     payUrl: row.payment_link_url,
-    issued: newYorkToday(),
   });
   const sent = await sendClientEmail(row.email, mail.subject, mail.text, mail.html);
   return sent
