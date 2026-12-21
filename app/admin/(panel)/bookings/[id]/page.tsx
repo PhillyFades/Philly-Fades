@@ -15,6 +15,7 @@ import { adminPath } from "@/lib/admin/path";
 import { personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 import { safeGoogleUrl } from "@/lib/google";
 import { addressTypeLabel, attestationText, licenses, reasonLabel } from "@/content/compliance";
+import { mailHref, smsHref, visitReminder } from "@/lib/admin/reminder";
 import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
@@ -47,9 +48,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const type = serviceType(row);
   const style = serviceStyle[type];
   const tel = telHref(row.client_phone);
-  const sms = tel ? tel.replace("tel:", "sms:") : null;
   const googleUrl = safeGoogleUrl(row.google_event_url);
   const closed = row.status === "cancelled" || row.status === "completed";
+  // Open visits get a prefilled confirmation in the text and email; closed ones just open a blank message.
+  const reminder = closed ? "" : visitReminder(row.client_name, when.primary, place.line);
+  const sms = tel ? (reminder ? smsHref(tel, reminder) : tel.replace("tel:", "sms:")) : null;
+  const mail = row.client_email ? (reminder ? mailHref(row.client_email, `Your home visit, ${when.primary}`, reminder) : `mailto:${row.client_email}`) : null;
   const next = nextStep[row.status];
   const fee = row.fee_cents == null ? "Total confirmed before the visit" : formatDollars(row.fee_cents);
   const profile = adminPath(`/clients/${bookingKey(row)}`);
@@ -106,7 +110,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           {next ? <StatusButton row={row} status={next.status} label={next.label} /> : null}
           {tel ? <Pill href={tel}>Call</Pill> : null}
           {sms ? <Pill href={sms}>Text</Pill> : null}
-          {row.client_email ? <Pill href={`mailto:${row.client_email}`}>Email</Pill> : null}
+          {mail ? <Pill href={mail}>Email</Pill> : null}
           <Pill href={mapsUrl(place.line)} external>
             Directions
           </Pill>
