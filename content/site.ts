@@ -20,6 +20,7 @@ export const site = {
   dispatchShop: "Barbers on Broad",
   dispatchOwner: "Ruben",
   dispatchAddress: "1220 N Broad St Ste 3, Philadelphia, PA 19121",
+  dispatchMapUrl: "https://www.google.com/maps/search/?api=1&query=Barbers%20on%20Broad%2C%201220%20N%20Broad%20St%20Ste%203%2C%20Philadelphia%2C%20PA%2019121",
   cancellation:
     "Cancel or reschedule at least 24 hours before the appointment. A cancellation inside 24 hours is charged half the booking total. A no-show is charged the full booking price.",
   counties: ["Philadelphia", "Montgomery", "Chester"] as const,
