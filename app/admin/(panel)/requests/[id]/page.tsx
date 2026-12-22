@@ -12,6 +12,7 @@ import { adminPath } from "@/lib/admin/path";
 import { formatDollars } from "@/content/pricing";
 import { formatClock, formatStamp, formatWhen, relativeDay } from "@/lib/admin/dates";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { smsHref } from "@/lib/admin/reminder";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
 
@@ -117,7 +118,17 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Status" value={<StatusBadge status={row.status} />} />
         <ReadOnlyField label="Contact" value={row.contact_name} />
         <ReadOnlyField label="Email" value={row.email ? <a href={`mailto:${row.email}`} className="inline-flex min-h-9 items-center break-all text-gold hover:underline">{row.email}</a> : null} />
-        <ReadOnlyField label="Phone" value={telHref(row.phone) ? <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">{row.phone}</a> : row.phone} />
+        <ReadOnlyField
+          label="Phone"
+          value={
+            telHref(row.phone) ? (
+              <span className="flex flex-wrap gap-x-4">
+                <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">{row.phone}</a>
+                <a href={smsHref(telHref(row.phone)!, `Hi ${row.contact_name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">Text</a>
+              </span>
+            ) : row.phone
+          }
+        />
         <ReadOnlyField label="Date" value={row.event_date ? `${formatWhen(row.event_date)} · ${relativeDay(row.event_date)}` : null} />
         <ReadOnlyField label="Guests" value={row.guest_count} />
         <ReadOnlyField label="Quote" value={row.quote_cents == null ? "—" : formatDollars(row.quote_cents)} />
