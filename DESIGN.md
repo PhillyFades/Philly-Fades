@@ -117,7 +117,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 - **Booking label:** the booking action is always **"Book a visit"**, in the header, heroes and the closing band. The form's own submit stays "Confirm Appointment".
 - **`PageHero`:** eyebrow, `type-h1` title, lead paragraph, `actions` and optional `media` (the van or a photo) on the right from `lg` up. `display` gives the home-page size.
 - **`Section` / `SectionHeader`:** the section wrapper and its eyebrow, `type-h2` title, intro and optional `action` on the right.
-- **`RuledList`:** the one list style for "a short list of things": ruled rows with a `type-h3` title and a sentence. `numbered` adds 01, 02; an `href` makes the row a link with an arrow.
+- **`RuledList`:** the one list style for "a short list of things": ruled rows with a `type-h3` title and a sentence. `numbered` adds 01, 02; an `href` makes the row a link with an arrow. Below 640px the arrow moves to the end of the title and the arrow column goes away, so every row's text is the same full width.
 - **`Steps`:** numbered how-it-works panels, three or four across. On phones the number sits beside the title to keep each panel short.
 - **`MembershipGrid`** (`components/Offers.tsx`): the care plan cards, three across from `md`. With `swipe` (home page) phones get one swipeable row with the next card peeking and a "Swipe to compare" line; the Care plans page keeps the full stack.
 - **`Faq`:** native `details`/`summary` rows with a gold plus. No script.
