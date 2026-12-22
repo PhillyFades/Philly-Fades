@@ -108,7 +108,7 @@ async function Engage() {
       ) : (
         <EmptyState>Nothing sent yet.</EmptyState>
       )}
-      <p className="mt-4 text-xs text-muted">{data.contacts} uploaded contacts on file.</p>
+      <p className="mt-4 text-xs text-muted">{data.contacts} uploaded {data.contacts === 1 ? "contact" : "contacts"} on file.</p>
     </>
   );
 }
