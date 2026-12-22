@@ -2,6 +2,7 @@ import { createdInWeek, formatRange, formatWhen, newYorkToday, weekBounds } from
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
+import { visitReminder } from "@/lib/admin/reminder";
 import { deskTodo, stillOpen, toConfirm } from "@/lib/admin/todo";
 import {
   previewCopy,
@@ -70,7 +71,7 @@ export async function loadDashboard(): Promise<{
   counts: { bookings: number; memberships: number; requests: number };
   missingIntake: number;
   todo: ReturnType<typeof deskTodo>;
-  upcoming: { href: string; title: string; when: string; status: string; address: string | null; phone: string | null }[];
+  upcoming: { href: string; title: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null }[];
   sample: boolean;
   warning: string | null;
 }> {
@@ -150,6 +151,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
       status: row.status,
       address: row.service_address as string | null,
       phone: row.client_phone as string | null,
+      visit: true,
     }))
     .filter((row) => row.when >= today);
   const slots = requests.flatMap((row) =>
@@ -163,6 +165,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
         status: row.status,
         address: row.event_location as string | null,
         phone: row.phone as string | null,
+        visit: false,
       })),
   );
   return [...visits, ...slots]
@@ -175,6 +178,8 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
       status: row.status,
       address: row.address || null,
       phone: row.phone || null,
+      // Home visits only: the same confirmation text the visit page prefills.
+      reminder: row.visit ? visitReminder(row.title, formatWhen(row.when, row.time), row.address || "") : null,
     }));
 }
 

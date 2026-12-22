@@ -9,6 +9,7 @@ import { PROMPT_COOKIE } from "@/lib/admin/cookies";
 import { loadDashboard } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { smsHref } from "@/lib/admin/reminder";
 import { licenses } from "@/content/compliance";
 import { newYorkToday } from "@/lib/admin/dates";
 
@@ -116,6 +117,11 @@ async function Dashboard() {
                   {telHref(item.phone) ? (
                     <a href={telHref(item.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
                       Call {item.phone}
+                    </a>
+                  ) : null}
+                  {telHref(item.phone) && item.reminder ? (
+                    <a href={smsHref(telHref(item.phone)!, item.reminder)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                      Text to confirm
                     </a>
                   ) : null}
                 </div>
