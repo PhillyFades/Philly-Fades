@@ -178,11 +178,14 @@ export function RuledList({
           <>
             {numbered ? <span className="pt-1 font-mono text-xs text-gold">{String(index + 1).padStart(2, "0")}</span> : null}
             <span className="min-w-0">
-              <span className={cn("type-h3 block text-white", item.href && "group-hover:text-sun")}>{item.title}</span>
+              <span className={cn("type-h3 block text-white", item.href && "group-hover:text-sun")}>
+                {item.title}
+                {item.href ? <span aria-hidden className="text-gold sm:hidden"> →</span> : null}
+              </span>
               {item.body ? <span className="mt-2 block text-base leading-7 text-soft">{item.body}</span> : null}
             </span>
             {item.href ? (
-              <span aria-hidden className="self-center text-gold">
+              <span aria-hidden className="self-center text-gold max-sm:hidden">
                 →
               </span>
             ) : null}
@@ -190,9 +193,10 @@ export function RuledList({
         );
         const grid = cn(
           "grid gap-4 py-6",
-          numbered && item.href && "grid-cols-[2.5rem_1fr_auto]",
+          // Phones drop the arrow column so every row's text gets the same full width.
+          numbered && item.href && "grid-cols-[2.5rem_1fr] sm:grid-cols-[2.5rem_1fr_auto]",
           numbered && !item.href && "grid-cols-[2.5rem_1fr]",
-          !numbered && item.href && "grid-cols-[1fr_auto]",
+          !numbered && item.href && "sm:grid-cols-[1fr_auto]",
         );
         return (
           <li key={index}>
