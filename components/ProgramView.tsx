@@ -67,16 +67,23 @@ export function ProgramView({
 
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <ul className="panel h-fit space-y-4 rounded-2xl border border-white/10 p-6 md:p-8">
-            {points.map((point) => (
-              <li key={point} className="flex gap-3 text-base leading-7 text-white">
-                <span aria-hidden className="text-sun">
-                  ✓
-                </span>
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="panel h-fit rounded-2xl border border-white/10 p-6 md:p-8 lg:sticky lg:top-28">
+            <ul className="space-y-4">
+              {points.map((point) => (
+                <li key={point} className="flex gap-3 text-base leading-7 text-white">
+                  <span aria-hidden className="text-sun">
+                    ✓
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+            {individual && (
+              <Button href="/memberships" variant="link" className="mt-4">
+                Visits on a schedule? See care plans
+              </Button>
+            )}
+          </div>
           <div className="space-y-10">
             {sections.map((section) => (
               <div key={section.heading}>
