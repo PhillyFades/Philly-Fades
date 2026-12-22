@@ -127,8 +127,9 @@ export function CalendarBoard({
                 type="button"
                 onClick={() => setSelected(key)}
                 aria-pressed={key === selected}
-                aria-label={`Show ${formatWhen(key)}`}
-                className={`block min-h-6 w-full rounded-md text-left text-xs hover:bg-white/10 ${today ? "font-semibold text-gold" : "text-muted"}`}
+                aria-label={`Show ${formatWhen(key)}${today ? ", today" : ""}${closed ? ", closed" : ""}, ${entries.length ? `${entries.length} booked` : "nothing booked"}`}
+                // An empty day's button fills the cell, so the whole box is the tap target.
+                className={`flex w-full items-start rounded-md text-left text-xs hover:bg-white/10 ${entries.length ? "min-h-6" : "min-h-16 sm:min-h-[5.5rem]"} ${today ? "font-semibold text-gold" : "text-muted"}`}
               >
                 {day.getDate()}
                 {today ? <span className="ml-1 hidden sm:inline">Today</span> : null}
