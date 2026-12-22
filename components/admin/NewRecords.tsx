@@ -22,7 +22,7 @@ function ClientFields({ emailRequired = false, client = {} }: { emailRequired?: 
       <AdminField label="Apt, unit or room" name="address_line2" span={3} defaultValue={client.address_line2} />
       <AdminField label="City" name="city" defaultValue={client.city || "Philadelphia"} required />
       <AdminField label="State" name="state" defaultValue={client.state || "PA"} width="narrow" required />
-      <AdminField label="ZIP" name="zip" inputMode="text" width="narrow" required defaultValue={client.zip} />
+      <AdminField label="ZIP" name="zip" inputMode="numeric" width="narrow" required defaultValue={client.zip} />
       <AdminField label="Why they need a home visit" name="qualifying_reason" options={[choose, ...qualifyingReasons.map((item) => ({ value: item.id, label: item.label }))]} span={3} required defaultValue={client.qualifying_reason} />
       <AdminField label="Kind of address" name="service_address_type" options={[choose, ...addressTypes.map((item) => ({ value: item.id, label: item.label }))]} span={3} required defaultValue={client.service_address_type} />
     </AdminFields>
