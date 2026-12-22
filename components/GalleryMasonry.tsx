@@ -13,6 +13,9 @@ type Cell =
   | { key: string; kind: "post"; url: string; caption: string }
   | { key: string; kind: "photo"; src: string; alt: string; width: number; height: number };
 
+const lightboxButton =
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/20 px-4 font-medium text-white hover:border-sun";
+
 function postKey(url: string) {
   return url.replace(/\/+$/, "").split("?")[0].toLowerCase();
 }
@@ -23,7 +26,7 @@ export function GalleryMasonry({
   photos?: Photo[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState<Extract<Cell, { kind: "photo" }> | null>(null);
+  const [at, setAt] = useState<number | null>(null);
   const seen = new Set<string>();
   const posts: Cell[] = [];
 
@@ -47,6 +50,9 @@ export function GalleryMasonry({
     .map((photo) => ({ key: photo.src, kind: "photo", src: photo.src, alt: photo.alt, width: photo.width, height: photo.height }));
 
   const items = pairPhotos(posts, pictures);
+  const shots = items.filter((item): item is Extract<Cell, { kind: "photo" }> => item.kind === "photo");
+  const open = at === null ? null : shots[at];
+  const step = (by: number) => setAt((i) => (i === null ? i : (i + by + shots.length) % shots.length));
 
   return (
     <>
@@ -66,7 +72,7 @@ export function GalleryMasonry({
                 aria-label={`Open photo: ${item.alt}`}
                 className="relative block aspect-[3/4] w-full cursor-zoom-in"
                 onClick={() => {
-                  setOpen(item);
+                  setAt(shots.indexOf(item));
                   dialog.current?.showModal();
                 }}
               >
@@ -91,7 +97,11 @@ export function GalleryMasonry({
       <dialog
         ref={dialog}
         aria-label={open?.alt ?? "Photo"}
-        onClose={() => setOpen(null)}
+        onClose={() => setAt(null)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") step(-1);
+          if (event.key === "ArrowRight") step(1);
+        }}
         onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
         className="m-auto w-[min(92vw,56rem)] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-[rgb(0_0_0/0.88)]"
       >
@@ -104,10 +114,27 @@ export function GalleryMasonry({
               <img src={open.src} alt={open.alt} className="h-auto max-h-[78vh] w-full rounded-2xl object-contain" />
             )}
             <figcaption className="flex items-start justify-between gap-4 text-sm text-soft">
-              <span>{open.alt}</span>
-              <button type="button" onClick={() => dialog.current?.close()} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-white/20 px-4 font-medium text-white hover:border-sun">
-                Close
-              </button>
+              <span>
+                {open.alt}
+                <span className="block text-muted">
+                  {at! + 1} of {shots.length}
+                </span>
+              </span>
+              <span className="flex shrink-0 gap-2">
+                {shots.length > 1 ? (
+                  <>
+                    <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={lightboxButton}>
+                      ←
+                    </button>
+                    <button type="button" onClick={() => step(1)} aria-label="Next photo" className={lightboxButton}>
+                      →
+                    </button>
+                  </>
+                ) : null}
+                <button type="button" onClick={() => dialog.current?.close()} className={lightboxButton}>
+                  Close
+                </button>
+              </span>
             </figcaption>
           </figure>
         ) : null}
