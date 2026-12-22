@@ -12,6 +12,7 @@ import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { mapsUrl, memberKey, telHref } from "@/lib/admin/clients";
+import { smsHref } from "@/lib/admin/reminder";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -86,7 +87,17 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Plan" value={row.tier_name} />
         <ReadOnlyField label="This month" value={usageSentence(used, allowed, today)} />
         <ReadOnlyField label="Price" value={`${formatDollars(row.price_cents)}/mo`} />
-        <ReadOnlyField label="Phone" value={telHref(row.phone) ? <a href={telHref(row.phone)!} className={link}>{row.phone}</a> : row.phone} />
+        <ReadOnlyField
+          label="Phone"
+          value={
+            telHref(row.phone) ? (
+              <span className="flex flex-wrap gap-x-4">
+                <a href={telHref(row.phone)!} className={link}>{row.phone}</a>
+                <a href={smsHref(telHref(row.phone)!, `Hi ${row.full_name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} className={link}>Text</a>
+              </span>
+            ) : row.phone
+          }
+        />
         <ReadOnlyField label="Email" value={row.email ? <a href={`mailto:${row.email}`} className={`${link} break-all`}>{row.email}</a> : null} wide />
         <ReadOnlyField label="County" value={row.service_county} />
         <ReadOnlyField label="Location" value={row.service_location?.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase())} />
