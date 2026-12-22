@@ -180,7 +180,7 @@ export function RuledList({
             <span className="min-w-0">
               <span className={cn("type-h3 block text-white", item.href && "group-hover:text-sun")}>
                 {item.title}
-                {item.href ? <span aria-hidden className="text-gold sm:hidden"> →</span> : null}
+                {item.href ? <span aria-hidden className="text-gold sm:hidden">{"\u00a0"}→</span> : null}
               </span>
               {item.body ? <span className="mt-2 block text-base leading-7 text-soft">{item.body}</span> : null}
             </span>
