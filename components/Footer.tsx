@@ -58,7 +58,9 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           <p className="mt-5 text-sm leading-6 text-muted">
             Dispatched from {site.dispatchShop}
             <br />
-            {site.dispatchAddress}
+            <a href={site.dispatchMapUrl} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-4 hover:text-sun">
+              {site.dispatchAddress}
+            </a>
           </p>
         </div>
         <LinkColumn title="Home visits" items={serviceLinks} />

@@ -64,9 +64,14 @@ export default async function AboutPage() {
           eyebrow="Host shop"
           title={`A public-private partnership with ${site.dispatchShop}.`}
           action={
-            <Button href={site.inShopUrl} external variant="ghost">
-              {site.inShopLabel}
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button href={site.inShopUrl} external variant="ghost">
+                {site.inShopLabel}
+              </Button>
+              <Button href={site.dispatchMapUrl} external variant="ghost">
+                Directions to the shop
+              </Button>
+            </div>
           }
         >
           Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, at {site.dispatchAddress}. The shop sits in ZIP 19121, on the North Broad Street corridor Mike’s work is rooted in. It is wheelchair accessible, and anyone who can travel to a shop should book an ADA-friendly chair there. Individual visits happen where the client lives or is cared for. The van is for partnership and community days.
