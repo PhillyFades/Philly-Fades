@@ -89,10 +89,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Phone" value={telHref(row.phone) ? <a href={telHref(row.phone)!} className={link}>{row.phone}</a> : row.phone} />
         <ReadOnlyField label="Email" value={row.email ? <a href={`mailto:${row.email}`} className={`${link} break-all`}>{row.email}</a> : null} wide />
         <ReadOnlyField label="County" value={row.service_county} />
-        <ReadOnlyField label="Location" value={row.service_location?.replaceAll("_", " ")} />
+        <ReadOnlyField label="Location" value={row.service_location?.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase())} />
         <ReadOnlyField label="Eligibility confirmed" value={yesNo(row.eligibility_confirmed)} />
         <ReadOnlyField label="Veteran" value={yesNo(row.is_veteran)} />
-        <ReadOnlyField label="Disability" value={row.has_disability?.replaceAll("_", " ")} />
+        <ReadOnlyField label="Disability" value={row.has_disability?.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase())} />
         <ReadOnlyField label="Address" value={row.service_address ? <a href={mapsUrl(row.service_address)} target="_blank" rel="noreferrer" className={link}>{row.service_address}</a> : null} wide />
         <ReadOnlyField label="Household notes" value={row.household_notes} wide />
         <ReadOnlyField label="Admin notes" value={row.admin_notes} wide />
