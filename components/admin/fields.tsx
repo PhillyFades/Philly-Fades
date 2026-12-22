@@ -91,7 +91,7 @@ export function AdminField({
   span?: 1 | 2 | 3;
   required?: boolean;
   placeholder?: string;
-  inputMode?: "decimal" | "text" | "email" | "tel" | "url";
+  inputMode?: "decimal" | "numeric" | "text" | "email" | "tel" | "url";
   autoComplete?: string;
   minLength?: number;
 }) {

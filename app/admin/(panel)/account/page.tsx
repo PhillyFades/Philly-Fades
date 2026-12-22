@@ -68,8 +68,7 @@ async function Account({ searchParams }: { searchParams: Search }) {
       />
       <RecordCard>
         <ReadOnlyGrid>
-          <ReadOnlyField label="Email" value={session.email} />
-          <ReadOnlyField label="Password" value="Hidden" />
+          <ReadOnlyField label="Email" value={session.email} wide />
         </ReadOnlyGrid>
       </RecordCard>
 
@@ -105,7 +104,7 @@ async function Account({ searchParams }: { searchParams: Search }) {
               <ReadOnlyGrid>
                 <ReadOnlyField label="Device" value={row.device_name || "Passkey"} />
                 <ReadOnlyField label="Added" value={formatStamp(row.created_at)} />
-                <ReadOnlyField label="Last used" value={formatStamp(row.last_used_at)} />
+                <ReadOnlyField label="Last used" value={row.last_used_at ? formatStamp(row.last_used_at) : "Not yet"} />
               </ReadOnlyGrid>
               <div className="mt-3">
                 <AdminForm action={revokePasskey} tone="danger" compact confirmText="Remove this passkey?" submitLabel="Revoke">
@@ -128,7 +127,7 @@ async function Account({ searchParams }: { searchParams: Search }) {
               <ReadOnlyGrid>
                 <ReadOnlyField label="Device" value={row.label} />
                 <ReadOnlyField label="Added" value={formatStamp(row.created_at)} />
-                <ReadOnlyField label="Last used" value={formatStamp(row.last_used_at)} />
+                <ReadOnlyField label="Last used" value={row.last_used_at ? formatStamp(row.last_used_at) : "Not yet"} />
                 <ReadOnlyField label="Expires" value={formatStamp(row.expires_at)} />
               </ReadOnlyGrid>
               <div className="mt-3">
