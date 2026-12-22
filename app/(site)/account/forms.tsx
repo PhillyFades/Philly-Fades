@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { addressTypes, attestationLabel, attestationText, qualifyingReasons } from "@/content/compliance";
 import { acceptAccountLink, openAccountBilling, payForPlan, requestPasswordReset, saveAccount, signInClient } from "@/lib/account-actions";
 import type { ClientAccount } from "@/lib/accounts";
@@ -33,6 +33,16 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+// Lets someone check a password before sending it; many clients type on a phone.
+function ShowPassword({ shown, onChange }: { shown: boolean; onChange: (shown: boolean) => void }) {
+  return (
+    <label className="check-row text-sm text-soft">
+      <input type="checkbox" checked={shown} onChange={(event) => onChange(event.target.checked)} />
+      <span>Show password</span>
+    </label>
+  );
+}
+
 export function WelcomeForm({ token, type }: { token: string; type: string }) {
   return (
     <Form action={acceptAccountLink} label="Continue" busy="Opening…">
@@ -43,14 +53,16 @@ export function WelcomeForm({ token, type }: { token: string; type: string }) {
 }
 
 export function SignInForm() {
+  const [shown, setShown] = useState(false);
   return (
     <Form action={signInClient} label="Sign in" busy="Signing in…">
       <Field label="Email">
         <input name="email" type="email" required autoComplete="email" />
       </Field>
       <Field label="Password">
-        <input name="password" type="password" required autoComplete="current-password" />
+        <input name="password" type={shown ? "text" : "password"} required autoComplete="current-password" />
       </Field>
+      <ShowPassword shown={shown} onChange={setShown} />
     </Form>
   );
 }
@@ -66,6 +78,7 @@ export function ResetForm() {
 }
 
 export function ProfileForm({ account, passwordRequired }: { account: ClientAccount; passwordRequired: boolean }) {
+  const [shown, setShown] = useState(false);
   return (
     <Form action={saveAccount} label={passwordRequired ? "Save and finish" : "Save changes"} busy="Saving…">
       {passwordRequired ? <input type="hidden" name="password_required" value="1" /> : null}
@@ -73,11 +86,12 @@ export function ProfileForm({ account, passwordRequired }: { account: ClientAcco
         <legend className="step-label">Password</legend>
         {passwordRequired ? null : <p className="text-sm text-soft">Leave these empty to keep your password.</p>}
         <Field label="Password (at least 8 characters)">
-          <input name="password" type="password" minLength={8} required={passwordRequired} autoComplete="new-password" />
+          <input name="password" type={shown ? "text" : "password"} minLength={8} required={passwordRequired} autoComplete="new-password" />
         </Field>
         <Field label="Type it again">
-          <input name="confirm" type="password" minLength={8} required={passwordRequired} autoComplete="new-password" />
+          <input name="confirm" type={shown ? "text" : "password"} minLength={8} required={passwordRequired} autoComplete="new-password" />
         </Field>
+        <ShowPassword shown={shown} onChange={setShown} />
       </fieldset>
       <fieldset className="space-y-5">
         <legend className="step-label">Your details</legend>
