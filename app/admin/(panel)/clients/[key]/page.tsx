@@ -12,6 +12,7 @@ import { ClientBilling } from "@/components/admin/Billing";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { smsHref } from "@/lib/admin/reminder";
 import { formatStamp, newYorkToday } from "@/lib/admin/dates";
 import { loadClient, type BookingRow } from "@/lib/admin/data";
 import { accountAddress, type ClientAccount } from "@/lib/accounts";
@@ -39,6 +40,7 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
   const plan = plans[0];
 
   const name = latest?.client_name || plan?.full_name || account?.name || "Client";
+  const first = name.trim().split(/\s+/)[0];
   const phone = latest?.client_phone || plan?.phone || account?.phone || "";
   const email = latest?.client_email || plan?.email || account?.email || "";
   const tel = telHref(phone);
@@ -103,6 +105,11 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
 
       <div className="-mt-2 mb-6 flex flex-wrap gap-2">
         {tel ? <Action href={tel} verb="Call">{phone}</Action> : <Missing>{phone || "No phone on file"}</Missing>}
+        {tel ? (
+          <Action href={smsHref(tel, `Hi ${first}, it's Mike from Philly Fades. `)} verb="Text">
+            {first}
+          </Action>
+        ) : null}
         {email ? <Action href={`mailto:${email}`} verb="Email">{email}</Action> : <Missing>No email on file</Missing>}
         {addresses.length ? (
           addresses.map((line) => (
