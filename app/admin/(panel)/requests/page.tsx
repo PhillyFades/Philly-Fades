@@ -22,7 +22,7 @@ async function Requests() {
   const groups = groupRequests(rows, today);
   return (
     <>
-      <PageHeading title="Requests" lede="New requests first, soonest date at the top. Open a name to set the slots, the quote and the payment link." action={<NewEventDrawer />} />
+      <PageHeading title="Requests" lede="New requests first, soonest date at the top. Tap a request to set the slots, the quote and the payment link." action={<NewEventDrawer />} />
       <Warning message={warning} />
       {rows.length ? null : <EmptyState>No event or program requests yet.</EmptyState>}
       {rows.length
