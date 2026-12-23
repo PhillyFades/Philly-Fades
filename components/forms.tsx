@@ -83,7 +83,8 @@ function Notice({ result, errors }: { result: ActionResult | null; errors: Field
       </div>
     );
   }
-  const problems = Object.entries(errors);
+  // Phone and email share one "add one of these" message; list it once.
+  const problems = Object.entries(errors).filter(([, message], index, all) => all.findIndex(([, other]) => other === message) === index);
   if (Object.keys(result.fieldErrors ?? {}).length && !problems.length) return null;
   return (
     <div role="alert" className="rounded-2xl border border-[#ffb4b4]/40 bg-[#ffb4b4]/10 px-4 py-3 text-sm leading-6 text-white">
@@ -92,7 +93,7 @@ function Notice({ result, errors }: { result: ActionResult | null; errors: Field
         <ul className="mt-2 list-disc space-y-1 pl-5">
           {problems.map(([name, message]) => (
             <li key={name}>
-              <button type="button" className="text-left underline decoration-[#ffb4b4]/60 underline-offset-2" onClick={() => focusField(name)}>
+              <button type="button" className="text-left align-top underline decoration-[#ffb4b4]/60 underline-offset-2" onClick={() => focusField(name)}>
                 {message}
               </button>
             </li>

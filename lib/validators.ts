@@ -233,8 +233,7 @@ export function validateBooking(
 
   if (clientName.length < 2) errors.clientName = "Enter the name of the person receiving the cut.";
   if (digits(clientPhone).length < 10 && !emailOk(clientEmail)) {
-    errors.clientPhone = "Add a phone number or a valid email so the visit can be confirmed.";
-    errors.clientEmail = "Add a valid email or a phone number.";
+    errors.clientPhone = errors.clientEmail = "Add a phone number or an email so Mike can confirm the visit.";
   } else if (clientEmail && !emailOk(clientEmail)) {
     errors.clientEmail = "That email does not look complete.";
   } else if (clientPhone && digits(clientPhone).length < 10) {
@@ -243,7 +242,7 @@ export function validateBooking(
   dateOk(requestedDate, errors, "requestedDate", "visit date");
   if (!timeOk(requestedTime)) errors.requestedTime = "Choose a time.";
   const allowedFees = new Set(options?.feeIds ?? [...feeIds]);
-  if (!allowedFees.has(feePlan)) errors.feePlan = "Choose a plan.";
+  if (!allowedFees.has(feePlan)) errors.feePlan = "Choose a visit type.";
   rejectClosed(requestedDate, errors, "requestedDate", options?.blocks);
   const membershipPlanIds = new Set(options?.membershipIds ?? memberships.map((tier) => tier.id));
   if (membershipPlanIds.has(feePlan) && !bookingOnBehalf) {
@@ -454,8 +453,7 @@ export function validateReferral(raw: unknown, options?: { blocks?: ScheduleBloc
   if (requestType.length < 2) errors.requestType = "Choose a request type.";
   if (contactName.length < 2) errors.contactName = "Enter your name.";
   if (!emailOk(email) && digits(phone).length < 10) {
-    errors.email = "Add a valid email or a phone number.";
-    errors.phone = "Add a phone number or a valid email.";
+    errors.email = errors.phone = "Add a phone number or an email so Mike can reply.";
   } else if (email && !emailOk(email)) {
     errors.email = "That email does not look complete.";
   }
