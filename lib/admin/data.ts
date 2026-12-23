@@ -183,7 +183,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
     }));
 }
 
-function matchesBooking(row: BookingRow, filters: { status?: string; from?: string; to?: string }) {
+function matchesBooking(row: BookingRow, filters: { status?: string; from?: string; to?: string; q?: string }) {
   const status = filters.status || "";
   if (status === "new" && !toConfirm.includes(row.status)) return false;
   if (status === "open" && !stillOpen.includes(row.status)) return false;
@@ -191,10 +191,19 @@ function matchesBooking(row: BookingRow, filters: { status?: string; from?: stri
   const day = row.scheduled_date || row.requested_date;
   if (filters.from && day < filters.from) return false;
   if (filters.to && day > filters.to) return false;
+  // Same search as the Clients page: name, email or address text, or 3+ digits of the phone.
+  const needle = (filters.q || "").trim().toLowerCase();
+  const digits = needle.replace(/\D/g, "");
+  if (
+    needle &&
+    ![row.client_name, row.client_email, row.service_address].some((value) => (value || "").toLowerCase().includes(needle)) &&
+    !(digits.length >= 3 && (row.client_phone || "").replace(/\D/g, "").includes(digits))
+  )
+    return false;
   return true;
 }
 
-export async function loadBookings(filters: { status?: string; from?: string; to?: string }): Promise<Loaded<BookingRow[]>> {
+export async function loadBookings(filters: { status?: string; from?: string; to?: string; q?: string }): Promise<Loaded<BookingRow[]>> {
   const session = await db();
   if (session.preview) return { rows: sampleBookings().filter((row) => matchesBooking(row, filters)), warning: null };
   const result = await session.supabase!.from("bookings").select("*").order("created_at", { ascending: false });

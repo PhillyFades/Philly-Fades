@@ -11,7 +11,7 @@ import { adminPath } from "@/lib/admin/path";
 export default function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ status?: string; from?: string; to?: string; q?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="text-muted">Loading bookings…</p>}>
@@ -20,7 +20,7 @@ export default function BookingsPage({
   );
 }
 
-async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string; from?: string; to?: string }> }) {
+async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string; from?: string; to?: string; q?: string }> }) {
   const filters = await searchParams;
   const { rows, warning } = await loadBookings(filters);
   const today = newYorkToday();
@@ -54,7 +54,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
           { label: "All", status: "", from: "", to: "" },
         ].map(({ label, ...preset }) => {
           const query = new URLSearchParams(Object.entries(preset).filter(([, value]) => value)).toString();
-          const current = (filters.status || "") === preset.status && (filters.from || "") === preset.from && (filters.to || "") === preset.to;
+          const current = !filters.q && (filters.status || "") === preset.status && (filters.from || "") === preset.from && (filters.to || "") === preset.to;
           return (
             <Link
               key={label}
@@ -68,6 +68,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
         })}
       </nav>
       <form className="mb-4 grid grid-cols-2 items-end gap-2 rounded-xl border border-line bg-card p-3 sm:grid-cols-4" action={adminPath("/bookings")}>
+        <input type="search" name="q" defaultValue={filters.q || ""} placeholder="Name, phone, email or address" aria-label="Search home visits" className="col-span-2 sm:col-span-4" />
         <label className="text-xs text-muted">
           Status
           <select name="status" defaultValue={filters.status || ""} className="mt-1">
@@ -95,7 +96,8 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
       {rows.length ? null : <EmptyState>No home visits match this filter.</EmptyState>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">
-          {rows.length} {rows.length === 1 ? "visit" : "visits"}, soonest first
+          {rows.length} {rows.length === 1 ? "visit" : "visits"}
+          {filters.q?.trim() ? ` matching “${filters.q.trim()}”` : ""}, soonest first
         </p>
         <ServiceLegend />
       </div>
