@@ -1,5 +1,5 @@
 import { Button, CtaBand, PageHero, Photo, Section, SectionHeader } from "@/components/ui";
-import { barberLicenseLabel } from "@/content/compliance";
+import { barberLicenseLabel, licenses } from "@/content/compliance";
 import { site } from "@/content/site";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
@@ -9,6 +9,9 @@ export const metadata = pageMeta(
   "Meet Mike Webb Jr., the Pennsylvania licensed barber behind Philly Fades Buzz Boxx, a homebound and medically necessary barber service in Philadelphia.",
   "/about",
 );
+
+// The PA Department of State page that links to the public license lookup (PALS).
+const licenseLookupUrl = "https://www.pa.gov/services/dos/verify-a-professional-or-occupational-license";
 
 const facts = [
   { label: "License", value: `PA barber #${barberLicenseLabel()}` },
@@ -52,6 +55,13 @@ export default async function AboutPage() {
                 <div key={fact.label} className="bg-ink/85 p-5">
                   <dt className="eyebrow">{fact.label}</dt>
                   <dd className="mt-2 text-base leading-6 text-white">{fact.value}</dd>
+                  {fact.label === "License" && licenses.barber ? (
+                    <dd className="mt-1 text-sm">
+                      <a className="text-sun hover:underline" href={licenseLookupUrl} target="_blank" rel="noreferrer">
+                        Verify with the state
+                      </a>
+                    </dd>
+                  ) : null}
                 </div>
               ))}
             </dl>
