@@ -36,7 +36,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 // Lets someone check a password before sending it; many clients type on a phone.
 function ShowPassword({ shown, onChange }: { shown: boolean; onChange: (shown: boolean) => void }) {
   return (
-    <label className="check-row text-sm text-soft">
+    <label className="check-row min-h-11 items-center text-sm text-soft">
       <input type="checkbox" checked={shown} onChange={(event) => onChange(event.target.checked)} />
       <span>Show password</span>
     </label>

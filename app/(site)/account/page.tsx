@@ -83,7 +83,7 @@ async function AccountPageBody() {
                 </ul>
               </>
             ) : null}
-            <Link href="/book" className="mt-6 inline-flex text-sun hover:underline">Request a home visit</Link>
+            <Link href="/book" className="mt-4 inline-flex min-h-11 items-center text-sun hover:underline">Request a home visit</Link>
           </Card>
           <Card>
             <h2 className="type-h3 text-white">Care plan</h2>
@@ -102,21 +102,21 @@ async function AccountPageBody() {
               })
             ) : (
               <p className="mt-4 text-soft">
-                No care plan yet. <Link href="/memberships" className="text-sun hover:underline">See the plans</Link>.
+                No care plan yet. <Link href="/memberships" className="inline-flex min-h-11 items-center text-sun hover:underline">See the plans</Link>.
               </p>
             )}
           </Card>
           <Card className="md:col-span-2">
             <h2 className="type-h3 text-white">Your details</h2>
             <p className="mt-4 text-soft">
-              {account.name} · {account.phone} · {account.email}
+              {[account.name, account.phone, account.email].filter(Boolean).join(" · ")}
               <br />
               {accountAddress(account)}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-6">
-              <Link href="/account/setup" className="text-sun hover:underline">Edit details or password</Link>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6">
+              <Link href="/account/setup" className="inline-flex min-h-11 items-center text-sun hover:underline">Edit details or password</Link>
               <form action={signOutClient}>
-                <button type="submit" className="text-soft hover:text-white">Sign out</button>
+                <button type="submit" className="inline-flex min-h-11 items-center text-soft hover:text-white">Sign out</button>
               </form>
             </div>
           </Card>
