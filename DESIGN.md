@@ -155,7 +155,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 - **Inputs:** 12px radius, dark fill, and a sun border on focus. Invalid inputs get a pink border, and the error text sits under the field.
 - **Selects:** a yellow chevron in place of the OS arrow, and an unanswered select is grey like a placeholder. In Chrome and Edge (`appearance: base-select`) the open list is a dark panel with a yellow-tinted hover and a yellow chosen option; Safari and Firefox keep their own dark list, and iPhones keep the OS wheel. All of it is in `globals.css`, so any new `<select>` gets it with no extra classes, in admin too.
 - **Date and time fields** use the browser picker in dark mode, with its icon visible.
-- **Option chips** (veteran, disability): 44px pills, a white outline that turns gold on hover, and a yellow outline with a light yellow fill when chosen. Keyboard focus shows the sun ring.
+- **Option chips** (veteran, disability): 44px pills, a white outline that turns gold on hover, and a yellow outline with a light yellow fill when chosen. Keyboard focus shows the sun ring. On the booking and care plan forms the two questions sit under a hairline rule with the intro "Two optional questions about the person receiving the cut. Skip them if you like.", so the optional note doesn't read as part of the address above it.
 - **Checkboxes and radios** use the sun accent color.
 
 ### Admin (`components/admin/`)
