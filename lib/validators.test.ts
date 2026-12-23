@@ -98,3 +98,11 @@ test("event with services needs a time frame and derives its slots", () => {
   assert.ok(second.ok);
   assert.deepEqual(second.value, first.value);
 });
+
+test("booking with no phone or email gives one shared contact message", () => {
+  const result = validateBooking({ ...base, clientPhone: "", clientEmail: "" });
+  assert.equal(result.ok, false);
+  const errors = result.ok ? {} : result.fieldErrors;
+  assert.equal(errors.clientPhone, errors.clientEmail);
+  assert.match(errors.clientPhone ?? "", /phone number or an email/);
+});
