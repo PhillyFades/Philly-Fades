@@ -6,14 +6,15 @@ export { PageHeading };
 
 export function RecordName({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="font-display text-2xl leading-none tracking-tight text-soft hover:text-white">
+    // The ::after covers the whole RecordCard, so the card is one tap target; other links in the card sit above it with relative z-10.
+    <Link href={href} className="font-display text-2xl leading-none tracking-tight text-white after:absolute after:inset-0 after:rounded-xl hover:text-sun">
       {children}
     </Link>
   );
 }
 
 export function RecordCard({ children }: { children: ReactNode }) {
-  return <article className="flex flex-col rounded-xl border border-line bg-card p-4">{children}</article>;
+  return <article className="relative flex flex-col rounded-xl border border-line bg-card p-4">{children}</article>;
 }
 
 export function RecordGrid({ children }: { children: ReactNode }) {

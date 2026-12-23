@@ -42,7 +42,7 @@ async function Memberships() {
   const monthly = active.reduce((sum, row) => sum + row.price_cents, 0);
   return (
     <>
-      <PageHeading title="Care plans" lede="Open a name to see the plan and the visits left, including cuts carried over." action={<NewMembershipDrawer plans={catalog.plans} />} />
+      <PageHeading title="Care plans" lede="Tap a plan to see the plan and the visits left, including cuts carried over." action={<NewMembershipDrawer plans={catalog.plans} />} />
       <Warning message={warning} />
       {rows.length ? (
         <p className="mb-4 text-sm text-muted">
@@ -67,7 +67,7 @@ async function Memberships() {
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
               <RecordName href={adminPath(`/memberships/${row.id}`)}>{row.full_name}</RecordName>
-              <span className="-mt-1.5 flex items-center gap-1">
+              <span className="relative z-10 -mt-1.5 flex items-center gap-1">
                 <StatusBadge status={row.status} />
                 <EditClientDrawer client={{ name: row.full_name, phone: row.phone, email: row.email }} />
               </span>
@@ -84,7 +84,7 @@ async function Memberships() {
               <p className="mt-1 text-sm font-medium text-[#ffb547]">No visit booked yet</p>
             ) : null}
             {telHref(row.phone) ? (
-              <a href={telHref(row.phone)!} className="mt-1 inline-flex min-h-9 items-center text-sm text-gold hover:underline">
+              <a href={telHref(row.phone)!} className="relative z-10 mt-1 inline-flex min-h-9 items-center self-start text-sm text-gold hover:underline">
                 Call {row.phone}
               </a>
             ) : null}
