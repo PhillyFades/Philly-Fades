@@ -402,8 +402,8 @@ function PersonQuestions({
   onDisability: (value: string) => void;
 }) {
   return (
-    <div className="space-y-4">
-      <p className="text-sm leading-6 text-muted">Optional, for the person receiving the cut.</p>
+    <div className="space-y-4 border-t border-white/10 pt-5">
+      <p className="text-sm leading-6 text-muted">Two optional questions about the person receiving the cut. Skip them if you like.</p>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-white">Are you a veteran?</legend>
         <div className="flex flex-wrap gap-2">
