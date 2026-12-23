@@ -82,11 +82,11 @@ export function GalleryMasonry({
                     alt={item.alt}
                     fill
                     className="object-cover"
-                    sizes="(min-width: 1024px) 33vw, 50vw"
+                    sizes="(min-width: 1152px) 370px, (min-width: 1024px) 33vw, 50vw"
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.src} alt={item.alt} className="h-full w-full object-cover" />
+                  <img src={item.src} alt={item.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 )}
               </button>
             </div>
