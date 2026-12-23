@@ -1,4 +1,4 @@
-import { createdInWeek, formatRange, formatWhen, newYorkToday, weekBounds } from "@/lib/admin/dates";
+import { createdInWeek, formatRange, formatWhen, newYorkToday, relativeDay, weekBounds } from "@/lib/admin/dates";
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
@@ -140,7 +140,6 @@ function missingIntake(rows: BookingRow[]) {
 
 function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
   const today = newYorkToday();
-  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const visits = bookings
     .filter((row) => !["cancelled", "completed"].includes(row.status))
     .map((row) => ({
@@ -174,7 +173,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
     .map((row) => ({
       href: row.href,
       title: row.title,
-      when: `${row.when === today ? "Today · " : row.when === tomorrow ? "Tomorrow · " : ""}${formatWhen(row.when, row.time)}`,
+      when: `${relativeDay(row.when, today)} · ${formatWhen(row.when, row.time)}`,
       status: row.status,
       address: row.address || null,
       phone: row.phone || null,
