@@ -1,4 +1,5 @@
 import { addressTypeLabel, licenses, reasonLabel } from "@/content/compliance";
+import { csvFile } from "@/lib/admin/csv";
 import { requireAdmin } from "@/lib/admin/guard";
 
 // Dispatch log export for a State Board inspection: one row per out-of-shop booking.
@@ -32,23 +33,14 @@ function str(value: unknown) {
   return typeof value === "string" ? value : "";
 }
 
-function cell(value: unknown) {
-  let text = String(value ?? "");
-  // Keep spreadsheet apps from running a cell as a formula.
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
 export async function GET() {
   const session = await requireAdmin();
   if (!session.supabase) return new Response("Preview mode has no dispatch log.", { status: 404 });
   const { data, error } = await session.supabase.from("bookings").select("*").order("created_at", { ascending: false });
   if (error) return new Response("The dispatch log could not be read.", { status: 500 });
   const rows = (data ?? []) as Row[];
-  const lines = [columns.map(([label]) => cell(label)).join(",")];
-  for (const row of rows) lines.push(columns.map(([, read]) => cell(read(row))).join(","));
   const stamp = new Date().toISOString().slice(0, 10);
-  return new Response(lines.join("\r\n"), {
+  return new Response(csvFile(columns.map(([label]) => label), rows.map((row) => columns.map(([, read]) => read(row)))), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": `attachment; filename="dispatch-log-${stamp}.csv"`,

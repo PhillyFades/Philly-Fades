@@ -42,6 +42,9 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
             <InviteClientDrawer />
             <NewBookingDrawer />
             <NewMembershipDrawer plans={catalog.plans} />
+            <a href={adminPath("/clients-export")} className="inline-flex h-9 items-center rounded-lg border border-white/20 bg-white/5 px-3 text-sm font-medium text-white hover:bg-white/5">
+              Download clients
+            </a>
           </div>
         }
       />
