@@ -138,8 +138,8 @@ export function CalendarBoard({
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
                   <Link key={entry.id} href={entry.href} title={entry.title} aria-label={`${entry.title}, ${formatWhen(key, entry.start)}`} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
-                    {/* Phone cells are ~45px wide: show the start time only, full slot and name from sm up. */}
-                    <span className="block font-semibold sm:hidden">{formatClock(entry.start).replace(/:00| /g, "") || "Visit"}</span>
+                    {/* Phone cells are ~45px wide: show the start time only ("9:30a"), full slot and name from sm up. */}
+                    <span className="block font-semibold sm:hidden">{formatClock(entry.start).replace(/:00| |M/g, "").toLowerCase() || "Visit"}</span>
                     <span className="hidden font-semibold sm:block">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
                     <span className="hidden truncate sm:block">{entry.title}</span>
                   </Link>

@@ -80,7 +80,7 @@ The fonts load in `app/layout.tsx` with `next/font/google`.
 - **Width:** public pages use `Container` in `components/ui.tsx`. Admin pages sit inside `AdminShell`, with a 240px sidebar on desktop.
 - **Buttons:** minimum height 48px (`min-h-12`) on the public site and 36px in admin. Both are comfortable touch targets. In admin, the one main action on a screen (New booking, Add to calendar, the next visit step) is solid `sun` with ink text. Everything else is a ghost button: `border-white/20 bg-white/5`, gold border on hover.
 - **Vertical rhythm:** every public section is `Section` (`py-16 md:py-28`). `Section ruled` adds a hairline on top to separate it from the one before. Page heroes are `pt-32 md:pt-44`. The footer link lists sit side by side on phones.
-- **Phone layouts in admin:** the This week stat tiles stay three across. The month calendar shows only start times ("10AM") in each day on phones, with the full slot and name from `sm` up.
+- **Phone layouts in admin:** the This week stat tiles stay three across. The month calendar shows only start times ("10a", "9:30a") in each day on phones, so a half-hour start fits a 45px cell, with the full slot and name from `sm` up.
 
 ## 4. Frosted panel recipe
 
