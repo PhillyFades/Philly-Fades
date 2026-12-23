@@ -82,6 +82,33 @@ export default async function EventsPage({
         </div>
       </Section>
 
+      <Section ruled>
+        <SectionHeader eyebrow="Upcoming events" title={upcoming.length ? "Dates on the calendar." : "New dates posted soon."} className="mb-8">
+          {upcoming.length ? null : (
+            <>
+              Watch Instagram for the next one.{" "}
+              <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
+                Follow {site.instagramHandle}
+              </a>
+            </>
+          )}
+        </SectionHeader>
+        {upcoming.length ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {upcoming.map((item) => (
+              <article key={item.id} className="rounded-2xl border border-white/10 bg-card p-6">
+                <h3 className="type-h3 text-white">{item.title}</h3>
+                <p className="mt-2 text-sm text-white">
+                  {item.eventDate}
+                  {item.location ? ` · ${item.location}` : ""}
+                </p>
+                <p className="mt-3 text-base leading-7 text-soft">{item.description}</p>
+              </article>
+            ))}
+          </div>
+        ) : null}
+      </Section>
+
       <Section ruled id="past-events">
         <SectionHeader eyebrow="Past events" title="Days the van already worked." className="mb-10">
           Partners we{"’"}ve worked with: {eventPartners.join(", ")}.
@@ -106,30 +133,6 @@ export default async function EventsPage({
             </article>
           ))}
         </div>
-      </Section>
-
-      <Section ruled>
-        <SectionHeader eyebrow="Upcoming events" title={upcoming.length ? "Dates on the calendar." : "New dates posted soon."} className="mb-8">
-          {upcoming.length ? null : (
-            <>
-              Watch Instagram for the next one.{" "}
-              <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
-                Follow {site.instagramHandle}
-              </a>
-            </>
-          )}
-        </SectionHeader>
-        {upcoming.length ? (
-          <div className="grid gap-5 md:grid-cols-2">
-            {upcoming.map((item) => (
-              <article key={item.id} className="rounded-2xl border border-white/10 bg-card p-6">
-                <h3 className="type-h3 text-white">{item.title}</h3>
-                <p className="mt-2 text-sm text-white">{item.eventDate}</p>
-                <p className="mt-3 text-base leading-7 text-soft">{item.description}</p>
-              </article>
-            ))}
-          </div>
-        ) : null}
       </Section>
 
       <CtaBand partnership />
