@@ -82,6 +82,8 @@ export const servedGroups = [
   {
     title: "Post-op and medical recovery",
     body: "Clients recovering from surgery, injury, or treatment who should not be traveling yet.",
+    // No page of its own: opens the intake with the matching reason picked.
+    href: "/book?reason=post_surgical",
   },
   {
     title: "Neurodivergent and sensory-safe",
@@ -91,6 +93,7 @@ export const servedGroups = [
   {
     title: "Hospice and assisted living",
     body: "Residents of care facilities, hospitals, and rehab centers, coordinated with staff and family.",
+    href: "/book?reason=facility_confinement",
   },
 ] as const;
 
