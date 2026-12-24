@@ -196,6 +196,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   6. qualifying reason. A missing reason shows in amber.
 
   Cancelled and completed visits are dimmed to 75%.
+- **Staff coverage:** under the Staff heading, a muted line counts people taking gigs per skill ("Taking gigs: Barber 1 · Nails 1"), and an amber line names any skill nobody covers ("No one taking gigs for massage yet."), from `skillCoverage` in `lib/staff.ts`. People taking gigs are listed first.
 - **Requests list cards:** under the quote line, gold "Call <first name>" and "Text" links (36px tall, above the card's whole-card link) reach the contact without opening the request. Text opens a message starting "Hi Dana, it's Mike from Philly Fades. ".
 - **Clients "Due for a cut":** under the search, pills read "All clients" and "Due for a cut (N)" (`?show=due`), styled like the Home visits quick filters. Due means a past visit 4 or more weeks ago and nothing booked (`dueForCut` in `lib/admin/clients.ts`). Due cards add a gold "Text a check-in" link that opens a text starting "Hi Ana, it's Mike from Philly Fades. It's been a few weeks since your last cut." (`checkInText` in `lib/admin/reminder.ts`).
 - **Downloads:** Home visits has "Download dispatch log" and Clients has "Download clients" (name, phone, email, address, visits, care plans, next and last visit), both as ghost buttons beside the page's yellow actions. Both CSVs go through `lib/admin/csv.ts`, which quotes every cell and puts a ' before a leading = + - @ so spreadsheets don't run it as a formula.

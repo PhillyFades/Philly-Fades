@@ -108,3 +108,8 @@ export async function offerRequestToStaff(
     sent: sent.map((person) => person.name),
   };
 }
+
+// How many people taking gigs cover each skill, in the staffSkills order.
+export function skillCoverage(rows: Pick<StaffRow, "skills" | "active">[]) {
+  return staffSkills.map((skill) => ({ ...skill, count: rows.filter((row) => row.active && row.skills.includes(skill.id)).length }));
+}
