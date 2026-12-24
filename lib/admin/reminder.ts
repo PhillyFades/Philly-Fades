@@ -12,3 +12,9 @@ export function smsHref(tel: string, body: string) {
 export function mailHref(email: string, subject: string, body: string) {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+// A friendly nudge for a client who is due for their next cut.
+export function checkInText(name: string) {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  return `Hi ${first}, it's Mike from Philly Fades. It's been a few weeks since your last cut. Want me to set up your next home visit?`;
+}

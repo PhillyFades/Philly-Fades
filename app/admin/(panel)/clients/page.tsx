@@ -4,13 +4,14 @@ import { PageHeading } from "@/components/admin/fields";
 import { InviteClientDrawer, NewBookingDrawer, NewMembershipDrawer } from "@/components/admin/NewRecords";
 import { EditClientDrawer } from "@/components/admin/EditClient";
 import { EmptyState } from "@/components/admin/ui";
-import { formatWhen } from "@/lib/admin/dates";
-import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { dueForCut, mapsUrl, telHref } from "@/lib/admin/clients";
+import { checkInText, smsHref } from "@/lib/admin/reminder";
 import { loadClients } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { getPublicCatalog } from "@/lib/cms";
 
-export default function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
   return (
     <Suspense fallback={<p className="text-muted">Loading clients…</p>}>
       <Clients searchParams={searchParams} />
@@ -18,12 +19,17 @@ export default function ClientsPage({ searchParams }: { searchParams: Promise<{ 
   );
 }
 
-async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
+async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
+  const { q = "", show } = await searchParams;
   const [all, catalog] = await Promise.all([loadClients(), getPublicCatalog()]);
   const needle = q.trim().toLowerCase();
   const digits = needle.replace(/\D/g, "");
-  const rows = needle
+  const today = newYorkToday();
+  const due = all.filter((row) => dueForCut(row, today));
+  const dueOnly = show === "due" && !needle;
+  const rows = dueOnly
+    ? due
+    : needle
     ? all.filter(
         (row) =>
           row.name.toLowerCase().includes(needle) ||
@@ -54,6 +60,22 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
           Search
         </button>
       </form>
+      <nav aria-label="Client filters" className="mb-3 flex flex-wrap gap-2 text-sm">
+        {[
+          { label: "All clients", href: "/clients", current: !dueOnly && !needle },
+          { label: `Due for a cut (${due.length})`, href: "/clients?show=due", current: dueOnly },
+        ].map((pill) => (
+          <Link
+            key={pill.href}
+            href={adminPath(pill.href)}
+            aria-current={pill.current ? "page" : undefined}
+            className={`inline-flex min-h-9 items-center rounded-full border px-3 font-medium ${pill.current ? "border-sun bg-sun text-ink" : "border-white/20 bg-white/5 text-white hover:border-gold"}`}
+          >
+            {pill.label}
+          </Link>
+        ))}
+      </nav>
+      {dueOnly ? <p className="mb-3 text-sm text-muted">Last visit 4 or more weeks ago and nothing booked. Text them to set up the next one.</p> : null}
       {needle ? (
         <p className="mb-3 text-sm text-muted">
           {rows.length} of {all.length} {all.length === 1 ? "client" : "clients"} match “{q.trim()}”.{" "}
@@ -62,7 +84,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
           </Link>
         </p>
       ) : null}
-      {rows.length ? null : <EmptyState>{needle ? "No clients match that search." : "No clients yet."}</EmptyState>}
+      {rows.length ? null : <EmptyState>{needle ? "No clients match that search." : dueOnly ? "Nobody is due. Everyone with a past visit has one booked or was seen in the last 4 weeks." : "No clients yet."}</EmptyState>}
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((row) => {
           const tel = telHref(row.phone);
@@ -81,6 +103,11 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string }>
                 {tel ? (
                   <a href={tel} className="py-1 text-gold hover:underline">
                     {row.phone}
+                  </a>
+                ) : null}
+                {tel && dueForCut(row, today) ? (
+                  <a href={smsHref(tel, checkInText(row.name))} className="py-1 text-gold hover:underline">
+                    Text a check-in
                   </a>
                 ) : null}
                 {row.email ? (
