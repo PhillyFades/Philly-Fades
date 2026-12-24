@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
 import { communityLinks, serviceLinks, site } from "@/content/site";
 import { footerDisclaimer } from "@/content/compliance";
+import { telHref } from "@/lib/admin/clients";
 import { adminPath } from "@/lib/admin/path";
 import type { PublicSettings } from "@/lib/cms";
 
@@ -42,7 +43,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
           </p>
           <div className="mt-5 space-y-1 text-[0.95rem]">
             {settings.phone ? (
-              <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="block py-1.5 text-white hover:text-sun">
+              <a href={telHref(settings.phone) ?? `tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="block py-1.5 text-white hover:text-sun">
                 {settings.phone}
               </a>
             ) : null}
