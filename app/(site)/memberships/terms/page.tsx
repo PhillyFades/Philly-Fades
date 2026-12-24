@@ -33,7 +33,7 @@ export default function MembershipTermsPage() {
             Mike confirms each visit time. The plan does not guarantee a particular hour. If the first visit cannot be scheduled, cancel on the billing page and ask Mike for that month back.
           </p>
           <p>
-            <Link href="/memberships/request" className="text-sun hover:underline">Request a care plan</Link>
+            <Link href="/memberships/request" className="inline-flex min-h-11 items-center text-sun hover:underline">Request a care plan</Link>
           </p>
           </Prose>
         </Container>

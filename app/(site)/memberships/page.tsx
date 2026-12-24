@@ -70,11 +70,11 @@ export default async function MembershipsPage() {
           <h2 className="sr-only">Care plans</h2>
           <MembershipGrid plans={plans} />
           <p className="mt-8 text-sm leading-6 text-muted">
-            <Link href="/memberships/terms" className="text-sun hover:underline">
+            <Link href="/memberships/terms" className="inline-flex min-h-11 items-center text-sun hover:underline">
               Care plan terms
             </Link>
             {" · "}
-            <Link href="/memberships/billing" className="text-sun hover:underline">
+            <Link href="/memberships/billing" className="inline-flex min-h-11 items-center text-sun hover:underline">
               Cancel or update a card
             </Link>
           </p>
