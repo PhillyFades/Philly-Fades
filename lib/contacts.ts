@@ -113,3 +113,12 @@ export function promoSms(message: string) {
 export function promoEmail(message: string) {
   return `${message.trim()}\n\n${site.name} · ${site.phone}\nReply "unsubscribe" to stop these emails.`;
 }
+
+// How many SMS segments a text is billed as: 160/153 characters plain, 70/67 once it has an emoji or curly quote.
+// shortcut: anything outside printable ASCII counts as Unicode (GSM-7 also has £, é, etc.); fine for a cost hint, not billing.
+export function smsSegments(text: string) {
+  const unicode = /[^\x20-\x7e\n]/.test(text);
+  const [single, multi] = unicode ? [70, 67] : [160, 153];
+  const length = [...text].length;
+  return length <= single ? 1 : Math.ceil(length / multi);
+}
