@@ -85,7 +85,11 @@ export default async function ProgramsPage() {
 
       <Section ruled>
         <SectionHeader eyebrow="How a partnership works" title="Agreement first, then the date." className="mb-10">
-          Partnership days are priced and scheduled with Mike after the inquiry. Questions: {site.phone} or{" "}
+          Partnership days are priced and scheduled with Mike after the inquiry. Questions:{" "}
+          <a href={site.phoneHref} className="text-sun hover:underline">
+            {site.phone}
+          </a>{" "}
+          or{" "}
           <a href={`mailto:${site.email}`} className="text-sun hover:underline">
             {site.email}
           </a>

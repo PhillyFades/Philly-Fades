@@ -121,7 +121,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
 - **`Steps`:** numbered how-it-works panels, three or four across. On phones the number sits beside the title to keep each panel short.
 - **`MembershipGrid`** (`components/Offers.tsx`): the care plan cards, three across from `md`. With `swipe` (home page) phones get one swipeable row with the next card peeking and a "Swipe to compare" line; the Care plans page keeps the full stack.
 - **`Faq`:** native `details`/`summary` rows with a gold plus. No script.
-- **`CtaBand`:** the closing panel at the end of every public page. The default offers "Book a visit" and the phone number; `partnership` offers "Partnership inquiry" and email.
+- **`CtaBand`:** the closing panel at the end of every public page. The default offers "Book a visit" and the phone number; `partnership` offers "Partnership inquiry" and email; program pages pass `partnerHref` so that inquiry opens with their request type picked, like the hero button. Phone numbers in body copy are always `tel:` links.
 - **`Card`:** frosted `bg-card`, hairline border, and a gold border on hover (`.lift`). Motion is turned off for reduced-motion users.
 - **`Photo`:** a rounded, hairline-bordered photo frame. **`Prose`:** long text pages (terms, privacy, confirmations).
 - **`Eyebrow`, `Actions`, `Container`:** small helpers.

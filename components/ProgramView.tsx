@@ -110,7 +110,7 @@ export function ProgramView({
           </div>
         </div>
       </Section>
-      <CtaBand partnership={!individual} />
+      <CtaBand partnership={!individual} partnerHref={partnerHref} />
     </>
   );
 }
