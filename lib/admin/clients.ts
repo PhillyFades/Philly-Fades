@@ -98,3 +98,9 @@ export function deleteBlocker(
   }
   return "";
 }
+
+// "Due for a cut": a past visit at least `days` ago and nothing booked from today on.
+export function dueForCut(row: { last: string; next: string }, today: string, days = 28) {
+  if (!row.last || row.next) return false;
+  return Date.parse(`${today}T00:00:00Z`) - Date.parse(`${row.last}T00:00:00Z`) >= days * 86_400_000;
+}
