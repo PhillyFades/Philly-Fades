@@ -7,8 +7,8 @@ import { formatClock, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/
 import { loadRequests } from "@/lib/admin/data";
 import { telHref } from "@/lib/admin/clients";
 import { adminPath } from "@/lib/admin/path";
-import { smsHref } from "@/lib/admin/reminder";
-import { groupRequests, requestGroups } from "@/lib/admin/request-groups";
+import { mailHref, requestText, smsHref } from "@/lib/admin/reminder";
+import { dateOf, groupRequests, requestGroups } from "@/lib/admin/request-groups";
 
 export default function RequestsPage() {
   return (
@@ -55,14 +55,23 @@ async function Requests() {
               {row.quote_cents == null ? "No quote" : formatDollars(row.quote_cents)}
               {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
             </p>
-            {telHref(row.phone) ? (
+            {telHref(row.phone) || row.email ? (
               <p className="relative z-10 mt-1 flex flex-wrap gap-x-4 self-start text-sm">
-                <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
-                  Call {firstName(row.contact_name) || row.phone}
-                </a>
-                <a href={smsHref(telHref(row.phone)!, `Hi ${firstName(row.contact_name) || "there"}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">
-                  Text
-                </a>
+                {telHref(row.phone) ? (
+                  <>
+                    <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                      Call {firstName(row.contact_name) || row.phone}
+                    </a>
+                    <a href={smsHref(telHref(row.phone)!, replyText(row, group.id))} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                      Text
+                    </a>
+                  </>
+                ) : null}
+                {row.email ? (
+                  <a href={mailHref(row.email, "Your Philly Fades request", replyText(row, group.id))} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                    Email
+                  </a>
+                ) : null}
               </p>
             ) : null}
           </RecordCard>
@@ -79,6 +88,10 @@ async function Requests() {
 // Event requests carry their services as the "Services:" line of the notes.
 function services(notes: string | null) {
   return notes?.match(/^Services: (.+)$/m)?.[1] ?? "";
+}
+
+function replyText(row: Parameters<typeof dateOf>[0] & { contact_name: string | null }, group: string) {
+  return requestText(row.contact_name ?? "", formatWhen(dateOf(row)), group === "booked");
 }
 
 function firstName(name: string | null) {
