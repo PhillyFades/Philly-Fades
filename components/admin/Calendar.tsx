@@ -64,7 +64,8 @@ export function CalendarBoard({
   }, [items]);
 
   const days = mode === "week" ? weekDays(cursor) : weeksFrom(cursor, 5);
-  const label = `${days[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${days[days.length - 1].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+  // formatRange shows both years when the range crosses New Year ("Dec 21, 2026 – Jan 24, 2027").
+  const label = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).formatRange(days[0], days[days.length - 1]);
 
   function isClosed(key: string) {
     return blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
@@ -122,7 +123,7 @@ export function CalendarBoard({
           const today = key === initialDate;
           const closed = isClosed(key);
           return (
-            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${key === selected ? "ring-2 ring-gold" : ""} ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"}`}>
+            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${key === selected ? "ring-2 ring-gold" : ""} ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"} ${key < initialDate ? "opacity-50" : ""}`}>
               <button
                 type="button"
                 onClick={() => setSelected(key)}
