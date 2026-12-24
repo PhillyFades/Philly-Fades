@@ -5,7 +5,9 @@ import { NewEventDrawer } from "@/components/admin/NewRecords";
 import { formatDollars } from "@/content/pricing";
 import { formatClock, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadRequests } from "@/lib/admin/data";
+import { telHref } from "@/lib/admin/clients";
 import { adminPath } from "@/lib/admin/path";
+import { smsHref } from "@/lib/admin/reminder";
 import { groupRequests, requestGroups } from "@/lib/admin/request-groups";
 
 export default function RequestsPage() {
@@ -53,6 +55,16 @@ async function Requests() {
               {row.quote_cents == null ? "No quote" : formatDollars(row.quote_cents)}
               {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
             </p>
+            {telHref(row.phone) ? (
+              <p className="relative z-10 mt-1 flex flex-wrap gap-x-4 self-start text-sm">
+                <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  Call {firstName(row.contact_name) || row.phone}
+                </a>
+                <a href={smsHref(telHref(row.phone)!, `Hi ${firstName(row.contact_name) || "there"}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  Text
+                </a>
+              </p>
+            ) : null}
           </RecordCard>
                   ))}
                 </RecordGrid>
@@ -67,4 +79,8 @@ async function Requests() {
 // Event requests carry their services as the "Services:" line of the notes.
 function services(notes: string | null) {
   return notes?.match(/^Services: (.+)$/m)?.[1] ?? "";
+}
+
+function firstName(name: string | null) {
+  return name?.trim().split(/\s+/)[0] ?? "";
 }
