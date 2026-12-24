@@ -55,7 +55,7 @@ export function GalleryEditor({
       <AdminFields>
         <AdminField label="Width" name="width" width="narrow" defaultValue={item?.width ?? 1200} />
         <AdminField label="Height" name="height" width="narrow" defaultValue={item?.height ?? 1500} />
-        <AdminField label="Sort order" name="sort_order" width="narrow" defaultValue={item?.sort_order ?? 0} />
+        <AdminField label="Order (lowest first)" name="sort_order" width="narrow" inputMode="numeric" defaultValue={item?.sort_order ?? 0} />
       </AdminFields>
       <AdminCheckRow>
         <AdminCheck name="published" label="Published" defaultChecked={item?.published ?? true} />
