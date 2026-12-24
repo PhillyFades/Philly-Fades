@@ -512,7 +512,12 @@ export function BookingForm({
       <Notice result={result} errors={errors} />
       <Honeypot />
       <Suspense fallback={null}>
-        <QueryPrefill fields={[{ id: "feePlan", param: "plan", allowed: choices.map((plan) => plan.id) }]} />
+        <QueryPrefill
+          fields={[
+            { id: "feePlan", param: "plan", allowed: choices.map((plan) => plan.id) },
+            { id: "qualifyingReason", param: "reason", allowed: qualifyingReasons.map((item) => item.id) },
+          ]}
+        />
       </Suspense>
       <IntakeFields
         errors={errors}

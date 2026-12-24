@@ -65,11 +65,14 @@ export default function ServicesPage() {
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <SectionHeader title="The intake asks for one qualifying reason." />
+            <SectionHeader title="The intake asks for one qualifying reason.">Tap the one that fits to start the intake with it filled in.</SectionHeader>
             <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
               {qualifyingReasons.map((reason) => (
-                <li key={reason.id} className="py-4 text-base text-white">
-                  {reason.label}
+                <li key={reason.id}>
+                  <Link href={`/book?reason=${reason.id}`} className="flex min-h-11 items-center justify-between gap-4 py-3 text-base text-white hover:text-sun">
+                    {reason.label}
+                    <span aria-hidden="true" className="text-sun">→</span>
+                  </Link>
                 </li>
               ))}
             </ul>
