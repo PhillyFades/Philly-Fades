@@ -77,7 +77,7 @@ function PlanCard({ plan }: { plan: PlanRow }) {
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Badge tone={plan.active ? "sun" : "muted"}>{plan.active ? "Active" : "Inactive"}</Badge>
         {plan.featured ? <Badge>Featured</Badge> : null}
-        <Badge tone="muted">Sort {plan.sort_order}</Badge>
+        <Badge tone="muted">Order {plan.sort_order}</Badge>
       </div>
     </RecordCard>
   );
@@ -92,7 +92,7 @@ function PlanForm({ plan }: { plan?: PlanRow }) {
         <AdminField label="Name" name="name" defaultValue={plan?.name} required span={plan ? 2 : 1} />
         <AdminField label="Price" name="price" width="narrow" inputMode="decimal" defaultValue={plan ? plan.price_cents / 100 : ""} required />
         <AdminField label="Cadence" name="cadence" width="narrow" defaultValue={plan?.cadence || "monthly"} />
-        <AdminField label="Sort order" name="sort_order" width="narrow" defaultValue={plan?.sort_order ?? 0} />
+        <AdminField label="Order (lowest first)" name="sort_order" width="narrow" inputMode="numeric" defaultValue={plan?.sort_order ?? 0} />
         <AdminField label="What it includes" name="cuts" defaultValue={plan?.cuts} span={3} />
         <AdminField label="Summary" name="summary" defaultValue={plan?.summary} rows={2} span={3} />
         <AdminField label="Features, one per line" name="features" defaultValue={plan?.features.join("\n")} rows={4} span={3} />

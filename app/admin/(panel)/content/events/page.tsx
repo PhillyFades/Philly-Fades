@@ -48,7 +48,7 @@ async function EventsAdmin() {
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Badge tone={item.kind === "upcoming" ? "sun" : "gold"}>{item.kind}</Badge>
               <Badge tone={item.published ? "sun" : "muted"}>{item.published ? "Published" : "Hidden"}</Badge>
-              <Badge tone="muted">Sort {item.sort_order}</Badge>
+              <Badge tone="muted">Order {item.sort_order}</Badge>
             </div>
           </RecordCard>
         ))}
@@ -74,7 +74,7 @@ function EventForm({ item }: { item?: EventRow }) {
             { value: "upcoming", label: "Upcoming" },
           ]}
         />
-        <AdminField label="Sort order" name="sort_order" width="narrow" defaultValue={item?.sort_order ?? 0} />
+        <AdminField label="Order (lowest first)" name="sort_order" width="narrow" inputMode="numeric" defaultValue={item?.sort_order ?? 0} />
         <AdminField label="Location" name="location" defaultValue={item?.location} span={3} />
       </AdminFields>
       <AdminField label="Description" name="description" defaultValue={item?.description} rows={3} />

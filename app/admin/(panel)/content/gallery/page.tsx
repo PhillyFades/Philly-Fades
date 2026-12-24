@@ -62,7 +62,7 @@ function GalleryCard({ item }: { item: GalleryRow }) {
           {item.instagram_url ? <p className="mt-1 truncate text-xs text-muted">{item.instagram_url}</p> : null}
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone={item.published ? "sun" : "muted"}>{item.published ? "Published" : "Hidden"}</Badge>
-            <Badge tone="muted">Sort {item.sort_order}</Badge>
+            <Badge tone="muted">Order {item.sort_order}</Badge>
           </div>
         </div>
       </div>

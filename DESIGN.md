@@ -196,6 +196,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   6. qualifying reason. A missing reason shows in amber.
 
   Cancelled and completed visits are dimmed to 75%.
+- **Order on the page:** plans, events and gallery items show a muted "Order 2" chip, and their edit forms label the field "Order (lowest first)" with a number keypad on phones, instead of the database name "Sort".
 - **Engage text preview:** once a text promo has a message, a box under the character count shows "Each person gets:" and the exact text (with the business name and "Reply STOP to opt out." from `promoSms`). When it runs past one SMS segment the label reads "billed as 2 texts" (`smsSegments` in `lib/contacts.ts`).
 - **Staff coverage:** under the Staff heading, a muted line counts people taking gigs per skill ("Taking gigs: Barber 1 · Nails 1"), and an amber line names any skill nobody covers ("No one taking gigs for massage yet."), from `skillCoverage` in `lib/staff.ts`. People taking gigs are listed first.
 - **Requests list cards:** under the quote line, gold "Call <first name>" and "Text" links (36px tall, above the card's whole-card link) reach the contact without opening the request. Text opens a message starting "Hi Dana, it's Mike from Philly Fades. ".
