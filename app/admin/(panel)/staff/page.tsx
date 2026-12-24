@@ -7,7 +7,7 @@ import { deleteStaff, saveStaff } from "@/lib/admin/actions";
 import { loadStaff } from "@/lib/admin/data";
 import { telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
-import { skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
+import { skillCoverage, skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
 
 export default function StaffPage() {
   return (
@@ -47,7 +47,11 @@ function StaffForm({ row }: { row?: StaffRow }) {
 }
 
 async function Staff() {
-  const { rows, warning } = await loadStaff();
+  const { rows: all, warning } = await loadStaff();
+  // People taking gigs first, so the ones Mike can send are on top.
+  const rows = [...all].sort((a, b) => Number(b.active) - Number(a.active));
+  const coverage = skillCoverage(rows);
+  const gaps = coverage.filter((skill) => !skill.count);
   return (
     <>
       <PageHeading
@@ -60,6 +64,16 @@ async function Staff() {
         }
       />
       <Warning message={warning} />
+      {rows.length ? (
+        <div className="mb-4 text-sm">
+          <p className="text-muted">
+            Taking gigs: {coverage.filter((skill) => skill.count).map((skill) => `${skill.label} ${skill.count}`).join(" · ") || "nobody yet"}
+          </p>
+          {gaps.length ? (
+            <p className="mt-1 font-medium text-[#ffb547]">No one taking gigs for {gaps.map((skill) => skill.label.toLowerCase()).join(", ")} yet.</p>
+          ) : null}
+        </div>
+      ) : null}
       {rows.length ? null : <EmptyState>No staff yet. Add the people you send to events, with their skills.</EmptyState>}
       <RecordGrid>
         {rows.map((row) => (

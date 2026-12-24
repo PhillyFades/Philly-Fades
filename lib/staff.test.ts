@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { matchStaff, nailTechsFromNotes, offerText, skillsForNotes, type StaffRow } from "./staff";
+import { matchStaff, nailTechsFromNotes, offerText, skillCoverage, skillsForNotes, type StaffRow } from "./staff";
 
 const person = (id: string, skills: string[], extra: Partial<StaffRow> = {}): StaffRow => ({
   id, name: id, phone: "215-555-0100", email: null, skills, auto_offers: true, active: true, notes: null, ...extra,
@@ -34,4 +34,15 @@ test("the offer names the nail tech count and leaves out the client's contact de
   assert.match(text, /Nails \(3 techs\)/);
   assert.match(text, /in Philadelphia/);
   assert.match(text, /Reply STOP/);
+});
+
+test("skill coverage counts only people taking gigs", () => {
+  const coverage = skillCoverage([
+    { skills: ["barber", "nails"], active: true },
+    { skills: ["barber"], active: false },
+  ]);
+  assert.deepEqual(
+    coverage.map((skill) => [skill.id, skill.count]),
+    [["barber", 1], ["cosmetology", 0], ["nails", 1], ["eyebrows", 0], ["massage", 0]],
+  );
 });
