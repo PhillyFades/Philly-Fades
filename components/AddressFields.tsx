@@ -9,22 +9,26 @@ export function AddressFields({
   legend,
   resetKey = 0,
   onFill,
+  initial,
 }: {
   errors: FieldErrors;
   legend: string;
   resetKey?: number;
   onFill?: (names: string[]) => void;
+  initial?: { line1?: string; line2?: string; city?: string; state?: string; zip?: string };
 }) {
   const listId = useId();
-  const [line1, setLine1] = useState("");
-  const [line2, setLine2] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("PA");
-  const [zip, setZip] = useState("");
+  const [line1, setLine1] = useState(initial?.line1 ?? "");
+  const [line2, setLine2] = useState(initial?.line2 ?? "");
+  const [city, setCity] = useState(initial?.city ?? "");
+  const [state, setState] = useState(initial?.state || "PA");
+  const [zip, setZip] = useState(initial?.zip ?? "");
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [openState, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const skipLookup = useRef(false);
+  // A saved address shows as is, without opening suggestions on load.
+  const savedLine1 = useRef(initial?.line1);
   const open = openState && line1.trim().length >= 3 && suggestions.length > 0;
 
   const [lastReset, setLastReset] = useState(resetKey);
@@ -45,7 +49,7 @@ export function AddressFields({
       return;
     }
     const query = splitUnit(line1).street;
-    if (query.length < 3) return;
+    if (query.length < 3 || line1 === savedLine1.current) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       suggestAddresses(query)

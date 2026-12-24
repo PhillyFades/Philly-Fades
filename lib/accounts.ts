@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { addressTypes, qualifyingReasons } from "@/content/compliance";
 import { site, siteUrl } from "@/content/site";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { sendClientEmail } from "@/lib/google";
@@ -49,6 +50,22 @@ export function accountFromUser(user: User): ClientAccount {
     setUp: meta.password_set === true,
     invitedAt: read("invited_at"),
     lastSignIn: user.last_sign_in_at ?? "",
+  };
+}
+
+// Saved profile values for the home visit form; a stale reason or address type is left for the client to pick again.
+export function bookingDefaults(account: ClientAccount) {
+  return {
+    name: account.name,
+    phone: account.phone,
+    email: account.email,
+    reason: qualifyingReasons.some((item) => item.id === account.reason) ? account.reason : "",
+    addressType: addressTypes.some((item) => item.id === account.addressType) ? account.addressType : "",
+    line1: account.addressLine1,
+    line2: account.addressLine2,
+    city: account.city,
+    state: account.state,
+    zip: account.zip,
   };
 }
 

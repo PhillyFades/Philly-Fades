@@ -1,7 +1,7 @@
-import { BookingForm, MembershipForm, RequestForm } from "@/components/forms";
+import { BookingForm, MembershipForm, RequestForm, type BookingDefaults } from "@/components/forms";
 import { getPublicCatalog } from "@/lib/cms";
 
-export async function HouseCallForm({ configured }: { configured: boolean }) {
+export async function HouseCallForm({ configured, defaults }: { configured: boolean; defaults?: BookingDefaults }) {
   const catalog = await getPublicCatalog();
   return (
     <BookingForm
@@ -9,6 +9,7 @@ export async function HouseCallForm({ configured }: { configured: boolean }) {
       plans={catalog.feeChoices}
       blocks={catalog.blocks}
       membershipIds={catalog.plans.map((plan) => plan.id)}
+      defaults={defaults}
     />
   );
 }

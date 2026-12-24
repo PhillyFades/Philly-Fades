@@ -470,16 +470,21 @@ function EligibilityBox({
   );
 }
 
+// A signed-in client's saved details, so a repeat booking starts filled in.
+export type BookingDefaults = { name?: string; phone?: string; email?: string; reason?: string; addressType?: string; line1?: string; line2?: string; city?: string; state?: string; zip?: string };
+
 export function BookingForm({
   configured,
   plans,
   blocks = [],
   membershipIds,
+  defaults,
 }: {
   configured: boolean;
   plans?: { id: string; label: string }[];
   blocks?: ScheduleBlock[];
   membershipIds?: string[];
+  defaults?: BookingDefaults;
 }) {
   const choices = plans ?? feePlans.map((plan) => ({ id: plan.id, label: plan.label }));
   const planIds = membershipIds ?? memberships.map((tier) => tier.id);
@@ -487,8 +492,8 @@ export function BookingForm({
   const [membershipPlan, setMembershipPlan] = useState(false);
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
-  const [reason, setReason] = useState("");
-  const [addressType, setAddressType] = useState("");
+  const [reason, setReason] = useState(defaults?.reason ?? "");
+  const [addressType, setAddressType] = useState(defaults?.addressType ?? "");
   const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
   const screened = Boolean(reason && addressType);
@@ -537,11 +542,12 @@ export function BookingForm({
           <MinToday id="requestedDate" />
           <div className="grid gap-5 md:grid-cols-2">
             <Field label="Name of the person receiving the service" name="clientName" error={errors.clientName}>
-              <input {...inputProps("clientName", errors.clientName)} autoComplete="name" required />
+              <input {...inputProps("clientName", errors.clientName)} defaultValue={defaults?.name} autoComplete="name" required />
             </Field>
             <Field label="Phone" name="clientPhone" error={errors.clientPhone}>
               <input
                 {...inputProps("clientPhone", errors.clientPhone)}
+                defaultValue={defaults?.phone}
                 type="tel"
                 autoComplete="tel"
                 aria-describedby={errors.clientPhone ? "clientPhone-error contact-note" : "contact-note"}
@@ -551,6 +557,7 @@ export function BookingForm({
               <Field label="Email" name="clientEmail" error={errors.clientEmail}>
                 <input
                   {...inputProps("clientEmail", errors.clientEmail)}
+                  defaultValue={defaults?.email}
                   type="email"
                   autoComplete="email"
                   aria-describedby={errors.clientEmail ? "clientEmail-error contact-note" : "contact-note"}
@@ -571,7 +578,7 @@ export function BookingForm({
             </Field>
           </div>
           <DateNote blocks={blocks} className="-mt-2" />
-          <AddressFields legend="Service address" errors={errors} resetKey={addressReset} onFill={dropErrors} />
+          <AddressFields legend="Service address" errors={errors} resetKey={addressReset} onFill={dropErrors} initial={defaults} />
           <Field label="Visit type" name="feePlan" error={errors.feePlan}>
             <select
               {...inputProps("feePlan", errors.feePlan)}
