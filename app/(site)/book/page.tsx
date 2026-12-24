@@ -1,9 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { cookies } from "next/headers";
 import { HouseCallForm } from "@/components/PublicForms";
 import { ComplianceNotice, Container, PageHero } from "@/components/ui";
 import { site } from "@/content/site";
+import { accountFromUser, bookingDefaults } from "@/lib/accounts";
 import { isIntakeConfigured } from "@/lib/supabase";
+import { createSupabaseServer } from "@/lib/supabase/server";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
@@ -21,7 +24,10 @@ export default function BookPage() {
       <section className="pb-16 md:pb-24">
         <Container className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="form-surface rounded-2xl border border-white/15 p-6 md:p-10">
-            <HouseCallForm configured={isIntakeConfigured()} />
+            {/* Everyone gets the blank form at once; a signed-in client's copy streams in filled. */}
+            <Suspense fallback={<HouseCallForm configured={isIntakeConfigured()} />}>
+              <SignedInForm />
+            </Suspense>
           </div>
           <aside className="grid gap-4 lg:sticky lg:top-24">
             <Fact title="What happens next">
@@ -64,6 +70,15 @@ export default function BookPage() {
       </Container>
     </>
   );
+}
+
+async function SignedInForm() {
+  // Skip the auth call for visitors with no Supabase session cookie.
+  const hasSession = (await cookies()).getAll().some((cookie) => cookie.name.startsWith("sb-"));
+  const supabase = hasSession ? await createSupabaseServer() : null;
+  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  const account = user ? accountFromUser(user) : null;
+  return <HouseCallForm configured={isIntakeConfigured()} defaults={account?.setUp ? bookingDefaults(account) : undefined} />;
 }
 
 function Fact({ title, children }: { title: string; children: ReactNode }) {
