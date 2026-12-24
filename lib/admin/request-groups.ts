@@ -6,7 +6,7 @@ export const requestGroups = [
   { id: "closed", title: "Past and closed", empty: "" },
 ] as const;
 
-const dateOf = (row: Groupable) => row.slots?.[0]?.slot_date || row.event_date || "";
+export const dateOf = (row: Groupable) => row.slots?.[0]?.slot_date || row.event_date || "";
 
 // Open requests soonest first; anything declined, finished or already past drops to the bottom, newest first.
 export function groupRequests<T extends Groupable>(rows: T[], today: string) {
