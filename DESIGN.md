@@ -196,6 +196,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   6. qualifying reason. A missing reason shows in amber.
 
   Cancelled and completed visits are dimmed to 75%.
+- **Engage text preview:** once a text promo has a message, a box under the character count shows "Each person gets:" and the exact text (with the business name and "Reply STOP to opt out." from `promoSms`). When it runs past one SMS segment the label reads "billed as 2 texts" (`smsSegments` in `lib/contacts.ts`).
 - **Staff coverage:** under the Staff heading, a muted line counts people taking gigs per skill ("Taking gigs: Barber 1 · Nails 1"), and an amber line names any skill nobody covers ("No one taking gigs for massage yet."), from `skillCoverage` in `lib/staff.ts`. People taking gigs are listed first.
 - **Requests list cards:** under the quote line, gold "Call <first name>" and "Text" links (36px tall, above the card's whole-card link) reach the contact without opening the request. Text opens a message starting "Hi Dana, it's Mike from Philly Fades. ".
 - **Clients "Due for a cut":** under the search, pills read "All clients" and "Due for a cut (N)" (`?show=due`), styled like the Home visits quick filters. Due means a past visit 4 or more weeks ago and nothing booked (`dueForCut` in `lib/admin/clients.ts`). Due cards add a gold "Text a check-in" link that opens a text starting "Hi Ana, it's Mike from Philly Fades. It's been a few weeks since your last cut." (`checkInText` in `lib/admin/reminder.ts`).

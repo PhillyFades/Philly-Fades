@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AdminField, AdminFields } from "@/components/admin/fields";
+import { promoSms, smsSegments } from "@/lib/contacts";
 
 // Texts over this are refused by sendCampaign in lib/admin/actions.ts.
 const textLimit = 300;
@@ -11,7 +12,8 @@ const sms = (channel: string) => channel !== "email";
 // The new-promo fields: the subject only shows when an email goes out, and texts get a live character count.
 export function PromoFields({ channels, texts, emails }: { channels: { value: string; label: string }[]; texts: number; emails: number }) {
   const [channel, setChannel] = useState("sms");
-  const [length, setLength] = useState(0);
+  const [message, setMessage] = useState("");
+  const length = message.length;
   const [testTo, setTestTo] = useState("");
   const reach = [sms(channel) ? `${texts} by text` : "", channel !== "sms" ? `${emails} by email` : ""].filter(Boolean).join(" and ");
   const summary = testTo ? `Test only: goes to ${testTo}.` : `Goes to ${reach}.`;
@@ -25,7 +27,7 @@ export function PromoFields({ channels, texts, emails }: { channels: { value: st
       }}
       onInput={(event) => {
         const target = event.target;
-        if (target instanceof HTMLTextAreaElement && target.name === "message") setLength(target.value.trim().length);
+        if (target instanceof HTMLTextAreaElement && target.name === "message") setMessage(target.value.trim());
         if (target instanceof HTMLInputElement && target.name === "test_to") setTestTo(target.value.trim());
       }}
     >
@@ -37,6 +39,14 @@ export function PromoFields({ channels, texts, emails }: { channels: { value: st
           <p aria-live="polite" className={`col-span-2 -mt-1 text-xs sm:col-span-3 ${over ? "text-[#ffb547]" : "text-muted"}`}>
             {length} / {textLimit} characters for the text{over ? `. Cut ${length - textLimit} to send by text.` : ""}
           </p>
+        ) : null}
+        {sms(channel) && message ? (
+          <div className="col-span-2 rounded-xl border border-line bg-white/5 p-3 text-sm sm:col-span-3">
+            <p className="text-xs text-muted">
+              Each person gets{smsSegments(promoSms(message)) > 1 ? `, billed as ${smsSegments(promoSms(message))} texts` : ""}:
+            </p>
+            <p className="mt-1 whitespace-pre-wrap text-white">{promoSms(message)}</p>
+          </div>
         ) : null}
         <AdminField label="Send a test only to (your cell or email)" name="test_to" span={3} />
         <p aria-live="polite" className="col-span-2 text-sm font-medium text-white sm:col-span-3">{summary}</p>

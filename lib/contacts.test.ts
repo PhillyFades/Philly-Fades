@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { audience, parseContacts, promoSms } from "./contacts";
+import { audience, parseContacts, promoSms, smsSegments } from "./contacts";
 
 test("reads an iPhone vCard export", () => {
   const vcf = "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Lee;Ana;;;\r\nFN:Ana Lee\r\nitem1.TEL;type=CELL:(215) 555-0101\r\nEMAIL;type=INTERNET:Ana@Example.com\r\nEND:VCARD\r\nBEGIN:VCARD\r\nN:Ray;Bo;;;\r\nTEL:2155550102\r\nEND:VCARD\r\nBEGIN:VCARD\r\nFN:No way to reach\r\nEND:VCARD";
@@ -34,4 +34,12 @@ test("the audience skips opt-outs and counts each person once", () => {
   assert.equal(result.emails[0]?.email, "ana@example.com");
   assert.equal(result.optedOut, 1);
   assert.match(promoSms("20% off this week."), /Reply STOP to opt out\.$/);
+});
+
+test("sms segments follow the plain and unicode limits", () => {
+  assert.equal(smsSegments("a".repeat(160)), 1);
+  assert.equal(smsSegments("a".repeat(161)), 2);
+  assert.equal(smsSegments("a".repeat(307)), 3);
+  assert.equal(smsSegments("’".repeat(70)), 1);
+  assert.equal(smsSegments("Hi 🎄" + "a".repeat(70)), 2);
 });
