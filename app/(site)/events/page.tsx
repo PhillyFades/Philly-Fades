@@ -35,6 +35,34 @@ export default async function EventsPage({
   const catalog = await getPublicCatalog();
   const past = catalog.events.filter((item) => item.kind === "past");
   const upcoming = catalog.events.filter((item) => item.kind === "upcoming");
+  const upcomingSection = (
+    <Section ruled>
+      <SectionHeader eyebrow="Upcoming events" title={upcoming.length ? "Dates on the calendar." : "New dates posted soon."} className="mb-8">
+        {upcoming.length ? null : (
+          <>
+            Watch Instagram for the next one.{" "}
+            <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
+              Follow {site.instagramHandle}
+            </a>
+          </>
+        )}
+      </SectionHeader>
+      {upcoming.length ? (
+        <div className="grid gap-5 md:grid-cols-2">
+          {upcoming.map((item) => (
+            <article key={item.id} className="rounded-2xl border border-white/10 bg-card p-6">
+              <h3 className="type-h3 text-white">{item.title}</h3>
+              <p className="mt-2 text-sm text-white">
+                {item.eventDate}
+                {item.location ? ` · ${item.location}` : ""}
+              </p>
+              <p className="mt-3 text-base leading-7 text-soft">{item.description}</p>
+            </article>
+          ))}
+        </div>
+      ) : null}
+    </Section>
+  );
   return (
     <>
       <Suspense fallback={null}>
@@ -59,6 +87,9 @@ export default async function EventsPage({
         </p>
       </PageHero>
 
+      {/* Dates on the calendar lead the page; with none, the "posted soon" note stays lower down. */}
+      {upcoming.length ? upcomingSection : null}
+
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader eyebrow="Kinds of event days" title="One van, a lot of rooms." />
@@ -82,32 +113,7 @@ export default async function EventsPage({
         </div>
       </Section>
 
-      <Section ruled>
-        <SectionHeader eyebrow="Upcoming events" title={upcoming.length ? "Dates on the calendar." : "New dates posted soon."} className="mb-8">
-          {upcoming.length ? null : (
-            <>
-              Watch Instagram for the next one.{" "}
-              <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
-                Follow {site.instagramHandle}
-              </a>
-            </>
-          )}
-        </SectionHeader>
-        {upcoming.length ? (
-          <div className="grid gap-5 md:grid-cols-2">
-            {upcoming.map((item) => (
-              <article key={item.id} className="rounded-2xl border border-white/10 bg-card p-6">
-                <h3 className="type-h3 text-white">{item.title}</h3>
-                <p className="mt-2 text-sm text-white">
-                  {item.eventDate}
-                  {item.location ? ` · ${item.location}` : ""}
-                </p>
-                <p className="mt-3 text-base leading-7 text-soft">{item.description}</p>
-              </article>
-            ))}
-          </div>
-        ) : null}
-      </Section>
+      {upcoming.length ? null : upcomingSection}
 
       <Section ruled id="past-events">
         <SectionHeader eyebrow="Past events" title="Days the van already worked." className="mb-10">
