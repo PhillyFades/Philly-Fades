@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { InstagramEmbed, instagramEmbedSrc } from "@/components/InstagramEmbed";
 import { gallery as fallbackGallery } from "@/content/gallery";
+import { Button } from "@/components/ui";
 import { pairPhotos } from "@/lib/gallery-order";
 import { buzzBoxxInstagramPosts } from "@/src/data/instagram";
 
@@ -103,7 +104,8 @@ export function GalleryMasonry({
           if (event.key === "ArrowLeft") step(-1);
           if (event.key === "ArrowRight") step(1);
         }}
-        onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
+        // Close on a backdrop click, and on a link click: the page is kept hidden after navigation, and an open modal would cover the next page.
+        onClick={(event) => (event.target === event.currentTarget || (event.target as Element).closest("a")) && dialog.current?.close()}
         className="m-auto w-[min(92vw,56rem)] max-w-none overflow-visible bg-transparent p-0 outline-none backdrop:bg-[rgb(0_0_0/0.88)]"
       >
         {open ? (
@@ -123,14 +125,18 @@ export function GalleryMasonry({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={open.src} alt={open.alt} className="h-auto max-h-[78vh] w-full rounded-2xl object-contain" />
             )}
-            <figcaption className="flex items-start justify-between gap-4 text-sm text-soft">
+            <figcaption className="flex flex-col gap-3 text-sm text-soft sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <span>
                 {open.alt}
                 <span className="block text-muted">
                   {at! + 1} of {shots.length}
                 </span>
               </span>
-              <span className="flex shrink-0 gap-2">
+              <span className="flex shrink-0 flex-wrap gap-2">
+                {/* Someone looking at a cut up close is ready to book one. */}
+                <Button href="/book" className="min-h-11 px-4">
+                  Book a visit
+                </Button>
                 {shots.length > 1 ? (
                   <>
                     <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={lightboxButton}>
