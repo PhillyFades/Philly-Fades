@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Container, CtaBand, Photo, Section } from "@/components/ui";
+import { programCards } from "@/content/programs";
 import { requestPath } from "@/content/requests";
 import { site } from "@/content/site";
 
@@ -17,6 +19,7 @@ export function ProgramView({
   partnerHeading,
   partnerIntro,
   kind = "individual",
+  path,
   children,
 }: {
   eyebrow: string;
@@ -31,6 +34,7 @@ export function ProgramView({
   partnerHeading: string;
   partnerIntro: string;
   kind?: "individual" | "partnership";
+  path?: string;
   children?: ReactNode;
 }) {
   const partnerHref = requestPath(partnerType);
@@ -110,6 +114,27 @@ export function ProgramView({
           </div>
         </div>
       </Section>
+      {individual ? null : (
+        // A coordinator often runs more than one kind of program, so the sibling pages are one tap away.
+        <nav aria-label="Other partnerships" className="pb-12 md:pb-16">
+          <Container>
+            <p className="eyebrow">Other partnerships</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {programCards
+                .filter((card) => card.href !== path)
+                .map((card) => (
+                  <Link
+                    key={card.href}
+                    href={card.href}
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:border-sun"
+                  >
+                    {card.name}
+                  </Link>
+                ))}
+            </div>
+          </Container>
+        </nav>
+      )}
       <CtaBand partnership={!individual} partnerHref={partnerHref} />
     </>
   );
