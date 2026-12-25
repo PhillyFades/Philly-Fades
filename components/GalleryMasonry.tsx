@@ -27,6 +27,7 @@ export function GalleryMasonry({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState<number | null>(null);
+  const touchX = useRef<number | null>(null);
   const seen = new Set<string>();
   const posts: Cell[] = [];
 
@@ -103,10 +104,19 @@ export function GalleryMasonry({
           if (event.key === "ArrowRight") step(1);
         }}
         onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
-        className="m-auto w-[min(92vw,56rem)] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-[rgb(0_0_0/0.88)]"
+        className="m-auto w-[min(92vw,56rem)] max-w-none overflow-visible bg-transparent p-0 outline-none backdrop:bg-[rgb(0_0_0/0.88)]"
       >
         {open ? (
-          <figure className="grid gap-3">
+          // A sideways swipe of 50px or more on phones moves to the next or previous photo.
+          <figure
+            className="grid gap-3"
+            onTouchStart={(event) => (touchX.current = event.touches[0].clientX)}
+            onTouchEnd={(event) => {
+              const dx = event.changedTouches[0].clientX - (touchX.current ?? event.changedTouches[0].clientX);
+              touchX.current = null;
+              if (shots.length > 1 && Math.abs(dx) >= 50) step(dx < 0 ? 1 : -1);
+            }}
+          >
             {open.src.startsWith("/") ? (
               <Image src={open.src} alt={open.alt} width={open.width} height={open.height} sizes="(min-width: 1024px) 56rem, 92vw" className="h-auto max-h-[78vh] w-full rounded-2xl object-contain" />
             ) : (
