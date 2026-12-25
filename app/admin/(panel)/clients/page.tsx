@@ -62,7 +62,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
       </form>
       <nav aria-label="Client filters" className="mb-3 flex flex-wrap gap-2 text-sm">
         {[
-          { label: "All clients", href: "/clients", current: !dueOnly && !needle },
+          { label: `All clients (${all.length})`, href: "/clients", current: !dueOnly && !needle },
           { label: `Due for a cut (${due.length})`, href: "/clients?show=due", current: dueOnly },
         ].map((pill) => (
           <Link
@@ -101,17 +101,17 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
               </div>
               <div className="mt-1 flex flex-wrap gap-x-3 text-sm">
                 {tel ? (
-                  <a href={tel} className="py-1 text-gold hover:underline">
+                  <a href={tel} className="inline-flex min-h-9 items-center text-gold hover:underline">
                     {row.phone}
                   </a>
                 ) : null}
-                {tel && dueForCut(row, today) ? (
-                  <a href={smsHref(tel, checkInText(row.name))} className="py-1 text-gold hover:underline">
-                    Text a check-in
+                {tel ? (
+                  <a href={smsHref(tel, dueForCut(row, today) ? checkInText(row.name) : `Hi ${row.name.trim().split(/\s+/)[0] || "there"}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                    {dueForCut(row, today) ? "Text a check-in" : "Text"}
                   </a>
                 ) : null}
                 {row.email ? (
-                  <a href={`mailto:${row.email}`} className="truncate py-1 text-gold hover:underline">
+                  <a href={`mailto:${row.email}`} className="inline-flex min-h-9 min-w-0 items-center truncate text-gold hover:underline">
                     {row.email}
                   </a>
                 ) : null}
