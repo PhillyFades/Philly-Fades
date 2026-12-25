@@ -10,9 +10,19 @@ const textLimit = 300;
 const sms = (channel: string) => channel !== "email";
 
 // The new-promo fields: the subject only shows when an email goes out, and texts get a live character count.
-export function PromoFields({ channels, texts, emails }: { channels: { value: string; label: string }[]; texts: number; emails: number }) {
-  const [channel, setChannel] = useState("sms");
-  const [message, setMessage] = useState("");
+export function PromoFields({
+  channels,
+  texts,
+  emails,
+  initial,
+}: {
+  channels: { value: string; label: string }[];
+  texts: number;
+  emails: number;
+  initial?: { channel: string; subject: string | null; body: string };
+}) {
+  const [channel, setChannel] = useState(initial?.channel ?? "sms");
+  const [message, setMessage] = useState(initial?.body.trim() ?? "");
   const length = message.length;
   const [testTo, setTestTo] = useState("");
   const reach = [sms(channel) ? `${texts} by text` : "", channel !== "sms" ? `${emails} by email` : ""].filter(Boolean).join(" and ");
@@ -32,9 +42,9 @@ export function PromoFields({ channels, texts, emails }: { channels: { value: st
       }}
     >
       <AdminFields>
-        <AdminField label="Send by" name="channel" options={channels} defaultValue="sms" />
-        {channel === "sms" ? null : <AdminField label="Email subject" name="subject" span={2} placeholder="Holiday cuts: 20% off this week" />}
-        <AdminField label="Message" name="message" rows={5} span={3} required placeholder="Book a holiday cut this week and get 20% off. Book at phillyfadesbuzzboxx.com" />
+        <AdminField label="Send by" name="channel" options={channels} defaultValue={channel} />
+        {channel === "sms" ? null : <AdminField label="Email subject" name="subject" span={2} defaultValue={initial?.subject} placeholder="Holiday cuts: 20% off this week" />}
+        <AdminField label="Message" name="message" rows={5} span={3} required defaultValue={initial?.body} placeholder="Book a holiday cut this week and get 20% off. Book at phillyfadesbuzzboxx.com" />
         {sms(channel) ? (
           <p aria-live="polite" className={`col-span-2 -mt-1 text-xs sm:col-span-3 ${over ? "text-[#ffb547]" : "text-muted"}`}>
             {length} / {textLimit} characters for the text{over ? `. Cut ${length - textLimit} to send by text.` : ""}
