@@ -57,7 +57,7 @@ export default async function AboutPage() {
                   <dd className="mt-2 text-base leading-6 text-white">{fact.value}</dd>
                   {fact.label === "License" && licenses.barber ? (
                     <dd className="mt-1 text-sm">
-                      <a className="text-sun hover:underline" href={licenseLookupUrl} target="_blank" rel="noreferrer">
+                      <a className="inline-flex min-h-11 items-center text-sun hover:underline" href={licenseLookupUrl} target="_blank" rel="noreferrer">
                         Verify with the state
                       </a>
                     </dd>

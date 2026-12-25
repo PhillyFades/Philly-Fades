@@ -38,14 +38,14 @@ export default function BookPage() {
             </Fact>
             <nav aria-label="Other ways to book">
               <Fact title="Not the right form?">
-                <span className="mt-1 grid gap-2">
-                  <Link href="/memberships" className="text-sun hover:underline">
+                <span className="mt-1 grid">
+                  <Link href="/memberships" className="flex min-h-11 items-center text-sun hover:underline">
                     Monthly care plan
                   </Link>
-                  <Link href="/request" className="text-sun hover:underline">
+                  <Link href="/request" className="flex min-h-11 items-center text-sun hover:underline">
                     Partnership or facility visit
                   </Link>
-                  <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
+                  <a href={site.inShopUrl} className="flex min-h-11 items-center text-sun hover:underline" target="_blank" rel="noreferrer">
                     Can travel? Book a chair at {site.dispatchShop}
                   </a>
                 </span>
