@@ -43,7 +43,7 @@ export default async function AboutPage() {
                 </p>
                 <p>
                   The mission is a welcoming cut from ages 2 to 99+, seven days by request, including senior communities and local support programs. The vision, carried through BuzzitForward and{" "}
-                  <a className="text-sun hover:underline" href={site.communityCareCutsUrl}>
+                  <a className="text-sun hover:underline" href={site.communityCareCutsUrl} target="_blank" rel="noreferrer">
                     Community Care Cuts
                   </a>
                   , is that looking cared for should not depend on cash on hand or a ride to the shop.
