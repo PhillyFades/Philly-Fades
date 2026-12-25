@@ -11,10 +11,10 @@ import { loadEngage } from "@/lib/admin/data";
 // A promo to every client can take a few minutes of texts and emails.
 export const maxDuration = 300;
 
-export default function EngagePage() {
+export default function EngagePage({ searchParams }: { searchParams: Promise<{ reuse?: string }> }) {
   return (
     <Suspense fallback={<p className="text-muted">Loading…</p>}>
-      <Engage />
+      <Engage searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -25,8 +25,9 @@ const channels = [
   { value: "both", label: "Text and email" },
 ];
 
-async function Engage() {
-  const data = await loadEngage();
+async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string }> }) {
+  const [data, { reuse }] = await Promise.all([loadEngage(), searchParams]);
+  const again = data.campaigns.find((row) => row.id === reuse);
   return (
     <>
       <PageHeading
@@ -71,10 +72,10 @@ async function Engage() {
           </RecordCard>
         ))}
       </div>
-      <section className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
-        <h2 className="mb-3 font-display text-xl leading-none">New promo</h2>
-        <AdminForm action={sendCampaign} submitLabel="Send">
-          <PromoFields channels={channels} texts={data.texts.length} emails={data.emails.length} />
+      <section id="new-promo" className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
+        <h2 className="mb-3 font-display text-xl leading-none">{again ? "New promo, from a past one" : "New promo"}</h2>
+        <AdminForm key={again?.id} action={sendCampaign} submitLabel="Send">
+          <PromoFields channels={channels} texts={data.texts.length} emails={data.emails.length} initial={again} />
           <p className="text-xs leading-5 text-muted">
             Texts end with &ldquo;Reply STOP to opt out&rdquo;. Emails go from the Google account connected on Account and end with an unsubscribe line. Fill in the test box to see it on your own phone first; leave it empty to send to everyone.
           </p>
@@ -99,6 +100,9 @@ async function Engage() {
                 <Td>
                   {row.subject ? <span className="block font-medium">{row.subject}</span> : null}
                   <span className="line-clamp-2 text-soft">{row.body}</span>
+                  <a href={`?reuse=${row.id}#new-promo`} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                    Use again
+                  </a>
                 </Td>
                 <Td>{row.sent_count}{row.failed_count ? `, ${row.failed_count} failed` : ""}</Td>
               </tr>

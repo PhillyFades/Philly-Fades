@@ -405,7 +405,7 @@ export async function loadEngage() {
   const clients = await loadClients();
   if (session.preview) {
     const contacts: ContactRow[] = [{ id: "c1", name: "Sample contact", phone: "+12155550140", email: "", opted_out: false }];
-    return { ...audience(clients, contacts), contacts: contacts.length, campaigns: [] as CampaignRow[], warning: null };
+    return { ...audience(clients, contacts), contacts: contacts.length, campaigns: [{ id: "p1", channel: "sms", subject: null, body: "Holiday cuts this week: book a home visit and get 20% off.", sent_count: 8, failed_count: 0, created_at: "2026-12-20T15:00:00Z" }] as CampaignRow[], warning: null };
   }
   const [contacts, campaigns] = await Promise.all([
     session.supabase!.from("contacts").select("id, name, phone, email, opted_out").limit(10000),
