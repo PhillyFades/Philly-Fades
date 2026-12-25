@@ -59,7 +59,7 @@ export function EditDrawer({
           <div className="p-4">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="font-display text-2xl leading-none">{title}</h2>
-              <button type="button" onClick={close} className="text-sm text-muted hover:text-white">
+              <button type="button" onClick={close} className="inline-flex min-h-9 items-center rounded-full border border-white/20 px-3 text-sm text-muted hover:border-gold hover:text-white">
                 Close
               </button>
             </div>
