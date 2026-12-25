@@ -17,8 +17,21 @@ export function MembershipGrid({
   /** On phones, show the plans as one swipeable row instead of a tall stack. */
   swipe?: boolean;
 }) {
+  // Phone-only jump links to each card: below a swipe row (one card shows at a time), above a tall stack.
+  const jump =
+    plans.length > 1 ? (
+      <nav aria-label="Compare care plans" className={cn("flex flex-wrap items-center gap-2 text-sm md:hidden", swipe ? "mt-3" : "mb-5")}>
+        <span className="text-muted">{swipe ? "Swipe or tap to compare:" : "Jump to a plan:"}</span>
+        {plans.map((tier) => (
+          <a key={tier.id} href={`#${tier.id}`} className="inline-flex min-h-9 items-center rounded-full border border-white/20 px-3 font-medium text-white hover:border-sun">
+            {tier.name} · {formatDollars(tier.priceMonthlyCents)}
+          </a>
+        ))}
+      </nav>
+    ) : null;
   return (
     <>
+      {swipe ? null : jump}
       <div
         className={cn(
           "grid gap-5 md:grid-cols-3",
@@ -57,17 +70,7 @@ export function MembershipGrid({
           </Card>
         ))}
       </div>
-      {/* Phones see one card at a time, so the names and prices sit below as jump links to each card. */}
-      {swipe && plans.length > 1 ? (
-        <nav aria-label="Compare care plans" className="mt-3 flex flex-wrap items-center gap-2 text-sm md:hidden">
-          <span className="text-muted">Swipe or tap to compare:</span>
-          {plans.map((tier) => (
-            <a key={tier.id} href={`#${tier.id}`} className="inline-flex min-h-9 items-center rounded-full border border-white/20 px-3 font-medium text-white hover:border-sun">
-              {tier.name} · {formatDollars(tier.priceMonthlyCents)}
-            </a>
-          ))}
-        </nav>
-      ) : null}
+      {swipe ? jump : null}
     </>
   );
 }
