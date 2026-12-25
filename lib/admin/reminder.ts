@@ -26,3 +26,12 @@ export function requestText(name: string, when: string, booked: boolean) {
     ? `Hi ${first}, it's Mike from Philly Fades. Confirming we're set for ${when}. Reply here if anything changes.`
     : `Hi ${first}, it's Mike from Philly Fades. I got your request for ${when}. When's a good time to talk it through?`;
 }
+
+// Prefilled text from a care plan card: a payment nudge while pending, a booking ask when visits are left unbooked.
+export function planText(name: string, plan: string, situation: { pending: boolean; left: number }) {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  const hi = `Hi ${first}, it's Mike from Philly Fades.`;
+  if (situation.pending) return `${hi} Your care plan, ${plan}, starts once the first payment goes through. Want me to resend the payment link?`;
+  if (situation.left > 0) return `${hi} You have ${situation.left} ${situation.left === 1 ? "visit" : "visits"} left on your care plan this month. What day works for the next one?`;
+  return `${hi} `;
+}

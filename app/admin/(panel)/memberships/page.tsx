@@ -8,6 +8,7 @@ import { loadBookings, loadMemberships } from "@/lib/admin/data";
 import { getPublicCatalog } from "@/lib/cms";
 import { adminPath } from "@/lib/admin/path";
 import { telHref } from "@/lib/admin/clients";
+import { planText, smsHref } from "@/lib/admin/reminder";
 import { formatDollars } from "@/content/pricing";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
@@ -84,9 +85,17 @@ async function Memberships() {
               <p className="mt-1 text-sm font-medium text-[#ffb547]">No visit booked yet</p>
             ) : null}
             {telHref(row.phone) ? (
-              <a href={telHref(row.phone)!} className="relative z-10 mt-1 inline-flex min-h-9 items-center self-start text-sm text-gold hover:underline">
-                Call {row.phone}
-              </a>
+              <p className="relative z-10 mt-1 flex flex-wrap gap-x-4 self-start text-sm">
+                <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  Call {row.phone}
+                </a>
+                <a
+                  href={smsHref(telHref(row.phone)!, planText(row.full_name, row.tier_name, { pending: order(row.status) === 1, left: row.status === "active" && !next ? allowed - used : 0 }))}
+                  className="inline-flex min-h-9 items-center text-gold hover:underline"
+                >
+                  Text
+                </a>
+              </p>
             ) : null}
           </RecordCard>
           );
