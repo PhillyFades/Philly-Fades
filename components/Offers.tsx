@@ -57,7 +57,17 @@ export function MembershipGrid({
           </Card>
         ))}
       </div>
-      {swipe && plans.length > 1 ? <p className="mt-3 text-sm text-muted md:hidden">Swipe to compare all {plans.length} plans.</p> : null}
+      {/* Phones see one card at a time, so the names and prices sit below as jump links to each card. */}
+      {swipe && plans.length > 1 ? (
+        <nav aria-label="Compare care plans" className="mt-3 flex flex-wrap items-center gap-2 text-sm md:hidden">
+          <span className="text-muted">Swipe or tap to compare:</span>
+          {plans.map((tier) => (
+            <a key={tier.id} href={`#${tier.id}`} className="inline-flex min-h-9 items-center rounded-full border border-white/20 px-3 font-medium text-white hover:border-sun">
+              {tier.name} · {formatDollars(tier.priceMonthlyCents)}
+            </a>
+          ))}
+        </nav>
+      ) : null}
     </>
   );
 }
