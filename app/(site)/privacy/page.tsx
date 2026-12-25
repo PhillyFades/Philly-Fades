@@ -40,7 +40,7 @@ export default function PrivacyPage() {
             .
           </p>
           <p>
-            <Link href="/book" className="text-sun hover:underline">
+            <Link href="/book" className="inline-flex min-h-11 items-center text-sun hover:underline">
               Back to booking
             </Link>
           </p>
