@@ -9,7 +9,8 @@ import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { deleteBooking, saveBooking } from "@/lib/admin/actions";
 import { statusLabel } from "@/components/admin/design";
-import { formatStamp } from "@/lib/admin/dates";
+import { formatStamp, newYorkToday } from "@/lib/admin/dates";
+import { nextStep } from "@/lib/admin/todo";
 import { loadBooking, loadMembership, type BookingRow } from "@/lib/admin/data";
 import { VisitPayment } from "@/components/admin/Billing";
 import { adminPath } from "@/lib/admin/path";
@@ -20,16 +21,6 @@ import { mailHref, smsHref, visitReminder } from "@/lib/admin/reminder";
 import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
-
-// The one forward step for each status, so the next action is a single tap.
-const nextStep: Record<string, { status: string; label: string }> = {
-  new: { status: "confirmed", label: "Confirm visit" },
-  requested: { status: "confirmed", label: "Confirm visit" },
-  pending_payment: { status: "confirmed", label: "Confirm visit" },
-  confirmed: { status: "scheduled", label: "Mark scheduled" },
-  scheduled: { status: "completed", label: "Mark completed" },
-  dispatched: { status: "completed", label: "Mark completed" },
-};
 
 export default function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -55,7 +46,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const reminder = closed ? "" : visitReminder(row.client_name, when.primary, place.line);
   const sms = tel ? (reminder ? smsHref(tel, reminder) : tel.replace("tel:", "sms:")) : null;
   const mail = row.client_email ? (reminder ? mailHref(row.client_email, `Your home visit, ${when.primary}`, reminder) : `mailto:${row.client_email}`) : null;
-  const next = nextStep[row.status];
+  const next = nextStep(row, newYorkToday());
   const fee = row.fee_cents == null ? "Total confirmed before the visit" : formatDollars(row.fee_cents);
   const profile = adminPath(`/clients/${bookingKey(row)}`);
 

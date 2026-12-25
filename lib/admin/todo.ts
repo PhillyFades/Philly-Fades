@@ -14,3 +14,18 @@ export function deskTodo(bookings: Visit[], requests: Request[], today: string) 
     close: bookings.filter((row) => stillOpen.includes(row.status) && (row.scheduled_date || row.requested_date) < today).length,
   };
 }
+
+const steps: Record<string, { status: string; label: string }> = {
+  new: { status: "confirmed", label: "Confirm visit" },
+  requested: { status: "confirmed", label: "Confirm visit" },
+  pending_payment: { status: "confirmed", label: "Confirm visit" },
+  confirmed: { status: "scheduled", label: "Mark scheduled" },
+  scheduled: { status: "completed", label: "Mark completed" },
+  dispatched: { status: "completed", label: "Mark completed" },
+};
+
+// The one forward step for a visit, so the next action is a single tap. From the visit day on, an open visit goes straight to completed.
+export function nextStep(row: Visit, today: string) {
+  if (stillOpen.includes(row.status) && (row.scheduled_date || row.requested_date) <= today) return steps.scheduled;
+  return steps[row.status];
+}
