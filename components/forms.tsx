@@ -184,9 +184,12 @@ function FormFoot({
   note,
   locked = false,
   lockedNote,
+  fixId,
 }: {
   pending: boolean;
   label: string;
+  /** Field the locked note jumps to, so the person can fix what is missing. */
+  fixId?: string;
   note?: string;
   locked?: boolean;
   lockedNote?: string;
@@ -215,7 +218,21 @@ function FormFoot({
       </button>
       {locked && lockedNote ? (
         <p id="submit-locked" className="text-sm leading-6 text-muted">
-          {lockedNote}
+          {fixId ? (
+            <button
+              type="button"
+              onClick={() => {
+                const field = document.getElementById(fixId);
+                field?.scrollIntoView({ block: "center", behavior: "smooth" });
+                field?.focus({ preventScroll: true });
+              }}
+              className="inline-flex min-h-11 items-center text-left text-sun underline-offset-4 hover:underline"
+            >
+              {lockedNote}
+            </button>
+          ) : (
+            lockedNote
+          )}
         </p>
       ) : null}
     </div>
@@ -670,6 +687,7 @@ export function BookingForm({
         label="Confirm Appointment"
         locked={!attested || !screened}
         lockedNote={!screened ? "Complete the eligibility intake first." : "Check the certification to confirm."}
+        fixId={!reason ? "qualifyingReason" : !addressType ? "serviceAddressType" : "eligibilityConfirmed"}
         note="Nothing is charged on this form. Mike reviews the intake and confirms the time and total first. A care plan continues to Stripe after you accept its terms."
       />
     </form>
@@ -798,6 +816,7 @@ export function MembershipForm({
         pending={pending}
         locked={!attested || !screened}
         lockedNote={!screened ? "Complete the eligibility intake first." : "Check the certification to confirm."}
+        fixId={!reason ? "qualifyingReason" : !addressType ? "serviceAddressType" : "eligibilityConfirmed"}
         label="Confirm Appointment"
         note="After you accept the terms, Stripe bills the first month and renews it every month until you cancel. Mike still confirms the visit time."
       />
