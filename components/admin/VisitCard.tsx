@@ -40,20 +40,20 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
           <div className="-my-1.5 flex items-center justify-between gap-2">
           <Link
             href={adminPath(`/clients/${bookingKey(row)}`)}
-            className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
+            className="inline-flex min-h-9 items-center text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
           >
             {row.client_name}
           </Link>
           <EditClientDrawer client={{ name: row.client_name, phone: row.client_phone, email: row.client_email }} />
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+          <div className="flex flex-wrap gap-x-3 text-sm">
             {tel ? (
-              <a href={tel} className="text-gold hover:underline">
+              <a href={tel} className="inline-flex min-h-9 items-center text-gold hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="truncate text-gold hover:underline">
+              <a href={`mailto:${row.client_email}`} className="inline-flex min-h-9 min-w-0 items-center truncate text-gold hover:underline">
                 {row.client_email}
               </a>
             ) : null}
@@ -76,7 +76,8 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
         </a>
 
         <p className="mt-3 text-xs text-soft">
-          {reason ? reason : <span className="font-medium text-[#ffb547]">No qualifying reason on file</span>}
+          {/* The missing-reason warning is for visits still to happen; a cancelled or completed one has nothing left to fix. */}
+          {reason ? reason : muted ? "No qualifying reason on file" : <span className="font-medium text-[#ffb547]">No qualifying reason on file</span>}
         </p>
       </div>
     </article>
