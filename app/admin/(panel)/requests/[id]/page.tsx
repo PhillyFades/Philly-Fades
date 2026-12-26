@@ -13,6 +13,7 @@ import { formatDollars } from "@/content/pricing";
 import { formatClock, formatStamp, formatWhen, relativeDay } from "@/lib/admin/dates";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
+import { requestNextStep } from "@/lib/admin/todo";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
 
@@ -32,6 +33,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const offered = staff.rows.filter((person) => row.offered_staff?.includes(person.id));
   const matching = matchStaff(staff.rows, needed, row.offered_staff ?? []);
   const techs = nailTechsFromNotes(row.notes);
+  const next = requestNextStep(row);
   return (
     <>
       <Link href={adminPath("/requests")} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
@@ -114,6 +116,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </div>
         }
       />
+      {next ? (
+        <p className="-mt-3 mb-5 rounded-xl border border-sun/40 bg-sun/10 px-3 py-2 text-sm text-white">
+          <span className="font-semibold text-sun">Next:</span> {next}
+        </p>
+      ) : null}
       <ReadOnlyGrid>
         <ReadOnlyField label="Status" value={<StatusBadge status={row.status} />} />
         <ReadOnlyField label="Contact" value={row.contact_name} />

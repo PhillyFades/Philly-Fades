@@ -29,3 +29,14 @@ export function nextStep(row: Visit, today: string) {
   if (stillOpen.includes(row.status) && (row.scheduled_date || row.requested_date) <= today) return steps.scheduled;
   return steps[row.status];
 }
+
+type EventRequest = { status: string; slots?: unknown[] | null; quote_cents: number | null; payment_link_url: string | null; paid_at: string | null };
+
+// What the event request needs next, in the order Mike works it: hold the date, price it, send the link, wait on payment.
+export function requestNextStep(row: EventRequest) {
+  if (["declined", "cancelled", "completed"].includes(row.status) || row.paid_at) return null;
+  if (!row.slots?.length) return "Add the 4-hour slots to hold the date.";
+  if (!row.quote_cents) return "Set the quote with Edit.";
+  if (!row.payment_link_url) return "Make the payment link and send it.";
+  return "Waiting on payment. The request turns confirmed when it is paid.";
+}
