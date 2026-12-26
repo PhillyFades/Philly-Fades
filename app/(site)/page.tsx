@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Button, CtaBand, PageHero, Photo, RuledList, Section, SectionHeader, Steps } from "@/components/ui";
 import { MembershipGrid } from "@/components/Offers";
 import { barberLicenseLabel, servedGroups } from "@/content/compliance";
@@ -29,6 +30,7 @@ const visitSteps = [
 
 export default async function HomePage() {
   const catalog = await getPublicCatalog();
+  const nextEvent = catalog.events.find((item) => item.kind === "upcoming");
   const plans = catalog.plans.map((plan) => ({
     id: plan.id,
     name: plan.name,
@@ -136,7 +138,7 @@ export default async function HomePage() {
             </p>
             <p className="mt-4 text-base text-muted">
               BuzzitForward and{" "}
-              <a href={site.communityCareCutsUrl} className="text-sun hover:underline">
+              <a href={site.communityCareCutsUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
                 Community Care Cuts
               </a>{" "}
               are the community side of the work: subsidized visits arranged with senior buildings and local programs.
@@ -162,6 +164,18 @@ export default async function HomePage() {
         >
           {copyOf(catalog, "home.events.intro")}
         </SectionHeader>
+        {nextEvent ? (
+          <Link href="/events" className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-white/10 bg-card px-5 py-4 text-base text-white hover:border-sun">
+            <span className="eyebrow">Next community event</span>
+            <span>
+              {nextEvent.title} · {nextEvent.eventDate}
+              {nextEvent.location ? ` · ${nextEvent.location}` : ""}
+              <span className="ml-2 text-sun" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </Link>
+        ) : null}
       </Section>
 
       <CtaBand />
