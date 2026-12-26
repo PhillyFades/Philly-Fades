@@ -93,7 +93,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
               <div className="-my-1.5 flex items-center justify-between gap-2">
               <Link
                 href={adminPath(`/clients/${row.key}`)}
-                className="text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
+                className="inline-flex min-h-9 items-center text-base font-semibold text-white underline decoration-[#d9d1c3] underline-offset-4 hover:decoration-[#1c1915]"
               >
                 {row.name || "Unnamed client"}
               </Link>
@@ -117,7 +117,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
                 ) : null}
               </div>
               {row.address ? (
-                <a href={mapsUrl(row.address)} target="_blank" rel="noreferrer" className="mt-2 block text-sm leading-5 text-muted hover:text-white">
+                <a href={mapsUrl(row.address)} target="_blank" rel="noreferrer" className="mt-1 flex min-h-9 items-center text-sm leading-5 text-muted hover:text-white">
                   {row.address}
                 </a>
               ) : null}
