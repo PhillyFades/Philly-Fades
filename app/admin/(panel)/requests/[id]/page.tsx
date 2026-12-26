@@ -34,8 +34,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const techs = nailTechsFromNotes(row.notes);
   return (
     <>
-      <Link href={adminPath("/requests")} className="text-xs text-sun hover:underline">
-        All requests
+      <Link href={adminPath("/requests")} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
+        ← All requests
       </Link>
       <PageHeading
         title={row.organization || row.contact_name}

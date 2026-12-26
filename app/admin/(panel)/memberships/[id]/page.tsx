@@ -49,11 +49,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
   return (
     <>
-      <div className="flex gap-4 text-xs">
-        <Link href={adminPath("/memberships")} className="inline-flex min-h-6 items-center text-sun hover:underline">
-          All care plans
+      <div className="flex gap-4 text-sm">
+        <Link href={adminPath("/memberships")} className="inline-flex min-h-9 items-center text-sun hover:underline">
+          ← All care plans
         </Link>
-        <Link href={adminPath(`/clients/${memberKey(row)}`)} className="inline-flex min-h-6 items-center text-sun hover:underline">
+        <Link href={adminPath(`/clients/${memberKey(row)}`)} className="inline-flex min-h-9 items-center text-sun hover:underline">
           Client profile
         </Link>
       </div>

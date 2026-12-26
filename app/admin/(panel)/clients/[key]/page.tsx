@@ -11,7 +11,7 @@ import { VisitCard } from "@/components/admin/VisitCard";
 import { ClientBilling } from "@/components/admin/Billing";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
-import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { contactHref, mapsUrl, telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
 import { formatStamp, newYorkToday } from "@/lib/admin/dates";
 import { loadClient, type BookingRow } from "@/lib/admin/data";
@@ -71,8 +71,8 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
 
   return (
     <>
-      <Link href={adminPath("/clients")} className="text-xs text-sun hover:underline">
-        All clients
+      <Link href={adminPath("/clients")} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
+        ← All clients
       </Link>
       <PageHeading
         title={
@@ -179,7 +179,15 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
                   <li key={row.id}>
                     {row.referrer_name}
                     {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
-                    {row.referrer_contact ? <span className="block text-xs text-muted">{row.referrer_contact}</span> : null}
+                    {row.referrer_contact ? (
+                      contactHref(row.referrer_contact) ? (
+                        <a href={contactHref(row.referrer_contact)!} className="flex min-h-9 items-center break-all text-xs text-gold hover:underline">
+                          {row.referrer_contact}
+                        </a>
+                      ) : (
+                        <span className="block text-xs text-muted">{row.referrer_contact}</span>
+                      )
+                    ) : null}
                   </li>
                 ))}
               </ul>
