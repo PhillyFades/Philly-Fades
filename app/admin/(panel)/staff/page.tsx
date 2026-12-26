@@ -1,10 +1,13 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
 import { EmptyState, Warning } from "@/components/admin/ui";
 import { deleteStaff, saveStaff } from "@/lib/admin/actions";
-import { loadStaff } from "@/lib/admin/data";
+import { loadRequests, loadStaff } from "@/lib/admin/data";
+import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
+import { adminPath } from "@/lib/admin/path";
 import { telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
 import { skillCoverage, skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
@@ -47,7 +50,12 @@ function StaffForm({ row }: { row?: StaffRow }) {
 }
 
 async function Staff() {
-  const { rows: all, warning } = await loadStaff();
+  const [{ rows: all, warning }, requests] = await Promise.all([loadStaff(), loadRequests()]);
+  const today = newYorkToday();
+  // Events still ahead that Mike already offered, so each card shows where that person may be working.
+  const ahead = requests.rows
+    .filter((request) => request.event_date >= today && !["declined", "cancelled", "completed"].includes(request.status))
+    .sort((a, b) => a.event_date.localeCompare(b.event_date));
   // People taking gigs first, so the ones Mike can send are on top.
   const rows = [...all].sort((a, b) => Number(b.active) - Number(a.active));
   const coverage = skillCoverage(rows);
@@ -119,6 +127,18 @@ async function Staff() {
               {row.active ? (row.auto_offers ? "Gets new event requests by text" : "Offered by hand only") : "Not taking gigs"}
             </p>
             {row.notes ? <p className="mt-1 text-sm text-muted">{row.notes}</p> : null}
+            {ahead.some((request) => request.offered_staff?.includes(row.id)) ? (
+              <div className="mt-3 border-t border-line pt-2 text-sm">
+                <p className="text-xs text-muted">Offered, coming up</p>
+                {ahead
+                  .filter((request) => request.offered_staff?.includes(row.id))
+                  .map((request) => (
+                    <Link key={request.id} href={adminPath(`/requests/${request.id}`)} className="flex min-h-9 items-center gap-1 text-white hover:text-sun">
+                      {request.package_name} · {formatWhen(request.event_date)} <span className="text-muted">· {relativeDay(request.event_date, today)}</span>
+                    </Link>
+                  ))}
+              </div>
+            ) : null}
           </RecordCard>
         ))}
       </RecordGrid>
