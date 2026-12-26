@@ -65,7 +65,10 @@ export function CalendarBoard({
 
   const days = mode === "week" ? weekDays(cursor) : weeksFrom(cursor, 5);
   // formatRange shows both years when the range crosses New Year ("Dec 21, 2026 – Jan 24, 2027").
-  const label = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).formatRange(days[0], days[days.length - 1]);
+  // Browsers put thin spaces around the dash and Node plain ones, so spaces are normalized or hydration fails.
+  const label = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
+    .formatRange(days[0], days[days.length - 1])
+    .replace(/\s/g, " ");
 
   function isClosed(key: string) {
     return blocks.some((block) => block.kind === "blackout" && key >= block.startsOn && key <= block.endsOn);
