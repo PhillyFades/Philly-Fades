@@ -3,7 +3,7 @@ import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { AdminField, PageHeading, RecordCard } from "@/components/admin/fields";
 import { PromoFields } from "@/components/admin/PromoFields";
-import { DataTable, EmptyState, Td, Th, Warning } from "@/components/admin/ui";
+import { EmptyState, Warning } from "@/components/admin/ui";
 import { importContacts, optOutContact, sendCampaign } from "@/lib/admin/actions";
 import { formatStamp } from "@/lib/admin/dates";
 import { loadEngage } from "@/lib/admin/data";
@@ -83,32 +83,26 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
       </section>
       <h2 className="mb-2 font-display text-xl leading-none">Sent</h2>
       {data.campaigns.length ? (
-        <DataTable>
-          <thead>
-            <tr>
-              <Th>Date</Th>
-              <Th>By</Th>
-              <Th>Message</Th>
-              <Th>Sent</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.campaigns.map((row) => (
-              <tr key={row.id}>
-                <Td>{formatStamp(row.created_at)}</Td>
-                <Td>{channels.find((item) => item.value === row.channel)?.label}</Td>
-                <Td>
-                  {row.subject ? <span className="block font-medium">{row.subject}</span> : null}
-                  <span className="line-clamp-2 text-soft">{row.body}</span>
-                  <a href={`?reuse=${row.id}#new-promo`} className="inline-flex min-h-9 items-center text-gold hover:underline">
-                    Use again
-                  </a>
-                </Td>
-                <Td>{row.sent_count}{row.failed_count ? `, ${row.failed_count} failed` : ""}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <ul className="divide-y divide-line rounded-xl border border-line bg-card text-sm">
+          {data.campaigns.map((row) => (
+            <li key={row.id} className="flex gap-4 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted">
+                  {formatStamp(row.created_at)} · {channels.find((item) => item.value === row.channel)?.label}
+                </p>
+                {row.subject ? <p className="font-medium text-white">{row.subject}</p> : null}
+                <p className="line-clamp-2 text-soft">{row.body}</p>
+                <a href={`?reuse=${row.id}#new-promo`} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  Use again
+                </a>
+              </div>
+              <p className="shrink-0 text-right text-white">
+                {row.sent_count} sent
+                {row.failed_count ? <span className="block text-xs text-[#ffb547]">{row.failed_count} failed</span> : null}
+              </p>
+            </li>
+          ))}
+        </ul>
       ) : (
         <EmptyState>Nothing sent yet.</EmptyState>
       )}
