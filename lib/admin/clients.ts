@@ -83,6 +83,12 @@ export function telHref(phone: string | null | undefined) {
   return null;
 }
 
+/** A referrer's free-text contact as a tap link: a phone number calls, a bare email opens mail, anything else stays text. */
+export function contactHref(contact: string | null | undefined) {
+  const text = String(contact ?? "").trim();
+  return telHref(text) ?? (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? `mailto:${text}` : null);
+}
+
 const keptPayments = new Set(["paid", "partially_refunded", "refunded"]);
 
 /** Why these records cannot be deleted, or "" when they can. Payment history and live Stripe billing must not vanish. */

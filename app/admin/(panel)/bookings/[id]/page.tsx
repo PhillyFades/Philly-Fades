@@ -18,7 +18,7 @@ import { personLabel, visitPlace, visitWhen } from "@/lib/admin/visit";
 import { safeGoogleUrl } from "@/lib/google";
 import { addressTypeLabel, attestationText, licenses, reasonLabel } from "@/content/compliance";
 import { mailHref, smsHref, visitReminder } from "@/lib/admin/reminder";
-import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
+import { bookingKey, contactHref, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
 
 const statuses = ["new", "confirmed", "scheduled", "completed", "cancelled"];
 
@@ -52,8 +52,8 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href={adminPath("/bookings")} className="text-xs text-sun hover:underline">
-        All home visits
+      <Link href={adminPath("/bookings")} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
+        ← All home visits
       </Link>
 
       <section className={`frost-tint tint-${type} relative mt-3 overflow-hidden p-6 pl-7 ${closed ? "opacity-80" : ""}`}>
@@ -133,12 +133,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <div className="mt-1 text-sm">
             {tel ? (
-              <a href={tel} className="block py-1 text-gold hover:underline">
+              <a href={tel} className="flex min-h-9 items-center text-gold hover:underline">
                 {row.client_phone}
               </a>
             ) : null}
             {row.client_email ? (
-              <a href={`mailto:${row.client_email}`} className="block break-all py-1 text-gold hover:underline">
+              <a href={`mailto:${row.client_email}`} className="flex min-h-9 items-center break-all text-gold hover:underline">
                 {row.client_email}
               </a>
             ) : null}
@@ -149,7 +149,14 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <p className="mt-2 text-sm leading-5 text-soft">
               Booked by {row.referrer_name}
               {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
-              {row.referrer_contact ? ` · ${row.referrer_contact}` : ""}
+              {row.referrer_contact ? " · " : ""}
+              {contactHref(row.referrer_contact) ? (
+                <a href={contactHref(row.referrer_contact)!} className="break-all text-gold hover:underline">
+                  {row.referrer_contact}
+                </a>
+              ) : (
+                row.referrer_contact
+              )}
             </p>
           ) : null}
         </Panel>
