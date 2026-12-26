@@ -53,7 +53,7 @@ function NotSet() {
 // Lets Mike check that a saved link really opens.
 function OutLink({ href }: { href: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="text-gold hover:underline">
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 max-w-full items-center break-all text-gold hover:underline">
       {href}
     </a>
   );
