@@ -1,4 +1,4 @@
-import { createdInWeek, formatRange, formatWhen, newYorkToday, relativeDay, weekBounds } from "@/lib/admin/dates";
+import { createdInWeek, formatClock, formatRange, formatWhen, newYorkToday, relativeDay, weekBounds } from "@/lib/admin/dates";
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
@@ -71,7 +71,7 @@ export async function loadDashboard(): Promise<{
   counts: { bookings: number; memberships: number; requests: number };
   missingIntake: number;
   todo: ReturnType<typeof deskTodo>;
-  upcoming: { href: string; title: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null }[];
+  upcoming: { href: string; title: string; day: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null }[];
   sample: boolean;
   warning: string | null;
 }> {
@@ -173,7 +173,8 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
     .map((row) => ({
       href: row.href,
       title: row.title,
-      when: `${relativeDay(row.when, today)} · ${formatWhen(row.when, row.time)}`,
+      day: `${relativeDay(row.when, today)} · ${formatWhen(row.when)}`,
+      when: formatClock(row.time) || "Time not set",
       status: row.status,
       address: row.address || null,
       phone: row.phone || null,

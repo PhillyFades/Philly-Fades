@@ -91,47 +91,57 @@ async function Dashboard() {
           <a href={adminPath("/dispatch-log")} className="rounded-lg bg-sun hover:bg-[#ffd633] px-3 py-2 text-sm font-medium text-ink">
             Download dispatch log
           </a>
-          <Link href={adminPath("/calendar")} className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm font-medium">
-            Calendar
-          </Link>
         </div>
       </section>
-      <h2 className="mb-3 mt-8 font-display text-2xl leading-none">Coming up</h2>
+      <div className="mb-3 mt-8 flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-2xl leading-none">Coming up</h2>
+        <Link href={adminPath("/calendar")} className="inline-flex min-h-9 items-center text-sm text-gold hover:underline">
+          Open the calendar
+        </Link>
+      </div>
       {data.upcoming.length ? (
+        // One block per day, so Mike reads the run of a day at a glance instead of a date on every row.
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-          {data.upcoming.map((item) => (
-            <li key={`${item.href}-${item.when}`} className="px-4 py-3">
-              <div className="flex items-start justify-between gap-3">
-                <Link href={item.href} className="min-w-0 hover:underline">
-                  <span className="block font-medium text-white">{item.title}</span>
-                  <span className="text-sm text-muted">{item.when}</span>
-                </Link>
-                <StatusBadge status={item.status} />
-              </div>
-              {item.address || telHref(item.phone) ? (
-                <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
-                  {item.address ? (
-                    <a href={mapsUrl(item.address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">
-                      {item.address}
-                    </a>
-                  ) : null}
-                  {telHref(item.phone) ? (
-                    <a href={telHref(item.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
-                      Call {item.phone}
-                    </a>
-                  ) : null}
-                  {telHref(item.phone) && item.reminder ? (
-                    <a href={smsHref(telHref(item.phone)!, item.reminder)} className="inline-flex min-h-9 items-center text-gold hover:underline">
-                      {toConfirm.includes(item.status) ? "Text to confirm" : "Text a reminder"}
-                    </a>
-                  ) : null}
-                </div>
-              ) : null}
+          {Object.entries(Object.groupBy(data.upcoming, (item) => item.day)).map(([day, items]) => (
+            <li key={day}>
+              <h3 className="bg-white/[0.03] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{day}</h3>
+              <ul className="divide-y divide-line border-t border-line">
+                {items!.map((item) => (
+                  <li key={`${item.href}-${item.when}`} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <Link href={item.href} className="min-w-0 hover:underline">
+                        <span className="block font-medium text-white">{item.title}</span>
+                        <span className="text-sm text-muted">{item.when}</span>
+                      </Link>
+                      <StatusBadge status={item.status} />
+                    </div>
+                    {item.address || telHref(item.phone) ? (
+                      <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                        {item.address ? (
+                          <a href={mapsUrl(item.address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">
+                            {item.address}
+                          </a>
+                        ) : null}
+                        {telHref(item.phone) ? (
+                          <a href={telHref(item.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                            Call {item.phone}
+                          </a>
+                        ) : null}
+                        {telHref(item.phone) && item.reminder ? (
+                          <a href={smsHref(telHref(item.phone)!, item.reminder)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                            {toConfirm.includes(item.status) ? "Text to confirm" : "Text a reminder"}
+                          </a>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState>Nothing is scheduled after today.</EmptyState>
+        <EmptyState>Nothing is on the calendar from today on.</EmptyState>
       )}
     </>
   );
