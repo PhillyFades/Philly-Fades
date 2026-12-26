@@ -8,7 +8,7 @@ import { signOutClient } from "@/lib/account-actions";
 import { accountAddress, accountFromUser, exactly } from "@/lib/accounts";
 import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { smsHref } from "@/lib/admin/reminder";
-import { splitVisits, visitStatusLabel } from "@/lib/account-visits";
+import { calendarUrl, splitVisits, visitStatusLabel } from "@/lib/account-visits";
 import { site } from "@/content/site";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -63,9 +63,16 @@ async function AccountPageBody() {
                       </span>
                       <span className="block text-sm">{visitStatusLabel(row.status)}</span>
                       <span className="block text-sm">{row.service_address}</span>
-                      <a href={smsHref(site.phoneHref, `Hi Mike, it's ${first || account.name}. About my home visit on ${when.replace(" · ", " at ")}: `)} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
-                        Text Mike about this visit
-                      </a>
+                      <span className="flex flex-wrap gap-x-4">
+                        <a href={smsHref(site.phoneHref, `Hi Mike, it's ${first || account.name}. About my home visit on ${when.replace(" · ", " at ")}: `)} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
+                          Text Mike about this visit
+                        </a>
+                        {visitStatusLabel(row.status) === "Confirmed" ? (
+                          <a href={calendarUrl(dateOf(row), row.scheduled_time || row.requested_time, row.service_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
+                            Add to Google Calendar
+                          </a>
+                        ) : null}
+                      </span>
                     </li>
                   );
                 })}
