@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { PageHeading } from "@/components/admin/fields";
-import { InviteClientDrawer, NewBookingDrawer } from "@/components/admin/NewRecords";
+import { InviteClientDrawer, MemberVisitForm, NewBookingDrawer } from "@/components/admin/NewRecords";
+import { EditDrawer } from "@/components/admin/drawer";
+import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 import { AdminForm } from "@/components/admin/Form";
 import { EditClientDrawer } from "@/components/admin/EditClient";
 import { deleteClient } from "@/lib/admin/actions";
@@ -54,6 +56,11 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
   const past = visits.filter((row) => !open.includes(row));
   open.sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
   past.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+  const stamps = visits.map((row) => {
+    const moment = visitMoment(row);
+    return { id: row.id, membershipId: row.membership_id, email: row.client_email || "", paymentMethod: row.payment_method, status: row.status, date: moment.date, time: moment.start };
+  });
+  const usage = (row: (typeof plans)[number]) => carryoverUsage(visitsForMember(row, stamps), today, visitsAllowed(row.tier_id, null, row.visits_per_month));
   const completed = visits.filter((row) => row.status === "completed").length;
   const spent = visits.filter((row) => row.status === "completed" && row.fee_cents).reduce((sum, row) => sum + (row.fee_cents || 0), 0);
 
@@ -156,7 +163,7 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
               {plans.map((row) => (
                 <li key={row.id} className="rounded-xl bg-[#a796ff]/10 px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Link href={adminPath(`/memberships/${row.id}`)} className="font-semibold text-[#c9bdff] hover:underline">
+                    <Link href={adminPath(`/memberships/${row.id}`)} className="inline-flex min-h-9 items-center font-semibold text-[#c9bdff] hover:underline">
                       {row.tier_name}
                     </Link>
                     <StatusBadge status={row.status} />
@@ -165,6 +172,26 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
                     {formatDollars(row.price_cents)}/mo · {row.visits_per_month} {row.visits_per_month === 1 ? "visit" : "visits"} a month
                   </p>
                   <p className="text-xs text-muted">Started {formatStamp(row.created_at)}</p>
+                  {row.status === "active"
+                    ? (() => {
+                        const { used, allowed } = usage(row);
+                        return (
+                          <>
+                            <p className="mt-1 text-sm text-soft">{usageSentence(used, allowed, today)}</p>
+                            {used < allowed ? (
+                              <div className="mt-2">
+                                <EditDrawer title={`Add a visit for ${row.full_name}`} trigger="Add a plan visit" tone="primary">
+                                  <p className="mb-3 text-sm leading-5 text-muted">
+                                    {usageSentence(used, allowed, today)} The date has to be open and clear of other visits and events.
+                                  </p>
+                                  <MemberVisitForm id={row.id} />
+                                </EditDrawer>
+                              </div>
+                            ) : null}
+                          </>
+                        );
+                      })()
+                    : null}
                 </li>
               ))}
             </ul>
