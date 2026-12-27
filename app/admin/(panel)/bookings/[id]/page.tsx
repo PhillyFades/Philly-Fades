@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { EditClientDrawer } from "@/components/admin/EditClient";
+import { NewBookingDrawer } from "@/components/admin/NewRecords";
 import { AdminField, AdminFields } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
@@ -46,7 +47,11 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const reminder = closed ? "" : visitReminder(row.client_name, when.primary, place.line);
   const sms = tel ? (reminder ? smsHref(tel, reminder) : tel.replace("tel:", "sms:")) : null;
   const mail = row.client_email ? (reminder ? mailHref(row.client_email, `Your home visit, ${when.primary}`, reminder) : `mailto:${row.client_email}`) : null;
-  const next = nextStep(row, newYorkToday());
+  const today = newYorkToday();
+  const next = nextStep(row, today);
+  // A done visit offers the next one four weeks out (or tomorrow if that has passed), with the client filled in.
+  const fourWeeks = new Date(Date.parse(`${row.scheduled_date || row.requested_date}T00:00:00Z`) + 28 * 86_400_000).toISOString().slice(0, 10);
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const fee = row.fee_cents == null ? "Total confirmed before the visit" : formatDollars(row.fee_cents);
   const profile = adminPath(`/clients/${bookingKey(row)}`);
 
@@ -103,6 +108,24 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
           {next ? <StatusButton row={row} status={next.status} label={next.label} /> : null}
+          {row.status === "completed" ? (
+            <NewBookingDrawer
+              trigger="Book the next visit"
+              date={fourWeeks > today ? fourWeeks : tomorrow}
+              client={{
+                client_name: row.client_name,
+                client_phone: row.client_phone,
+                client_email: row.client_email,
+                address_line1: row.address_line1,
+                address_line2: row.address_line2,
+                city: row.city,
+                state: row.state,
+                zip: row.zip,
+                qualifying_reason: row.qualifying_reason,
+                service_address_type: row.service_address_type,
+              }}
+            />
+          ) : null}
           {tel ? <Pill href={tel}>Call</Pill> : null}
           {sms ? <Pill href={sms}>Text</Pill> : null}
           {mail ? <Pill href={mail}>Email</Pill> : null}
