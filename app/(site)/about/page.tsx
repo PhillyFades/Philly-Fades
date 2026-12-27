@@ -23,7 +23,18 @@ export default async function AboutPage() {
   const catalog = await getPublicCatalog();
   return (
     <>
-      <PageHero eyebrow="About" title="Mike Webb Jr., Pennsylvania licensed barber.">
+      <PageHero
+        eyebrow="About"
+        title="Mike Webb Jr., Pennsylvania licensed barber."
+        actions={
+          <>
+            <Button href="/book">Book a visit</Button>
+            <Button href="/gallery" variant="ghost">
+              See his work
+            </Button>
+          </>
+        }
+      >
         {copyOf(catalog, "about.intro")}
       </PageHero>
 
