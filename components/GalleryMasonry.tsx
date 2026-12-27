@@ -51,7 +51,11 @@ export function GalleryMasonry({
     .filter((photo) => photo.src && !instagramEmbedSrc(photo.src) && !instagramEmbedSrc(photo.instagramUrl ?? ""))
     .map((photo) => ({ key: photo.src, kind: "photo", src: photo.src, alt: photo.alt, width: photo.width, height: photo.height }));
 
-  const items = pairPhotos(posts, pictures);
+  // Posts past the last photo pair would stack full-width on phones, so they wait behind "Show more".
+  const [allPosts, setAllPosts] = useState(false);
+  const pairedPosts = Math.max(3, Math.ceil(pictures.length / 2) + 1);
+  const hiddenPosts = allPosts ? 0 : Math.max(0, posts.length - pairedPosts);
+  const items = pairPhotos(posts.slice(0, posts.length - hiddenPosts), pictures);
   const shots = items.filter((item): item is Extract<Cell, { kind: "photo" }> => item.kind === "photo");
   const open = at === null ? null : shots[at];
   const step = (by: number) => setAt((i) => (i === null ? i : (i + by + shots.length) % shots.length));
@@ -95,6 +99,13 @@ export function GalleryMasonry({
           );
         })}
       </div>
+      {hiddenPosts ? (
+        <div className="mt-8 flex justify-center">
+          <button type="button" onClick={() => setAllPosts(true)} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-6 font-semibold text-white hover:border-sun">
+            Show {hiddenPosts} more Instagram {hiddenPosts === 1 ? "post" : "posts"}
+          </button>
+        </div>
+      ) : null}
       {/* Native dialog: Escape, the backdrop and Close all close it, and focus returns to the photo. */}
       <dialog
         ref={dialog}
