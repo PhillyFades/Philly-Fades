@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading, RecordCard, RecordGrid, RecordName } from "@/components/admin/fields";
-import { NewMembershipDrawer } from "@/components/admin/NewRecords";
+import { MemberVisitForm, NewMembershipDrawer } from "@/components/admin/NewRecords";
+import { EditDrawer } from "@/components/admin/drawer";
 import { EditClientDrawer } from "@/components/admin/EditClient";
 import { EmptyState, StatusBadge, Warning } from "@/components/admin/ui";
 import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
@@ -113,6 +114,16 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
               </p>
             ) : needsVisit ? (
               <p className="mt-1 text-sm font-medium text-[#ffb547]">No visit booked yet</p>
+            ) : null}
+            {needsVisit ? (
+              <div className="relative z-10 mt-2 self-start">
+                <EditDrawer title={`Add a visit for ${row.full_name}`} trigger="Add a visit" tone="primary">
+                  <p className="mb-3 text-sm leading-5 text-muted">
+                    {usageSentence(used, allowed, today)} The date has to be open and clear of other visits and events.
+                  </p>
+                  <MemberVisitForm id={row.id} />
+                </EditDrawer>
+              </div>
             ) : null}
             {telHref(row.phone) ? (
               <p className="relative z-10 mt-1 flex flex-wrap gap-x-4 self-start text-sm">

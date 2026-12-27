@@ -4,7 +4,7 @@ import { AdminCheck, AdminCheckRow, AdminField, AdminFields } from "@/components
 import { addressTypes, qualifyingReasons } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { site } from "@/content/site";
-import { createBooking, createEventRequest, createMembership, inviteClient } from "@/lib/admin/actions";
+import { createBooking, createEventRequest, createMembership, inviteClient, scheduleMembershipVisit } from "@/lib/admin/actions";
 import { barbers, crowdMixes, eventServiceChoices, massageRate, nailRate } from "@/content/event-services";
 import type { PublicPlan } from "@/lib/cms";
 
@@ -26,6 +26,19 @@ function ClientFields({ emailRequired = false, client = {} }: { emailRequired?: 
       <AdminField label="Why they need a home visit" name="qualifying_reason" options={[choose, ...qualifyingReasons.map((item) => ({ value: item.id, label: item.label }))]} span={3} required defaultValue={client.qualifying_reason} />
       <AdminField label="Kind of address" name="service_address_type" options={[choose, ...addressTypes.map((item) => ({ value: item.id, label: item.label }))]} span={3} required defaultValue={client.service_address_type} />
     </AdminFields>
+  );
+}
+
+/** Date and time for a care plan visit; used on the plan page and in the "Add a visit" drawer on Care plans. */
+export function MemberVisitForm({ id, date }: { id: string; date?: string }) {
+  return (
+    <AdminForm action={scheduleMembershipVisit} submitLabel="Add to calendar">
+      <input type="hidden" name="id" value={id} />
+      <AdminFields>
+        <AdminField label="Date" name="visit_date" type="date" width="narrow" defaultValue={date} required />
+        <AdminField label="Time" name="visit_time" type="time" width="narrow" required />
+      </AdminFields>
+    </AdminForm>
   );
 }
 

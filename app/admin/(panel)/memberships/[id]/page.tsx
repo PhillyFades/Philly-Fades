@@ -7,7 +7,8 @@ import { EditClientDrawer } from "@/components/admin/EditClient";
 import { AdminField, AdminFields, PageHeading, ReadOnlyField, ReadOnlyGrid, yesNo } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
-import { openMemberBilling, saveMembership, scheduleMembershipVisit, sendPaymentLink } from "@/lib/admin/actions";
+import { MemberVisitForm } from "@/components/admin/NewRecords";
+import { openMemberBilling, saveMembership, sendPaymentLink } from "@/lib/admin/actions";
 import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
@@ -155,13 +156,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           The date has to be open, clear of other visits and events, and inside the visits left this month.
         </p>
         <div className="mt-4">
-          <AdminForm action={scheduleMembershipVisit} submitLabel="Add to calendar">
-            <input type="hidden" name="id" value={row.id} />
-            <AdminFields>
-              <AdminField label="Date" name="visit_date" type="date" width="narrow" required />
-              <AdminField label="Time" name="visit_time" type="time" width="narrow" required />
-            </AdminFields>
-          </AdminForm>
+          <MemberVisitForm id={row.id} />
         </div>
       </section>
     </>
