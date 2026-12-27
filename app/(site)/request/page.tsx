@@ -1,5 +1,6 @@
 import { VisitRequestForm } from "@/components/PublicForms";
-import { Container, PageHero } from "@/components/ui";
+import { Button, Container, PageHero } from "@/components/ui";
+import { site } from "@/content/site";
 import { isIntakeConfigured } from "@/lib/supabase";
 import { pageMeta } from "@/lib/seo";
 
@@ -12,7 +13,20 @@ export const metadata = pageMeta(
 export default function RequestPage() {
   return (
     <>
-      <PageHero eyebrow="Partnership inquiry" title="Tell us what you need.">
+      <PageHero
+        eyebrow="Partnership inquiry"
+        title="Tell us what you need."
+        actions={
+          <>
+            <Button href={site.phoneHref} variant="ghost">
+              Call {site.phone}
+            </Button>
+            <Button href={`mailto:${site.email}`} variant="ghost">
+              Email Mike
+            </Button>
+          </>
+        }
+      >
         Events and partner visits use this one form. Home visits and care plans have their own pages. Mike confirms the date, the crew, and the price after he reads this.
       </PageHero>
       <section className="pb-16 md:pb-24">

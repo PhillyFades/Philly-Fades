@@ -185,8 +185,11 @@ function FormFoot({
   locked = false,
   lockedNote,
   fixId,
+  cancellation = true,
 }: {
   pending: boolean;
+  /** Partner, referral and vendor forms book no appointment, so the fee policy does not apply. */
+  cancellation?: boolean;
   label: string;
   /** Field the locked note jumps to, so the person can fix what is missing. */
   fixId?: string;
@@ -196,7 +199,7 @@ function FormFoot({
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-sm leading-6 text-muted">{site.cancellation}</p>
+      {cancellation ? <p className="text-sm leading-6 text-muted">{site.cancellation}</p> : null}
       {locked !== undefined && lockedNote ? (
         <p className="text-sm leading-6 text-muted">
           If you give a mobile number, {site.name} texts visit updates to it. Message and data rates may apply. Reply STOP to opt out.
@@ -1043,7 +1046,7 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
       <Field label="Notes" name="notes" error={errors.notes}>
         <textarea {...inputProps("notes", errors.notes)} rows={4} placeholder="Access, timing, or anything Mike should know before he calls." />
       </Field>
-      <FormFoot pending={pending} label="Send this request" />
+      <FormFoot pending={pending} label="Send this request" cancellation={false} />
     </form>
   );
 }
@@ -1142,7 +1145,7 @@ export function ReferralForm({ configured }: { configured: boolean }) {
       <Field label="What do you need?" name="message" error={errors.message}>
         <textarea {...inputProps("message", errors.message)} rows={4} required />
       </Field>
-      <FormFoot pending={pending} label="Send this request" />
+      <FormFoot pending={pending} label="Send this request" cancellation={false} />
     </form>
   );
 }
@@ -1199,7 +1202,7 @@ export function VendorForm({ configured }: { configured: boolean }) {
       <Field label="What should a partnership cover?" name="message" error={errors.message}>
         <textarea {...inputProps("message", errors.message)} rows={4} required />
       </Field>
-      <FormFoot pending={pending} label="Submit vendor intake" />
+      <FormFoot pending={pending} label="Submit vendor intake" cancellation={false} />
     </form>
   );
 }
