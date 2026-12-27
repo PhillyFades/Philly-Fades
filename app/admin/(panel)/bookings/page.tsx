@@ -7,6 +7,7 @@ import { newYorkToday } from "@/lib/admin/dates";
 import { EmptyState, Warning } from "@/components/admin/ui";
 import { loadBookings } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
+import { groupVisits, visitGroups } from "@/lib/admin/visit-groups";
 
 export default function BookingsPage({
   searchParams,
@@ -25,12 +26,7 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
   const { rows, warning } = await loadBookings(filters);
   const today = newYorkToday();
   const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
-  const dateOf = (row: (typeof rows)[number]) => row.scheduled_date || row.requested_date;
-  const closed = (row: (typeof rows)[number]) => row.status === "cancelled" || row.status === "completed" || dateOf(row) < today;
-  const sorted = [...rows].sort((a, b) => {
-    if (closed(a) !== closed(b)) return closed(a) ? 1 : -1;
-    return closed(a) ? dateOf(b).localeCompare(dateOf(a)) : dateOf(a).localeCompare(dateOf(b));
-  });
+  const groups = groupVisits(rows, today);
   return (
     <>
       <PageHeading
@@ -97,15 +93,25 @@ async function Bookings({ searchParams }: { searchParams: Promise<{ status?: str
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">
           {rows.length} {rows.length === 1 ? "visit" : "visits"}
-          {filters.q?.trim() ? ` matching “${filters.q.trim()}”` : ""}, soonest first
+          {filters.q?.trim() ? ` matching “${filters.q.trim()}”` : ""}
         </p>
         <ServiceLegend />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {sorted.map((row) => (
-          <VisitCard key={row.id} row={row} />
-        ))}
-      </div>
+      {visitGroups.map((group) =>
+        groups[group.id].length ? (
+          <section key={group.id} className="mb-8">
+            <h2 className="mb-3 font-display text-2xl leading-none">
+              {group.title} <span className="font-sans text-base text-muted">{groups[group.id].length}</span>
+            </h2>
+            {group.id === "unmarked" ? <p className="mb-3 text-sm text-gold">The date has passed. Open each one and mark it done or cancelled.</p> : null}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {groups[group.id].map((row) => (
+                <VisitCard key={row.id} row={row} />
+              ))}
+            </div>
+          </section>
+        ) : null,
+      )}
     </>
   );
 }
