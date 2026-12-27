@@ -18,9 +18,12 @@ export default async function GalleryPage() {
         eyebrow="Gallery"
         title="The chair and the van."
         actions={
-          <Button href={site.instagramUrl} external variant="ghost">
-            Follow {site.instagramHandle} on Instagram
-          </Button>
+          <>
+            <Button href="/book">Book a visit</Button>
+            <Button href={site.instagramUrl} external variant="ghost">
+              Follow {site.instagramHandle} on Instagram
+            </Button>
+          </>
         }
       >
         Portfolio cuts from Mike Webb Jr., mixed with posts from Instagram. Tap a post to open it.
