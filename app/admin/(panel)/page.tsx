@@ -6,9 +6,9 @@ import { EmptyState, Notice, StatusBadge, Warning } from "@/components/admin/ui"
 import { removeSampleRecords } from "@/lib/admin/actions";
 import { dismissPasskeyPrompt } from "@/lib/admin/auth-actions";
 import { PROMPT_COOKIE } from "@/lib/admin/cookies";
-import { loadDashboard } from "@/lib/admin/data";
+import { loadClients, loadDashboard } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
-import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { dueForCut, mapsUrl, telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
 import { toConfirm } from "@/lib/admin/todo";
 import { licenses } from "@/content/compliance";
@@ -23,7 +23,8 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
-  const data = await loadDashboard();
+  const [data, clients] = await Promise.all([loadDashboard(), loadClients()]);
+  const due = clients.filter((row) => dueForCut(row, newYorkToday())).length;
   const jar = await cookies();
   const promptPasskey = jar.get(PROMPT_COOKIE)?.value === "1";
   return (
@@ -63,7 +64,7 @@ async function Dashboard() {
         </Notice>
       ) : null}
       <Warning message={data.warning} />
-      <NeedsYou todo={data.todo} />
+      <NeedsYou todo={data.todo} due={due} />
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           ["Home visits", "New this week", data.counts.bookings, adminPath("/bookings")],
@@ -147,12 +148,13 @@ async function Dashboard() {
   );
 }
 
-function NeedsYou({ todo }: { todo: { confirm: number; reply: number; close: number } }) {
+function NeedsYou({ todo, due }: { todo: { confirm: number; reply: number; close: number }; due: number }) {
   const yesterday = new Date(Date.parse(`${newYorkToday()}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const items = [
     { count: todo.confirm, label: todo.confirm === 1 ? "home visit to confirm" : "home visits to confirm", href: adminPath("/bookings?status=new") },
     { count: todo.reply, label: todo.reply === 1 ? "event request needs a reply" : "event requests need a reply", href: adminPath("/requests") },
     { count: todo.close, label: todo.close === 1 ? "past visit to mark done" : "past visits to mark done", href: adminPath(`/bookings?status=open&to=${yesterday}`) },
+    { count: due, label: due === 1 ? "client due for a cut" : "clients due for a cut", href: adminPath("/clients?show=due") },
   ].filter((item) => item.count > 0);
   return (
     <section aria-labelledby="needs-you" className="mb-3 rounded-2xl border border-line bg-card px-4 py-3 sm:px-5">
