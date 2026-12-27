@@ -9,6 +9,7 @@ import { site } from "@/content/site";
 import { barbers, massageRate, nailRate } from "@/content/event-services";
 import { formatDollars } from "@/content/pricing";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
+import { mapsUrl } from "@/lib/admin/clients";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
@@ -57,6 +58,11 @@ export default async function EventsPage({
                 {item.location ? ` · ${item.location}` : ""}
               </p>
               <p className="mt-3 text-base leading-7 text-soft">{item.description}</p>
+              {item.location ? (
+                <Button href={mapsUrl(item.location)} external variant="link" className="mt-2 min-h-11">
+                  Get directions
+                </Button>
+              ) : null}
             </article>
           ))}
         </div>
@@ -83,7 +89,11 @@ export default async function EventsPage({
       >
         <p>{copyOf(catalog, "events.intro")}</p>
         <p className="text-base text-muted">
-          Events run under an organizational or sponsorship agreement, not as individual bookings. Barber count, setup, scope, and barber price are agreed with {site.barber} before the date is held. Nails and chair massage are priced by the hour, below.
+          Events run under an organizational or sponsorship agreement, not as individual bookings. Barber count, setup, scope, and barber price are agreed with {site.barber} before the date is held. Nails and chair massage are priced by the hour,{" "}
+          <a href="#services" className="text-sun hover:underline">
+            see event services
+          </a>
+          .
         </p>
       </PageHero>
 
