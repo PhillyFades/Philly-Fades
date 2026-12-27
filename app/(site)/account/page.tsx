@@ -10,14 +10,15 @@ import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { smsHref } from "@/lib/admin/reminder";
 import { calendarUrl, splitVisits, visitStatusLabel } from "@/lib/account-visits";
 import { site } from "@/content/site";
+import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { PlanButton } from "./forms";
 
 export const metadata = { title: "Your account", robots: { index: false, follow: false } };
 
-type Visit = { id: string; status: string; requested_date: string; requested_time: string | null; scheduled_date: string | null; scheduled_time: string | null; service_address: string };
-type Plan = { id: string; tier_name: string; price_cents: number; status: string; stripe_customer_id: string | null };
+type Visit = { id: string; status: string; requested_date: string; requested_time: string | null; scheduled_date: string | null; scheduled_time: string | null; service_address: string; membership_id?: string | null; payment_method?: string | null };
+type Plan = { id: string; tier_id: string; tier_name: string; price_cents: number; status: string; stripe_customer_id: string | null; visits_per_month?: number | null };
 
 async function AccountPageBody() {
   // Per-request page: mark it first so Supabase's clock reads stay out of the prerender pass, as requireAdmin does.
@@ -29,16 +30,26 @@ async function AccountPageBody() {
   if (!account.setUp) redirect("/account/setup");
   const service = getSupabaseAdmin();
   // Rows are matched on the signed-in email, which Supabase has verified.
+  // select("*") like the admin loaders, so a column a migration has not added yet reads as undefined instead of emptying the page.
   const [visits, plans] = service
     ? await Promise.all([
-        service.from("bookings").select("id,status,requested_date,requested_time,scheduled_date,scheduled_time,service_address").ilike("client_email", exactly(user.email)).limit(200).then((r) => (r.data ?? []) as Visit[]),
-        service.from("membership_signups").select("id,tier_name,price_cents,status,stripe_customer_id").ilike("email", exactly(user.email)).neq("status", "cancelled").then((r) => (r.data ?? []) as Plan[]),
+        service.from("bookings").select("*").ilike("client_email", exactly(user.email)).limit(200).then((r) => (r.data ?? []) as Visit[]),
+        service.from("membership_signups").select("*").ilike("email", exactly(user.email)).neq("status", "cancelled").then((r) => (r.data ?? []) as Plan[]),
       ])
     : [[], []];
   const dateOf = (row: Visit) => row.scheduled_date || row.requested_date;
   const today = newYorkToday();
   const { upcoming, recent } = splitVisits(visits, today);
   const first = account.name.split(" ")[0] || "";
+  const stamps = visits.map((row) => ({
+    id: row.id,
+    membershipId: row.membership_id ?? null,
+    email: user.email!,
+    paymentMethod: row.payment_method || "",
+    status: row.status,
+    date: visitMoment(row).date,
+    time: visitMoment(row).start,
+  }));
   return (
     <>
       <PageHero eyebrow="Your account" title={`Hi, ${first || "there"}.`}>
@@ -102,6 +113,13 @@ async function AccountPageBody() {
                     <p>
                       <span className="block text-white">{plan.tier_name} · {formatDollars(plan.price_cents)}/mo</span>
                       <span className="text-sm">{pending ? "Waiting on the first payment" : plan.status === "paused" ? "Paused" : "Active"}</span>
+                      {plan.status === "active" ? (
+                        <span className="mt-2 block text-sm text-white">
+                          {(({ used, allowed }) => usageSentence(used, allowed, today))(
+                            carryoverUsage(visitsForMember({ id: plan.id, email: user.email! }, stamps), today, visitsAllowed(plan.tier_id, null, plan.visits_per_month)),
+                          )}
+                        </span>
+                      ) : null}
                     </p>
                     {pending || plan.stripe_customer_id ? <PlanButton id={plan.id} pay={pending} /> : null}
                   </div>
