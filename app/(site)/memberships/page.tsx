@@ -37,7 +37,7 @@ const faq = [
   },
   {
     q: "What happens to cuts I do not use?",
-    a: "They carry over to the next month.",
+    a: "They carry over to the next month. Your account shows how many visits you have used and have left this month, carried-over cuts included.",
   },
   {
     q: "Who can have a care plan?",
@@ -69,13 +69,15 @@ export default async function MembershipsPage() {
         <Container>
           <h2 className="sr-only">Care plans</h2>
           <MembershipGrid plans={plans} />
-          <p className="mt-8 text-sm leading-6 text-muted">
+          <p className="mt-8 flex flex-wrap gap-x-5 text-sm leading-6">
             <Link href="/memberships/terms" className="inline-flex min-h-11 items-center text-sun hover:underline">
               Care plan terms
             </Link>
-            {" · "}
             <Link href="/memberships/billing" className="inline-flex min-h-11 items-center text-sun hover:underline">
               Cancel or update a card
+            </Link>
+            <Link href="/account" className="inline-flex min-h-11 items-center text-sun hover:underline">
+              See visits left in your account
             </Link>
           </p>
         </Container>
