@@ -1192,11 +1192,13 @@ export async function sendCampaign(formData: FormData): Promise<AdminResult> {
     const sent = emailOk(testTo) ? email && (await sendClientEmail(testTo, subject, promoEmail(message))) : sms && (await sendSms(testTo, promoSms(message)));
     return sent ? { ok: true, message: `Test sent to ${testTo}.` } : { ok: false, message: "The test did not send. Use a phone for texts or an email for emails, and check that Twilio or Google is connected." };
   }
-  const people = await loadEngage();
+  const loaded = await loadEngage();
+  const people = text(formData, "audience", 10) === "due" ? loaded.due : loaded;
   const jobs = [
     ...(sms ? people.texts.map((row) => () => sendSms(row.phone, promoSms(message))) : []),
     ...(email ? people.emails.map((row) => () => sendClientEmail(row.email, subject, promoEmail(message))) : []),
   ];
+  if (!jobs.length) return { ok: false, message: "Nobody in that group can get this. Pick another group or way to send." };
   let sent = 0;
   // Ten at a time keeps Twilio and Gmail from rate limiting the send.
   for (let i = 0; i < jobs.length; i += 10) {
