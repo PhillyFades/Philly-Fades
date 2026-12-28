@@ -703,7 +703,7 @@ export function MembershipForm({
   blocks = [],
 }: {
   configured: boolean;
-  plans?: { id: string; name: string; priceCents: number; cadence: string; cuts: string }[];
+  plans?: { id: string; name: string; priceCents: number; cadence: string; cuts: string; summary?: string }[];
   blocks?: ScheduleBlock[];
 }) {
   const choices =
@@ -714,6 +714,7 @@ export function MembershipForm({
       priceCents: tier.priceMonthlyCents,
       cadence: "monthly",
       cuts: tier.cuts,
+      summary: tier.summary,
     }));
   const [veteran, setVeteran] = useState("");
   const [disability, setDisability] = useState("");
@@ -722,6 +723,7 @@ export function MembershipForm({
   const [attested, setAttested] = useState(false);
   const [addressReset, setAddressReset] = useState(0);
   const [tierId, setTierId] = useState("");
+  const chosenTier = choices.find((tier) => tier.id === tierId);
   const screened = Boolean(reason && addressType);
   const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm(
     (raw) => validateMembership(raw, { tierIds: choices.map((tier) => tier.id), blocks }),
@@ -774,6 +776,12 @@ export function MembershipForm({
           ))}
         </select>
       </Field>
+      <p className="-mt-3 text-sm leading-6 text-muted">
+        {chosenTier?.summary ? `${chosenTier.summary} ` : "Not sure which plan fits? "}
+        <Link href={`/memberships${chosenTier ? `#${chosenTier.id}` : ""}`} className="text-sun hover:underline">
+          Compare plans
+        </Link>
+      </p>
       {/* On phones the box loses its side borders and padding, so the date and time inputs are as wide as on the book form. */}
       <fieldset className="space-y-5 rounded-2xl border border-white/10 p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:px-0">
         <legend className="px-2 text-[11px] uppercase tracking-[0.2em] text-gold max-sm:px-0 max-sm:pr-2">First visit</legend>
@@ -813,7 +821,7 @@ export function MembershipForm({
       <fieldset className="space-y-5">
         <legend className="step-label">Step 3 · Certification</legend>
         <EligibilityBox error={errors.eligibilityConfirmed} checked={attested} onChange={setAttested} />
-        <BillingConsent error={errors.billingConsent} plan={choices.find((tier) => tier.id === tierId)} />
+        <BillingConsent error={errors.billingConsent} plan={chosenTier} />
       </fieldset>
       <FormFoot
         pending={pending}
