@@ -133,9 +133,19 @@ async function Staff() {
                 {ahead
                   .filter((request) => request.offered_staff?.includes(row.id))
                   .map((request) => (
-                    <Link key={request.id} href={adminPath(`/requests/${request.id}`)} className="flex min-h-9 items-center gap-1 text-white hover:text-sun">
-                      {request.package_name} · {formatWhen(request.event_date)} <span className="text-muted">· {relativeDay(request.event_date, today)}</span>
-                    </Link>
+                    <div key={request.id} className="flex flex-wrap items-center gap-x-3">
+                      <Link href={adminPath(`/requests/${request.id}`)} className="flex min-h-9 items-center gap-1 text-white hover:text-sun">
+                        {request.package_name} · {formatWhen(request.event_date)} <span className="text-muted">· {relativeDay(request.event_date, today)}</span>
+                      </Link>
+                      {telHref(row.phone) ? (
+                        <a
+                          href={smsHref(telHref(row.phone)!, `Hi ${row.name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. About the ${request.package_name.toLowerCase()} on ${formatWhen(request.event_date)}: `)}
+                          className="inline-flex min-h-9 items-center text-gold hover:underline"
+                        >
+                          Text about it
+                        </a>
+                      ) : null}
+                    </div>
                   ))}
               </div>
             ) : null}
