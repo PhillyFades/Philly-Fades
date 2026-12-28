@@ -72,7 +72,7 @@ async function AccountPageBody() {
                       <span className="block text-white">
                         {when} <span className="text-soft">· {relativeDay(dateOf(row), today)}</span>
                       </span>
-                      <span className="block text-sm">{visitStatusLabel(row.status)}</span>
+                      <span className="block text-sm">{visitStatusLabel(row.status)}{row.membership_id ? " · Care plan visit" : ""}</span>
                       <span className="block text-sm">{row.service_address}</span>
                       <span className="flex flex-wrap gap-x-4">
                         <a href={smsHref(site.phoneHref, `Hi Mike, it's ${first || account.name}. About my home visit on ${when.replace(" · ", " at ")}: `)} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
@@ -113,6 +113,11 @@ async function AccountPageBody() {
                     <p>
                       <span className="block text-white">{plan.tier_name} · {formatDollars(plan.price_cents)}/mo</span>
                       <span className="text-sm">{pending ? "Waiting on the first payment" : plan.status === "paused" ? "Paused" : "Active"}</span>
+                      {plan.status === "paused" ? (
+                        <a href={smsHref(site.phoneHref, `Hi Mike, it's ${first || account.name}. I'd like to restart my care plan (${plan.tier_name}).`)} className="flex min-h-9 items-center text-sm text-sun hover:underline">
+                          Text Mike to restart it
+                        </a>
+                      ) : null}
                       {plan.status === "active" ? (
                         <span className="mt-2 block text-sm text-white">
                           {(({ used, allowed }) => usageSentence(used, allowed, today))(
