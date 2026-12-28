@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { NewTabNote } from "@/components/ui";
 
 const noSubscribe = () => () => {};
 
@@ -52,6 +53,7 @@ export function InstagramFallback({ url, caption }: { url: string; caption?: str
         </p>
         <p className="mt-4 text-sm font-medium text-sun">View on Instagram</p>
       </div>
+      <NewTabNote />
     </a>
   );
 }

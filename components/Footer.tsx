@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { HiddenAdminEntry } from "@/components/HiddenAdminEntry";
 import { Logo } from "@/components/Logo";
 import { NavLink, StaticLink } from "@/components/NavLink";
+import { NewTabNote } from "@/components/ui";
 import { communityLinks, serviceLinks, site } from "@/content/site";
 import { footerDisclaimer } from "@/content/compliance";
 import { telHref } from "@/lib/admin/clients";
@@ -54,6 +55,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             ) : null}
             <a href={settings.instagramUrl} className="block text-sun hover:underline" target="_blank" rel="noreferrer">
               Instagram {settings.instagramHandle}
+              <NewTabNote />
             </a>
           </div>
           <p className="mt-5 text-sm leading-6 text-muted">
@@ -61,6 +63,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             <br />
             <a href={site.dispatchMapUrl} target="_blank" rel="noreferrer" className="underline decoration-white/30 underline-offset-4 hover:text-sun">
               {site.dispatchAddress}
+              <NewTabNote />
             </a>
           </p>
         </div>
@@ -74,6 +77,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             Can travel to a shop?{" "}
             <a href={settings.inShopUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
               {settings.inShopLabel}
+              <NewTabNote />
             </a>
           </p>
           <p>

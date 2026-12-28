@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button, ComplianceNotice, Container, CtaBand, Faq, PageHero, RuledList, Section, SectionHeader } from "@/components/ui";
+import { Button, ComplianceNotice, Container, CtaBand, Faq, PageHero, RuledList, Section, SectionHeader, NewTabNote } from "@/components/ui";
 import { qualifyingReasons, sanitationNote, servedGroups } from "@/content/compliance";
 import { site } from "@/content/site";
 import { formatDollars } from "@/content/pricing";
@@ -37,6 +37,7 @@ const faq = [
         Then the shop is the right place. Book a chair at {site.dispatchShop}, a wheelchair-accessible shop on North Broad Street:{" "}
         <a href={site.inShopUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
           {site.inShopLabel}
+          <NewTabNote />
         </a>
         .
       </>

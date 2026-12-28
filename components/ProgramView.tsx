@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button, Container, CtaBand, Photo, Section } from "@/components/ui";
+import { Button, Container, CtaBand, Photo, Section, NewTabNote } from "@/components/ui";
 import { programCards } from "@/content/programs";
 import { requestPath } from "@/content/requests";
 import { site } from "@/content/site";
@@ -108,6 +108,7 @@ export function ProgramView({
               Can the person travel? Then the shop is the right place:{" "}
               <a href={site.inShopUrl} className="text-sun hover:underline" target="_blank" rel="noreferrer">
                 {site.inShopLabel}
+                <NewTabNote />
               </a>
               .
             </p>
