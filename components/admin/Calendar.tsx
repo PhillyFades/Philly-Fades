@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { EditDrawer } from "@/components/admin/drawer";
+import { AdminForm } from "@/components/admin/Form";
+import { AdminField, AdminFields } from "@/components/admin/fields";
 import { NewBookingDrawer } from "@/components/admin/NewRecords";
+import { saveBlock } from "@/lib/admin/actions";
 import { formatClock, formatWhen, relativeDay } from "@/lib/admin/dates";
 import { useMemo, useState } from "react";
 import type { ScheduleBlock } from "@/lib/availability";
@@ -166,7 +170,25 @@ function DayAgenda({ date, today, closed, entries }: { date: string; today: stri
         <h2 className="font-display text-xl leading-none">
           {formatWhen(date)} <span className="text-base text-muted">· {relativeDay(date, today)}</span>
         </h2>
-        {date >= today ? <NewBookingDrawer key={date} date={date} trigger="+ Visit this day" /> : null}
+        {date >= today ? (
+          <span className="flex flex-wrap items-center gap-2">
+            {closed ? null : (
+              <EditDrawer key={`close-${date}`} title={`Close ${formatWhen(date)}`} trigger="Close this day" triggerClass="inline-flex h-9 items-center rounded-full border border-white/20 bg-white/5 px-3 text-sm font-semibold text-white hover:border-gold">
+                <AdminForm action={saveBlock} submitLabel="Close this day">
+                  <p className="text-sm leading-5 text-muted">
+                    The public booking and request forms stop offering this day. Visits already booked stay on the calendar. Delete the blackout below the calendar to open it again.
+                  </p>
+                  <input type="hidden" name="kind" value="blackout" />
+                  <input type="hidden" name="starts_on" value={date} />
+                  <AdminFields>
+                    <AdminField label="Note (only you see it)" name="note" span={3} />
+                  </AdminFields>
+                </AdminForm>
+              </EditDrawer>
+            )}
+            <NewBookingDrawer key={date} date={date} trigger="+ Visit this day" />
+          </span>
+        ) : null}
       </div>
       {closed ? <p className="mt-2 text-sm text-gold">Closed on the public forms.</p> : null}
       {entries.length ? (
