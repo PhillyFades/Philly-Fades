@@ -86,7 +86,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <ReadOnlyGrid>
         <ReadOnlyField label="Status" value={<StatusBadge status={row.status} />} />
         <ReadOnlyField label="Plan" value={row.tier_name} />
-        <ReadOnlyField label="This month" value={usageSentence(used, allowed, today)} />
+        {row.status === "active" ? <ReadOnlyField label="This month" value={usageSentence(used, allowed, today)} /> : null}
         <ReadOnlyField label="Price" value={`${formatDollars(row.price_cents)}/mo`} />
         <ReadOnlyField
           label="Phone"
