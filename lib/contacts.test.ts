@@ -36,6 +36,17 @@ test("the audience skips opt-outs and counts each person once", () => {
   assert.match(promoSms("20% off this week."), /Reply STOP to opt out\.$/);
 });
 
+test("a client-only audience keeps opt-outs out and adds no uploaded contacts", () => {
+  const due = [{ name: "Ana", phone: "215-555-0101", email: "" }, { name: "Cy", phone: "215-555-0103", email: "" }];
+  const contacts = [
+    { id: "1", name: "Bo", phone: "+12155550102", email: "", opted_out: false },
+    { id: "2", name: "Cy", phone: "+12155550103", email: "", opted_out: true },
+  ];
+  // The same call loadEngage makes for "Clients due for a cut": only the opted-out uploads are passed.
+  const result = audience(due, contacts.filter((row) => row.opted_out));
+  assert.deepEqual(result.texts.map((row) => row.name), ["Ana"]);
+});
+
 test("sms segments follow the plain and unicode limits", () => {
   assert.equal(smsSegments("a".repeat(160)), 1);
   assert.equal(smsSegments("a".repeat(161)), 2);

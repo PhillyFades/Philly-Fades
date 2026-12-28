@@ -11,7 +11,7 @@ import {
   previewPlans,
   previewSettings,
 } from "@/lib/admin/preview";
-import { bookingKey, clientKey, clientRecords, memberKey, readClientKey } from "@/lib/admin/clients";
+import { bookingKey, clientKey, clientRecords, dueForCut, memberKey, readClientKey } from "@/lib/admin/clients";
 import { accountAddress, listClientAccounts, type ClientAccount } from "@/lib/accounts";
 import { audience, type ContactRow } from "@/lib/contacts";
 import type { StaffRow } from "@/lib/staff";
@@ -401,12 +401,18 @@ const staffSetup = "Apply supabase/migrations/20261219010000_staff_and_engage.sq
 
 export type CampaignRow = { id: string; channel: string; subject: string | null; body: string; sent_count: number; failed_count: number; created_at: string };
 
+// Clients due for a cut (last visit 4+ weeks ago, nothing booked), minus anyone who opted out. Uploaded contacts are not clients, so only their opt-outs count.
+function dueAudience(clients: Awaited<ReturnType<typeof loadClients>>, contacts: ContactRow[]) {
+  const today = newYorkToday();
+  return audience(clients.filter((row) => dueForCut(row, today)), contacts.filter((row) => row.opted_out));
+}
+
 export async function loadEngage() {
   const session = await db();
   const clients = await loadClients();
   if (session.preview) {
     const contacts: ContactRow[] = [{ id: "c1", name: "Sample contact", phone: "+12155550140", email: "", opted_out: false }];
-    return { ...audience(clients, contacts), contacts: contacts.length, campaigns: [{ id: "p1", channel: "sms", subject: null, body: "Holiday cuts this week: book a home visit and get 20% off.", sent_count: 8, failed_count: 0, created_at: "2026-12-20T15:00:00Z" }] as CampaignRow[], warning: null };
+    return { ...audience(clients, contacts), due: dueAudience(clients, contacts), contacts: contacts.length, campaigns: [{ id: "p1", channel: "sms", subject: null, body: "Holiday cuts this week: book a home visit and get 20% off.", sent_count: 8, failed_count: 0, created_at: "2026-12-20T15:00:00Z" }] as CampaignRow[], warning: null };
   }
   const [contacts, campaigns] = await Promise.all([
     session.supabase!.from("contacts").select("id, name, phone, email, opted_out").limit(10000),
@@ -415,6 +421,7 @@ export async function loadEngage() {
   const error = contacts.error || campaigns.error;
   return {
     ...audience(clients, (contacts.data ?? []) as ContactRow[]),
+    due: dueAudience(clients, (contacts.data ?? []) as ContactRow[]),
     contacts: contacts.data?.length ?? 0,
     campaigns: (campaigns.data ?? []) as CampaignRow[],
     warning: error ? `${staffSetup} ${error.message}` : null,

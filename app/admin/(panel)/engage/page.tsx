@@ -75,7 +75,7 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
       <section id="new-promo" className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
         <h2 className="mb-3 font-display text-xl leading-none">{again ? "New promo, from a past one" : "New promo"}</h2>
         <AdminForm key={again?.id} action={sendCampaign} submitLabel="Send">
-          <PromoFields channels={channels} texts={data.texts.length} emails={data.emails.length} initial={again} />
+          <PromoFields channels={channels} texts={data.texts.length} emails={data.emails.length} due={{ people: data.due.everyone.length, texts: data.due.texts.length, emails: data.due.emails.length }} initial={again} />
           <p className="text-xs leading-5 text-muted">
             Texts end with &ldquo;Reply STOP to opt out&rdquo;. Emails go from the Google account connected on Account and end with an unsubscribe line. Fill in the test box to see it on your own phone first; leave it empty to send to everyone.
           </p>
