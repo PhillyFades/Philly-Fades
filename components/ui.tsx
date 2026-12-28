@@ -250,7 +250,7 @@ export function Faq({ items }: { items: ReadonlyArray<{ q: string; a: ReactNode 
 }
 
 // The same closing block at the bottom of every public page.
-export function CtaBand({ partnership = false, partnerHref = "/request" }: { partnership?: boolean; partnerHref?: string }) {
+export function CtaBand({ partnership = false, partnerHref = "/request", bookHref = "/book" }: { partnership?: boolean; partnerHref?: string; bookHref?: string }) {
   return (
     <section className="pb-16 md:pb-24">
       <Container>
@@ -275,7 +275,7 @@ export function CtaBand({ partnership = false, partnerHref = "/request" }: { par
               </>
             ) : (
               <>
-                <Button href="/book">Book a visit</Button>
+                <Button href={bookHref}>Book a visit</Button>
                 <Button href={site.phoneHref} variant="ghost">
                   Call {site.phone}
                 </Button>

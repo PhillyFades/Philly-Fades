@@ -11,5 +11,5 @@ export const metadata = pageMeta(
 );
 
 export default function VeteransPage() {
-  return <ProgramView {...program} bookHref={`/book?demographic=${program.bookDemographic}`} />;
+  return <ProgramView {...program} />;
 }
