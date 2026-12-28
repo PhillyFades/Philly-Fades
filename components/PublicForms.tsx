@@ -25,6 +25,7 @@ export async function MembershipIntake({ configured }: { configured: boolean }) 
         priceCents: plan.priceCents,
         cadence: plan.cadence,
         cuts: plan.cuts,
+        summary: plan.summary,
       }))}
       blocks={catalog.blocks}
     />
