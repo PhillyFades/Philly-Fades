@@ -28,11 +28,16 @@ test("next step skips Mark scheduled once the visit day has come", () => {
 });
 
 test("event request next step follows slots, quote, link, payment", () => {
-  const base = { status: "reviewing", slots: [] as unknown[], quote_cents: null as number | null, payment_link_url: null as string | null, paid_at: null as string | null };
+  const base = { status: "reviewing", slots: [] as { slot_date?: string }[], quote_cents: null as number | null, payment_link_url: null as string | null, paid_at: null as string | null };
   assert.match(requestNextStep(base)!, /slots/);
   assert.match(requestNextStep({ ...base, slots: [{}] })!, /quote/);
   assert.match(requestNextStep({ ...base, slots: [{}], quote_cents: 80000 })!, /payment link/);
   assert.match(requestNextStep({ ...base, slots: [{}], quote_cents: 80000, payment_link_url: "https://x" })!, /Waiting on payment/);
   assert.equal(requestNextStep({ ...base, paid_at: "2026-12-20" }), null);
   assert.equal(requestNextStep({ ...base, status: "declined" }), null);
+  assert.equal(requestNextStep({ ...base, status: "confirmed", slots: [{}], quote_cents: 80000 }), null);
+  const past = { ...base, event_date: "2026-12-01", slots: [{ slot_date: "2026-12-01" }, { slot_date: "2026-12-20" }] };
+  assert.match(requestNextStep(past, "2026-12-21")!, /Mark it completed/);
+  assert.match(requestNextStep({ ...past, paid_at: "2026-12-02" }, "2026-12-21")!, /Mark it completed/);
+  assert.match(requestNextStep(past, "2026-12-20")!, /quote/);
 });

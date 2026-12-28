@@ -10,7 +10,8 @@ import { loadRequest, loadStaff } from "@/lib/admin/data";
 import { matchStaff, nailTechsFromNotes, skillsForNotes, staffSkills } from "@/lib/staff";
 import { adminPath } from "@/lib/admin/path";
 import { formatDollars } from "@/content/pricing";
-import { formatClock, formatStamp, formatWhen, relativeDay } from "@/lib/admin/dates";
+import { formatClock, formatStamp, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
+import { statusLabel } from "@/components/admin/design";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
 import { requestNextStep } from "@/lib/admin/todo";
@@ -33,7 +34,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const offered = staff.rows.filter((person) => row.offered_staff?.includes(person.id));
   const matching = matchStaff(staff.rows, needed, row.offered_staff ?? []);
   const techs = nailTechsFromNotes(row.notes);
-  const next = requestNextStep(row);
+  const next = requestNextStep(row, newYorkToday());
   return (
     <>
       <Link href={adminPath("/requests")} className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
@@ -53,7 +54,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     name="status"
                     width="narrow"
                     defaultValue={row.status}
-                    options={statuses.map((value) => ({ value, label: value }))}
+                    options={statuses.map((value) => ({ value, label: statusLabel(value) }))}
                   />
                   <AdminField
                     label="Quote"
@@ -107,7 +108,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               <AdminForm action={addSlot} submitLabel="Add slot">
                 <input type="hidden" name="inquiry_id" value={row.id} />
                 <AdminFields>
-                  <AdminField label="Date" name="slot_date" type="date" width="narrow" required />
+                  <AdminField label="Date" name="slot_date" type="date" width="narrow" defaultValue={row.slots?.length ? undefined : row.event_date || undefined} required />
                   <AdminField label="Start" name="start_time" type="time" width="narrow" required />
                 </AdminFields>
                 <p className="text-xs text-muted">The end time is four hours later.</p>
