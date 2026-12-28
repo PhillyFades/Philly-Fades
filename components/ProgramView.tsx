@@ -14,7 +14,7 @@ export function ProgramView({
   sections,
   image,
   imageAlt,
-  bookHref,
+  bookHref = "/book",
   partnerType,
   partnerHeading,
   partnerIntro,
@@ -29,7 +29,7 @@ export function ProgramView({
   sections: readonly { heading: string; body: string }[];
   image: string;
   imageAlt: string;
-  bookHref: string;
+  bookHref?: string;
   partnerType: string;
   partnerHeading: string;
   partnerIntro: string;
@@ -135,7 +135,7 @@ export function ProgramView({
           </Container>
         </nav>
       )}
-      <CtaBand partnership={!individual} partnerHref={partnerHref} />
+      <CtaBand partnership={!individual} partnerHref={partnerHref} bookHref={bookHref} />
     </>
   );
 }
