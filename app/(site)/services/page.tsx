@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Button, ComplianceNotice, Container, CtaBand, Faq, PageHero, RuledList, Section, SectionHeader } from "@/components/ui";
 import { qualifyingReasons, sanitationNote, servedGroups } from "@/content/compliance";
 import { site } from "@/content/site";
+import { formatDollars } from "@/content/pricing";
+import { getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta(
@@ -13,7 +15,12 @@ export const metadata = pageMeta(
 const faq = [
   {
     q: "Who can book a visit for someone else?",
-    a: "A family member, caregiver, case manager, social worker, nurse or VA coordinator can fill in the intake. There is a box to say you are booking for someone, and space to name the organization if it pays by invoice or voucher.",
+    a: (
+      <>
+        A family member, caregiver, case manager, social worker, nurse or VA coordinator can fill in the intake. There is a box to say you are booking for someone, and space to name the organization if it pays by invoice or voucher.{" "}
+        <Link href="/book">Start the intake</Link>.
+      </>
+    ),
   },
   {
     q: "What does Mike bring, and what does he need?",
@@ -37,7 +44,9 @@ const faq = [
   },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { plans } = await getPublicCatalog();
+  const fromCents = plans.length ? Math.min(...plans.map((plan) => plan.priceCents)) : 0;
   return (
     <>
       <PageHero
@@ -84,7 +93,7 @@ export default function ServicesPage() {
                 <Link href="/memberships" className="text-sun hover:underline">
                   monthly care plan
                 </Link>
-                .
+                {fromCents ? `, from ${formatDollars(fromCents)} a month with unused cuts carried over` : ""}.
               </p>
               <p className="mt-4 text-base text-muted">{site.cancellation}</p>
             </SectionHeader>
