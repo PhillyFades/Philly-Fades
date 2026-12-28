@@ -107,7 +107,10 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
             <p className="mt-2 text-sm text-white">
               {row.tier_name} · {formatDollars(row.price_cents)}/mo
             </p>
-            <p className="mt-1 text-sm text-muted">{usageSentence(used, allowed, today)}</p>
+            {/* Visits only count on an active plan, so the others say what is holding them instead. */}
+            <p className="mt-1 text-sm text-muted">
+              {row.status === "active" ? usageSentence(used, allowed, today) : order(row.status) === 1 ? "Starts once the first payment comes in." : row.status === "paused" ? "On pause. Text to start it back up." : "Cancelled."}
+            </p>
             {next ? (
               <p className="mt-1 text-sm text-white">
                 Next visit {formatWhen(next.date, next.time)} <span className="text-muted">· {relativeDay(next.date, today)}</span>
@@ -131,7 +134,7 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
                   Call {row.phone}
                 </a>
                 <a
-                  href={smsHref(telHref(row.phone)!, planText(row.full_name, row.tier_name, { pending: order(row.status) === 1, left: row.status === "active" && !next ? allowed - used : 0 }))}
+                  href={smsHref(telHref(row.phone)!, planText(row.full_name, row.tier_name, { pending: order(row.status) === 1, paused: row.status === "paused", left: row.status === "active" && !next ? allowed - used : 0 }))}
                   className="inline-flex min-h-9 items-center text-gold hover:underline"
                 >
                   Text
