@@ -18,6 +18,11 @@ const buttonClass = {
   link: "min-h-11 text-sun underline-offset-4 hover:underline",
 };
 
+// Screen readers hear that a target="_blank" link leaves the page; sighted users see the browser open a tab.
+export function NewTabNote() {
+  return <span className="sr-only"> (opens in a new tab)</span>;
+}
+
 // One button for every call to action. tel:, mailto: and outside links render as plain anchors.
 export function Button({
   href,
@@ -47,6 +52,7 @@ export function Button({
     return (
       <a href={href} className={classNames} target="_blank" rel="noreferrer">
         {content}
+        <NewTabNote />
       </a>
     );
   }

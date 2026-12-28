@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { HouseCallForm } from "@/components/PublicForms";
-import { ComplianceNotice, Container, PageHero } from "@/components/ui";
+import { ComplianceNotice, Container, PageHero, NewTabNote } from "@/components/ui";
 import { site } from "@/content/site";
 import { accountFromUser, bookingDefaults } from "@/lib/accounts";
 import { isIntakeConfigured } from "@/lib/supabase";
@@ -47,6 +47,7 @@ export default function BookPage() {
                   </Link>
                   <a href={site.inShopUrl} className="flex min-h-11 items-center text-sun hover:underline" target="_blank" rel="noreferrer">
                     Can travel? Book a chair at {site.dispatchShop}
+                    <NewTabNote />
                   </a>
                 </span>
               </Fact>

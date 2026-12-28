@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Card, Container, PageHero } from "@/components/ui";
+import { Card, Container, PageHero, NewTabNote } from "@/components/ui";
 import { formatDollars } from "@/content/pricing";
 import { signOutClient } from "@/lib/account-actions";
 import { accountAddress, accountFromUser, exactly } from "@/lib/accounts";
@@ -81,6 +81,7 @@ async function AccountPageBody() {
                         {visitStatusLabel(row.status) === "Confirmed" ? (
                           <a href={calendarUrl(dateOf(row), row.scheduled_time || row.requested_time, row.service_address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-sm text-sun hover:underline">
                             Add to Google Calendar
+                            <NewTabNote />
                           </a>
                         ) : null}
                       </span>

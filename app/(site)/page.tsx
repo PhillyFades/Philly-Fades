@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Button, CtaBand, PageHero, Photo, RuledList, Section, SectionHeader, Steps } from "@/components/ui";
+import { Button, CtaBand, PageHero, Photo, RuledList, Section, SectionHeader, Steps, NewTabNote } from "@/components/ui";
 import { MembershipGrid } from "@/components/Offers";
 import { barberLicenseLabel, servedGroups } from "@/content/compliance";
 import { site, van } from "@/content/site";
@@ -140,6 +140,7 @@ export default async function HomePage() {
               BuzzitForward and{" "}
               <a href={site.communityCareCutsUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
                 Community Care Cuts
+                <NewTabNote />
               </a>{" "}
               are the community side of the work: subsidized visits arranged with senior buildings and local programs.
             </p>

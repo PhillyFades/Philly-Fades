@@ -1,4 +1,4 @@
-import { Button, CtaBand, PageHero, Photo, Section, SectionHeader } from "@/components/ui";
+import { Button, CtaBand, PageHero, Photo, Section, SectionHeader, NewTabNote } from "@/components/ui";
 import { barberLicenseLabel, licenses } from "@/content/compliance";
 import { site } from "@/content/site";
 import { copyOf, getPublicCatalog } from "@/lib/cms";
@@ -56,6 +56,7 @@ export default async function AboutPage() {
                   The mission is a welcoming cut from ages 2 to 99+, seven days by request, including senior communities and local support programs. The vision, carried through BuzzitForward and{" "}
                   <a className="text-sun hover:underline" href={site.communityCareCutsUrl} target="_blank" rel="noreferrer">
                     Community Care Cuts
+                    <NewTabNote />
                   </a>
                   , is that looking cared for should not depend on cash on hand or a ride to the shop.
                 </p>
@@ -70,6 +71,7 @@ export default async function AboutPage() {
                     <dd className="mt-1 text-sm">
                       <a className="inline-flex min-h-11 items-center text-sun hover:underline" href={licenseLookupUrl} target="_blank" rel="noreferrer">
                         Verify with the state
+                        <NewTabNote />
                       </a>
                     </dd>
                   ) : null}

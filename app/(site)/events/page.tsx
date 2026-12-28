@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { EventsHashRedirect } from "@/components/EventsHashRedirect";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
-import { Button, CtaBand, PageHero, RuledList, Section, SectionHeader } from "@/components/ui";
+import { Button, CtaBand, PageHero, RuledList, Section, SectionHeader, NewTabNote } from "@/components/ui";
 import { eventPartners, eventTypes } from "@/content/events";
 import { requestPath } from "@/content/requests";
 import { site } from "@/content/site";
@@ -44,6 +44,7 @@ export default async function EventsPage({
             Watch Instagram for the next one.{" "}
             <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="text-sun hover:underline">
               Follow {site.instagramHandle}
+              <NewTabNote />
             </a>
           </>
         )}
