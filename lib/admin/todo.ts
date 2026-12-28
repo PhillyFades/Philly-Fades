@@ -30,11 +30,22 @@ export function nextStep(row: Visit, today: string) {
   return steps[row.status];
 }
 
-type EventRequest = { status: string; slots?: unknown[] | null; quote_cents: number | null; payment_link_url: string | null; paid_at: string | null };
+type EventRequest = {
+  status: string;
+  event_date?: string | null;
+  slots?: { slot_date?: string }[] | null;
+  quote_cents: number | null;
+  payment_link_url: string | null;
+  paid_at: string | null;
+};
 
 // What the event request needs next, in the order Mike works it: hold the date, price it, send the link, wait on payment.
-export function requestNextStep(row: EventRequest) {
-  if (["declined", "cancelled", "completed"].includes(row.status) || row.paid_at) return null;
+// Once its last date has passed it only needs closing; a request Mike marked confirmed (paid offline) needs no link.
+export function requestNextStep(row: EventRequest, today?: string) {
+  if (["declined", "cancelled", "completed"].includes(row.status)) return null;
+  const last = [row.event_date, ...(row.slots ?? []).map((slot) => slot.slot_date)].filter(Boolean).sort().at(-1);
+  if (today && last && last < today) return "The date has passed. Mark it completed with Edit.";
+  if (row.paid_at || row.status === "confirmed") return null;
   if (!row.slots?.length) return "Add the 4-hour slots to hold the date.";
   if (!row.quote_cents) return "Set the quote with Edit.";
   if (!row.payment_link_url) return "Make the payment link and send it.";

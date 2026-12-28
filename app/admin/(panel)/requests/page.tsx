@@ -56,9 +56,9 @@ async function Requests() {
               {row.quote_cents == null ? "No quote" : formatDollars(row.quote_cents)}
               {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
             </p>
-            {requestNextStep(row) ? (
+            {requestNextStep(row, today) ? (
               // First sentence only; the request page has the full hint.
-              <p className="mt-1 text-sm font-medium text-sun">Next: {requestNextStep(row)!.split(". ")[0].replace(/\.?$/, ".")}</p>
+              <p className="mt-1 text-sm font-medium text-sun">Next: {requestNextStep(row, today)!.split(". ")[0].replace(/\.?$/, ".")}</p>
             ) : null}
             {telHref(row.phone) || row.email ? (
               <p className="relative z-10 mt-1 flex flex-wrap gap-x-4 self-start text-sm">
