@@ -4,7 +4,7 @@ import { PageHeading } from "@/components/admin/fields";
 import { InviteClientDrawer, NewBookingDrawer, NewMembershipDrawer } from "@/components/admin/NewRecords";
 import { EditClientDrawer } from "@/components/admin/EditClient";
 import { EmptyState } from "@/components/admin/ui";
-import { formatWhen, newYorkToday } from "@/lib/admin/dates";
+import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { dueForCut, mapsUrl, telHref } from "@/lib/admin/clients";
 import { checkInText, smsHref } from "@/lib/admin/reminder";
 import { loadClients } from "@/lib/admin/data";
@@ -27,8 +27,13 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
   const today = newYorkToday();
   const due = all.filter((row) => dueForCut(row, today));
   const dueOnly = show === "due" && !needle;
+  // Who Mike sees next, soonest first.
+  const booked = all.filter((row) => row.next).sort((a, b) => a.next!.localeCompare(b.next!));
+  const bookedOnly = show === "booked" && !needle;
   const rows = dueOnly
     ? due
+    : bookedOnly
+    ? booked
     : needle
     ? all.filter(
         (row) =>
@@ -62,7 +67,8 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
       </form>
       <nav aria-label="Client filters" className="mb-3 flex flex-wrap gap-2 text-sm">
         {[
-          { label: `All clients (${all.length})`, href: "/clients", current: !dueOnly && !needle },
+          { label: `All clients (${all.length})`, href: "/clients", current: !dueOnly && !bookedOnly && !needle },
+          { label: `Booked next (${booked.length})`, href: "/clients?show=booked", current: bookedOnly },
           { label: `Due for a cut (${due.length})`, href: "/clients?show=due", current: dueOnly },
         ].map((pill) => (
           <Link
@@ -84,7 +90,8 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
           </Link>
         </p>
       ) : null}
-      {rows.length ? null : <EmptyState>{needle ? "No clients match that search." : dueOnly ? "Nobody is due. Everyone with a past visit has one booked or was seen in the last 4 weeks." : "No clients yet."}</EmptyState>}
+      {bookedOnly ? <p className="mb-3 text-sm text-muted">Clients with a visit coming up, soonest first.</p> : null}
+      {rows.length ? null : <EmptyState>{needle ? "No clients match that search." : bookedOnly ? "Nobody has a visit booked." : dueOnly ? "Nobody is due. Everyone with a past visit has one booked or was seen in the last 4 weeks." : "No clients yet."}</EmptyState>}
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((row) => {
           const tel = telHref(row.phone);
@@ -124,7 +131,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
               <p className="mt-3 border-t border-line pt-2 text-xs text-muted">
                 {row.visits} {row.visits === 1 ? "visit" : "visits"}
                 {row.plans ? ` · ${row.plans} care ${row.plans === 1 ? "plan" : "plans"}` : ""}
-                {row.next ? ` · Next ${formatWhen(row.next, null)}` : ""}
+                {row.next ? ` · Next ${formatWhen(row.next, null)} (${relativeDay(row.next, today).toLowerCase()})` : ""}
                 {row.last ? ` · Last ${formatWhen(row.last, null)}` : ""}
               </p>
             </li>
