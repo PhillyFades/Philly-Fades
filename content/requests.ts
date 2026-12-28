@@ -15,7 +15,7 @@ export const requestKinds = [
     label: "Senior/homebound program",
     locationType: "institution",
     details: [
-      { id: "caregiver", label: "Caregiver request" },
+      { id: "caregiver", label: "Caregiver request", bookHref: "/book" },
       { id: "facility", label: "Senior building or facility" },
     ],
   },
@@ -24,7 +24,7 @@ export const requestKinds = [
     label: "Special needs/sensory",
     locationType: "other",
     details: [
-      { id: "home-visit", label: "Sensory-safe home visit" },
+      { id: "home-visit", label: "Sensory-safe home visit", bookHref: "/book?reason=sensory_neurodivergent" },
       { id: "coordinator", label: "Support coordinator introduction" },
     ],
   },
