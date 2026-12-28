@@ -955,6 +955,8 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
   const [guests, setGuests] = useState(0);
   const [slots, setSlots] = useState(1);
   const isEvent = eventKindIds.has(requestType);
+  const picked = kind?.details.find((item) => item.id === detail);
+  const bookHref = picked && "bookHref" in picked ? picked.bookHref : undefined;
   const { errors, result, pending, onSubmit, clearError, dropErrors } = useForm((raw) => validateEvent(raw, { blocks }), submitEvent, () => {
     setGuests(0);
     setSlots(1);
@@ -1009,6 +1011,14 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
             ))}
           </select>
         </Field>
+      ) : null}
+      {bookHref ? (
+        <p role="status" className="rounded-2xl border border-sun/40 bg-sun/10 px-4 py-3 text-sm leading-6 text-white">
+          Booking a visit for one person at home? The home-visit form lets you pick the time now.{" "}
+          <Link href={bookHref} className="text-sun underline">
+            Book a home visit
+          </Link>
+        </p>
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Your name" name="contactName" error={errors.contactName}>
