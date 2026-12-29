@@ -205,7 +205,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   1. service type chip and status
   2. date and time, which links to the visit, with how far off it is underneath ("Today", "Tomorrow", "In 4 days", "2 days ago", from `relativeDay` in `lib/admin/dates.ts`) and the requested time when it differs
   3. the service (plan or "Single home visit") and price, directly under the date
-  4. client name, which links to the client profile, with tap-to-call and email (all three 36px tall for tapping)
+  4. client name, which links to the client profile, with tap-to-call, then "Text to confirm" (new, requested, pending payment) or "Text a reminder" on open visits dated today or later (the same `visitReminder` text as This week), then email (all 36px tall for tapping)
   5. address block, which opens Google Maps in a new tab
   6. qualifying reason. A missing reason shows in amber on visits still to happen, and in plain grey on cancelled or completed ones, where there is nothing left to fix.
 
