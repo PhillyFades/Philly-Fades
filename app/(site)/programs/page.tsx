@@ -70,10 +70,13 @@ export default async function ProgramsPage() {
                   <Image src={program.image} alt={program.imageAlt} fill className="object-cover" sizes="96px" />
                 </span>
                 <span className="min-w-0">
-                  <span className="type-h3 block text-white group-hover:text-sun">{program.name}</span>
+                  <span className="type-h3 block text-white group-hover:text-sun">
+                    {program.name}
+                    <span aria-hidden className="text-gold sm:hidden">{"\u00a0"}→</span>
+                  </span>
                   <span className="mt-2 block max-w-2xl text-base leading-7 text-soft">{program.serves}</span>
                 </span>
-                {/* Phones drop the arrow and shrink the photo so the text gets the width. */}
+                {/* Phones move the arrow after the name and shrink the photo so the text gets the width. */}
                 <span aria-hidden className="text-gold max-sm:hidden">
                   →
                 </span>
