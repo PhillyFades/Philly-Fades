@@ -5,7 +5,11 @@ import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { bookingKey, mapsUrl, planText, serviceStyle, serviceType, telHref } from "@/lib/admin/clients";
 import type { BookingRow } from "@/lib/admin/data";
+import { formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { adminPath } from "@/lib/admin/path";
+import { smsHref, visitReminder } from "@/lib/admin/reminder";
+import { toConfirm } from "@/lib/admin/todo";
+import { NewTabNote } from "@/components/ui";
 import { visitPlace, visitWhen } from "@/lib/admin/visit";
 
 // hideClient: on the client's own page the name and contacts are already in the header.
@@ -18,6 +22,9 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
   const reason = reasonLabel(row.qualifying_reason);
   const addressType = addressTypeLabel(row.service_address_type);
   const muted = row.status === "cancelled" || row.status === "completed";
+  const day = row.scheduled_date || row.requested_date;
+  // Same confirmation text as This week and the visit page, only while the visit is still ahead.
+  const reminder = tel && !muted && day >= newYorkToday() ? visitReminder(row.client_name, formatWhen(day, row.scheduled_time || row.requested_time), place.line) : null;
   return (
     <article className={`frost-tint tint-${type} relative flex flex-col overflow-hidden ${muted ? "opacity-75" : ""}`}>
       <span aria-hidden className={`absolute inset-y-3 left-0 w-1.5 rounded-r-full ${style.bar}`} />
@@ -52,6 +59,11 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
                 {row.client_phone}
               </a>
             ) : null}
+            {reminder ? (
+              <a href={smsHref(tel!, reminder)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                {toConfirm.includes(row.status) ? "Text to confirm" : "Text a reminder"}
+              </a>
+            ) : null}
             {row.client_email ? (
               <a href={`mailto:${row.client_email}`} className="inline-flex min-h-9 min-w-0 items-center truncate text-gold hover:underline">
                 {row.client_email}
@@ -71,6 +83,7 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
             {place.line}
             <span className="block text-xs text-soft">
               {[addressType, place.county ? `${place.county} County` : ""].filter(Boolean).join(" · ")} · Open in Google Maps
+              <NewTabNote />
             </span>
           </span>
         </a>
