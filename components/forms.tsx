@@ -26,6 +26,7 @@ import {
   validateMembership,
   validateReferral,
   validateVendor,
+  fieldMax,
 } from "@/lib/validators";
 
 function Field({
@@ -56,6 +57,7 @@ function inputProps(name: string, error?: string) {
   return {
     id: name,
     name,
+    maxLength: fieldMax[name],
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${name}-error` : undefined,
   } as const;

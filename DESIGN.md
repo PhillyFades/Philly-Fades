@@ -144,6 +144,7 @@ Every public page is built from these parts. Don't hand-build a hero, heading bl
   - Under the locked button, the note says what is missing ("Complete the eligibility intake first." or "Check the certification to confirm.") as a sun text button, 44px tall. Tapping it scrolls to and focuses the first thing to fix: the qualifying reason, then the address type, then the certification box. Booking and care plan forms both do this (`fixId` on `FormFoot` in `components/forms.tsx`).
   - The attestation box uses `.attest` (a sun-tinted outline).
   - The care plan billing checkbox names the chosen plan and its monthly price ("I agree that The Rotation costs $275 a month and renews every month until I cancel...") and links "Care plan terms".
+  - Free-text fields (names, email, phone, address, organization, notes) carry a `maxLength` equal to what the server keeps (`fieldMax` in `lib/validators.ts`, read by `inputProps` and `AddressFields`), so a long note stops at the limit while typing instead of being cut off after sending.
   - After sending, the page scrolls back up to the result at the top of the form. "Request received" is bold, then what happens next, then "Questions? Call or text" with the phone link. `html` has `scroll-padding-top: 7rem` so jumps land below the sticky header.
   - No county question. The street address is enough.
   - The street address field suggests addresses as you type (`components/AddressFields.tsx`). Picking one fills city, state and ZIP. The list sits in the page flow under the field, never floating over other fields.

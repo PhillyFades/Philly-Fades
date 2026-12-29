@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { resolveSuggestion, splitUnit, suggestAddresses, US_STATES, type AddressSuggestion } from "@/lib/address";
 import type { FieldErrors } from "@/lib/types";
+import { fieldMax } from "@/lib/validators";
 
 export function AddressFields({
   errors,
@@ -114,6 +115,7 @@ export function AddressFields({
           <input
             id="addressLine1"
             name="addressLine1"
+            maxLength={fieldMax.addressLine1}
             value={line1}
             placeholder="Start typing, then pick the address"
             autoComplete="address-line1"
@@ -160,6 +162,7 @@ export function AddressFields({
           <input
             id="addressLine2"
             name="addressLine2"
+            maxLength={fieldMax.addressLine2}
             value={line2}
             autoComplete="address-line2"
             onChange={(event) => setLine2(event.target.value)}
@@ -170,6 +173,7 @@ export function AddressFields({
           <input
             id="city"
             name="city"
+            maxLength={fieldMax.city}
             value={city}
             autoComplete="address-level2"
             aria-invalid={errors.city ? true : undefined}

@@ -115,6 +115,28 @@ function record(raw: unknown): Record<string, unknown> {
   return raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
 }
 
+// Longest text kept per field. The forms set these as maxLength, so nothing typed is cut off without warning.
+export const fieldMax: Record<string, number> = {
+  notes: 2000,
+  message: 2000,
+  householdNotes: 2000,
+  clientName: 120,
+  contactName: 120,
+  fullName: 120,
+  referrerName: 120,
+  addressLine1: 120,
+  addressLine2: 40,
+  city: 80,
+  clientEmail: 160,
+  email: 160,
+  organization: 160,
+  referrerContact: 160,
+  referrerOrganization: 160,
+  siteName: 160,
+  clientPhone: 40,
+  phone: 40,
+};
+
 function text(value: unknown, max: number) {
   return String(value ?? "").trim().slice(0, max);
 }
@@ -172,9 +194,9 @@ function todayInPhiladelphia() {
 }
 
 export function readAddress(data: Record<string, unknown>, errors: FieldErrors): AddressInput {
-  const addressLine1 = text(data.addressLine1, 120);
-  const addressLine2 = text(data.addressLine2, 40);
-  const city = text(data.city, 80);
+  const addressLine1 = text(data.addressLine1, fieldMax.addressLine1);
+  const addressLine2 = text(data.addressLine2, fieldMax.addressLine2);
+  const city = text(data.city, fieldMax.city);
   const state = stateCode(text(data.state, 40));
   const zip = text(data.zip, 10).replace(/\D/g, "").slice(0, 5);
   if (addressLine1.length < 3) errors.addressLine1 = "Enter the street address.";
@@ -210,9 +232,9 @@ export function validateBooking(
 ): Ok<BookingInput> | Err {
   const data = record(raw);
   const errors: FieldErrors = {};
-  const clientName = text(data.clientName, 120);
-  const clientPhone = text(data.clientPhone, 40);
-  const clientEmail = text(data.clientEmail, 160);
+  const clientName = text(data.clientName, fieldMax.clientName);
+  const clientPhone = text(data.clientPhone, fieldMax.clientPhone);
+  const clientEmail = text(data.clientEmail, fieldMax.clientEmail);
   const requestedDate = text(data.requestedDate, 10);
   const requestedTime = text(data.requestedTime, 20);
   const address = readAddress(data, errors);
@@ -222,11 +244,11 @@ export function validateBooking(
     : "prefer_not_to_say";
   const feePlan = text(data.feePlan, 40);
   const bookingOnBehalf = checked(data.bookingOnBehalf);
-  const referrerName = text(data.referrerName, 120);
-  const referrerOrganization = text(data.referrerOrganization, 160);
+  const referrerName = text(data.referrerName, fieldMax.referrerName);
+  const referrerOrganization = text(data.referrerOrganization, fieldMax.referrerOrganization);
   const referrerRole = text(data.referrerRole, 40);
-  const referrerContact = text(data.referrerContact, 160);
-  const notes = text(data.notes, 2000);
+  const referrerContact = text(data.referrerContact, fieldMax.referrerContact);
+  const notes = text(data.notes, fieldMax.notes);
   const paymentRaw = text(data.paymentMethod, 20);
   const paymentMethod =
     paymentRaw === "invoice" || paymentRaw === "voucher" ? paymentRaw : "pending_card";
@@ -296,14 +318,14 @@ export function validateMembership(
 ): Ok<MembershipInput> | Err {
   const data = record(raw);
   const errors: FieldErrors = {};
-  const fullName = text(data.fullName, 120);
-  const email = text(data.email, 160);
-  const phone = text(data.phone, 40);
+  const fullName = text(data.fullName, fieldMax.fullName);
+  const email = text(data.email, fieldMax.email);
+  const phone = text(data.phone, fieldMax.phone);
   const address = readAddress(data, errors);
   const tierId = text(data.tierId, 40);
   const firstVisitDate = text(data.firstVisitDate, 10);
   const firstVisitTime = text(data.firstVisitTime, 20);
-  const householdNotes = text(data.householdNotes, 2000);
+  const householdNotes = text(data.householdNotes, fieldMax.householdNotes);
 
   if (fullName.length < 2) errors.fullName = "Enter the member’s name.";
   if (!emailOk(email)) errors.email = "Enter a valid email.";
@@ -343,10 +365,10 @@ export function validateMembership(
 export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[] }): Ok<EventInput> | Err {
   const data = record(raw);
   const errors: FieldErrors = {};
-  const contactName = text(data.contactName, 120);
-  const organization = text(data.organization, 160);
-  const email = text(data.email, 160);
-  const phone = text(data.phone, 40);
+  const contactName = text(data.contactName, fieldMax.contactName);
+  const organization = text(data.organization, fieldMax.organization);
+  const email = text(data.email, fieldMax.email);
+  const phone = text(data.phone, fieldMax.phone);
   // The server re-validates the parsed value, which names the field eventType.
   const eventType = text(data.requestType ?? data.eventType, 40);
   const detail = text(data.detail, 40);
@@ -355,7 +377,7 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
   const slotCount = Number(text(data.slotCount, 4));
   const slotArrangement = text(data.slotArrangement, 20);
   const guestCount = Number(text(data.guestCount, 6));
-  const notes = text(data.notes, 2000);
+  const notes = text(data.notes, fieldMax.notes);
   const kind = findRequestKind(eventType);
   const detailOk = Boolean(kind?.details.some((item) => item.id === detail));
 
@@ -439,15 +461,15 @@ export function validateReferral(raw: unknown, options?: { blocks?: ScheduleBloc
   const errors: FieldErrors = {};
   const program = text(data.program, 40);
   const requestType = text(data.requestType, 60);
-  const contactName = text(data.contactName, 120);
-  const organization = text(data.organization, 160);
-  const email = text(data.email, 160);
-  const phone = text(data.phone, 40);
-  const siteName = text(data.siteName, 160);
+  const contactName = text(data.contactName, fieldMax.contactName);
+  const organization = text(data.organization, fieldMax.organization);
+  const email = text(data.email, fieldMax.email);
+  const phone = text(data.phone, fieldMax.phone);
+  const siteName = text(data.siteName, fieldMax.siteName);
   const address = readAddress(data, errors);
   const preferredDate = text(data.preferredDate, 10);
   const headcount = text(data.headcount, 20);
-  const message = text(data.message, 2000);
+  const message = text(data.message, fieldMax.message);
 
   if (!referralPrograms.has(program)) errors.program = "Choose a program.";
   if (requestType.length < 2) errors.requestType = "Choose a request type.";
@@ -496,15 +518,15 @@ const orgTypes = new Set([
 export function validateVendor(raw: unknown): Ok<VendorInput> | Err {
   const data = record(raw);
   const errors: FieldErrors = {};
-  const organization = text(data.organization, 160);
-  const contactName = text(data.contactName, 120);
+  const organization = text(data.organization, fieldMax.organization);
+  const contactName = text(data.contactName, fieldMax.contactName);
   const title = text(data.title, 120);
-  const email = text(data.email, 160);
-  const phone = text(data.phone, 40);
+  const email = text(data.email, fieldMax.email);
+  const phone = text(data.phone, fieldMax.phone);
   const organizationType = text(data.organizationType, 40);
   const counties = text(data.counties, 200);
   const populations = text(data.populations, 400);
-  const message = text(data.message, 2000);
+  const message = text(data.message, fieldMax.message);
 
   if (organization.length < 2) errors.organization = "Enter the organization name.";
   if (contactName.length < 2) errors.contactName = "Enter a contact name.";

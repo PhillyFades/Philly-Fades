@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateBooking, validateEvent, validateMembership } from "./validators";
+import { fieldMax, validateBooking, validateEvent, validateMembership } from "./validators";
 
 // The forms validate in the browser, then send the parsed value to the server, which validates it again.
 // Every answer must survive that second pass.
@@ -105,4 +105,12 @@ test("booking with no phone or email gives one shared contact message", () => {
   const errors = result.ok ? {} : result.fieldErrors;
   assert.equal(errors.clientPhone, errors.clientEmail);
   assert.match(errors.clientPhone ?? "", /phone number or an email/);
+});
+
+test("booking keeps text up to the same limit the form sets as maxLength", () => {
+  const result = validateBooking({ ...base, notes: "x".repeat(fieldMax.notes + 50), clientName: "y".repeat(fieldMax.clientName + 5) });
+  assert.ok(result.ok);
+  if (!result.ok) return;
+  assert.equal(result.value.notes.length, fieldMax.notes);
+  assert.equal(result.value.clientName.length, fieldMax.clientName);
 });
