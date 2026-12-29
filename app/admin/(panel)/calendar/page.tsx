@@ -3,7 +3,7 @@ import { CalendarBoard } from "@/components/admin/Calendar";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
 import { AdminField, AdminFields, Badge, PageHeading, RecordCard } from "@/components/admin/fields";
-import { Warning } from "@/components/admin/ui";
+import { EmptyState, Warning } from "@/components/admin/ui";
 import { deleteBlock, saveBlock } from "@/lib/admin/actions";
 import { loadCalendar } from "@/lib/admin/data";
 import { formatWhen, newYorkToday } from "@/lib/admin/dates";
@@ -65,6 +65,7 @@ async function Calendar() {
       <p className="mb-3 max-w-2xl text-sm leading-5 text-muted">
         A blackout closes those days on the public date pickers. If you add any available window, visits can only be requested inside those windows.
       </p>
+      {sortedBlocks.length ? null : <EmptyState>No dates added. Every day is open on the public forms.</EmptyState>}
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {sortedBlocks.map((block) => (
           <RecordCard key={block.id}>
