@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeading } from "@/components/admin/fields";
+import { NewTabNote } from "@/components/ui";
 import { EmptyState, Notice, StatusBadge, Warning } from "@/components/admin/ui";
 import { removeSampleRecords } from "@/lib/admin/actions";
 import { dismissPasskeyPrompt } from "@/lib/admin/auth-actions";
@@ -24,6 +25,8 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   const [data, clients] = await Promise.all([loadDashboard(), loadClients()]);
+  const shown = data.upcoming.slice(0, 8);
+  const more = data.upcoming.length - shown.length;
   const due = clients.filter((row) => dueForCut(row, newYorkToday())).length;
   const jar = await cookies();
   const promptPasskey = jar.get(PROMPT_COOKIE)?.value === "1";
@@ -103,7 +106,7 @@ async function Dashboard() {
       {data.upcoming.length ? (
         // One block per day, so Mike reads the run of a day at a glance instead of a date on every row.
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-          {Object.entries(Object.groupBy(data.upcoming, (item) => item.day)).map(([day, items]) => (
+          {Object.entries(Object.groupBy(shown, (item) => item.day)).map(([day, items]) => (
             <li key={day}>
               <h3 className="bg-white/[0.03] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{day}</h3>
               <ul className="divide-y divide-line border-t border-line">
@@ -112,7 +115,9 @@ async function Dashboard() {
                     <div className="flex items-start justify-between gap-3">
                       <Link href={item.href} className="min-w-0 hover:underline">
                         <span className="block font-medium text-white">{item.title}</span>
-                        <span className="text-sm text-muted">{item.when}</span>
+                        <span className="text-sm text-muted">
+                          {item.when} · {item.kind}
+                        </span>
                       </Link>
                       <StatusBadge status={item.status} />
                     </div>
@@ -121,6 +126,7 @@ async function Dashboard() {
                         {item.address ? (
                           <a href={mapsUrl(item.address)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">
                             {item.address}
+                            <NewTabNote />
                           </a>
                         ) : null}
                         {telHref(item.phone) ? (
@@ -144,6 +150,11 @@ async function Dashboard() {
       ) : (
         <EmptyState>Nothing is on the calendar from today on.</EmptyState>
       )}
+      {more > 0 ? (
+        <Link href={adminPath("/calendar")} className="mt-2 inline-flex min-h-9 items-center text-sm text-gold hover:underline">
+          {more} more coming up on the calendar
+        </Link>
+      ) : null}
     </>
   );
 }

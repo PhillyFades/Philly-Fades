@@ -71,7 +71,7 @@ export async function loadDashboard(): Promise<{
   counts: { bookings: number; memberships: number; requests: number };
   missingIntake: number;
   todo: ReturnType<typeof deskTodo>;
-  upcoming: { href: string; title: string; day: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null }[];
+  upcoming: { href: string; title: string; kind: string; day: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null }[];
   sample: boolean;
   warning: string | null;
 }> {
@@ -150,6 +150,7 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
       status: row.status,
       address: row.service_address as string | null,
       phone: row.client_phone as string | null,
+      kind: "Home visit",
       visit: true,
     }))
     .filter((row) => row.when >= today);
@@ -164,15 +165,16 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
         status: row.status,
         address: row.event_location as string | null,
         phone: row.phone as string | null,
+        kind: row.organization ? row.package_name : "Event",
         visit: false,
       })),
   );
   return [...visits, ...slots]
     .sort((a, b) => `${a.when}${a.time}`.localeCompare(`${b.when}${b.time}`))
-    .slice(0, 8)
     .map((row) => ({
       href: row.href,
       title: row.title,
+      kind: row.kind,
       day: `${relativeDay(row.when, today)} · ${formatWhen(row.when)}`,
       when: formatClock(row.time) || "Time not set",
       status: row.status,
