@@ -141,7 +141,13 @@ export function CalendarBoard({
               >
                 {day.getDate()}
                 {today ? <span className="ml-1 hidden sm:inline">Today</span> : null}
-                {closed ? <span className="ml-1 hidden text-gold sm:inline">Closed</span> : null}
+                {/* "Off" fits a ~45px phone cell; the cell's fill alone was too faint to spot a closed day. */}
+                {closed ? (
+                  <span className="ml-1 text-gold">
+                    <span className="sm:hidden">Off</span>
+                    <span className="hidden sm:inline">Closed</span>
+                  </span>
+                ) : null}
               </button>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
