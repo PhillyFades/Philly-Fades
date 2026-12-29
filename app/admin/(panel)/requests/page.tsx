@@ -5,7 +5,8 @@ import { NewEventDrawer } from "@/components/admin/NewRecords";
 import { formatDollars } from "@/content/pricing";
 import { formatClock, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadRequests } from "@/lib/admin/data";
-import { telHref } from "@/lib/admin/clients";
+import { mapsUrl, telHref } from "@/lib/admin/clients";
+import { NewTabNote } from "@/components/ui";
 import { adminPath } from "@/lib/admin/path";
 import { mailHref, requestText, smsHref } from "@/lib/admin/reminder";
 import { dateOf, groupRequests, requestGroups } from "@/lib/admin/request-groups";
@@ -52,6 +53,7 @@ async function Requests() {
                 ? row.slots.map((slot) => `${formatWhen(slot.slot_date, slot.start_time)}–${formatClock(slot.end_time)}`).join(", ")
                 : `${formatWhen(row.event_date)} · ${row.guest_count} guests · no slots yet`}
             </p>
+            {row.event_location ? <p className="mt-1 truncate text-sm text-muted">{row.event_location}</p> : null}
             <p className="mt-1 text-sm text-white">
               {row.quote_cents == null ? "No quote" : formatDollars(row.quote_cents)}
               {row.paid_at ? " · Paid" : row.payment_link_url ? " · Link sent" : ""}
@@ -60,7 +62,7 @@ async function Requests() {
               // First sentence only; the request page has the full hint.
               <p className="mt-1 text-sm font-medium text-sun">Next: {requestNextStep(row, today)!.split(". ")[0].replace(/\.?$/, ".")}</p>
             ) : null}
-            {telHref(row.phone) || row.email ? (
+            {telHref(row.phone) || row.email || row.event_location ? (
               <p className="relative z-10 mt-1 flex flex-wrap gap-x-4 self-start text-sm">
                 {telHref(row.phone) ? (
                   <>
@@ -75,6 +77,12 @@ async function Requests() {
                 {row.email ? (
                   <a href={mailHref(row.email, "Your Philly Fades request", replyText(row, group.id))} className="inline-flex min-h-9 items-center text-gold hover:underline">
                     Email
+                  </a>
+                ) : null}
+                {row.event_location ? (
+                  <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">
+                    Directions
+                    <NewTabNote />
                   </a>
                 ) : null}
               </p>
