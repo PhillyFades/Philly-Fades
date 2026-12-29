@@ -134,7 +134,9 @@ async function Staff() {
                   .filter((request) => request.offered_staff?.includes(row.id))
                   .map((request) => (
                     <div key={request.id} className="flex flex-wrap items-center gap-x-3">
-                      <Link href={adminPath(`/requests/${request.id}`)} className="flex min-h-9 items-center gap-1 text-white hover:text-sun">
+                      <Link href={adminPath(`/requests/${request.id}`)} className="block min-h-9 py-1 text-white hover:text-sun">
+                        {/* The organization tells two offers of the same package apart. */}
+                        {request.organization ? <span className="block">{request.organization}</span> : null}
                         {request.package_name} · {formatWhen(request.event_date)} <span className="text-muted">· {relativeDay(request.event_date, today)}</span>
                       </Link>
                       {telHref(row.phone) ? (
