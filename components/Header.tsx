@@ -122,6 +122,10 @@ export function Header() {
                   Call {site.phone}
                 </Button>
               </div>
+              {/* Returning clients otherwise have to scroll to the footer on a phone to find their account. */}
+              <div className="mt-3 flex flex-col">
+                <Links items={[{ href: "/account", label: "Client account" }]} variant="mobile-sub" />
+              </div>
             </nav>
           </details>
         </div>
