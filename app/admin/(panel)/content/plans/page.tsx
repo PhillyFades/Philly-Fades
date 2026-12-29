@@ -5,7 +5,7 @@ import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading,
 import { Warning } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { deletePlan, saveHouseCallFee, savePlan } from "@/lib/admin/actions";
-import { loadPlans, loadSettings, type PlanRow } from "@/lib/admin/data";
+import { loadMemberships, loadPlans, loadSettings, type PlanRow } from "@/lib/admin/data";
 
 export default function PlansPage() {
   return (
@@ -16,7 +16,9 @@ export default function PlansPage() {
 }
 
 async function Plans() {
-  const [{ rows, warning }, settings] = await Promise.all([loadPlans(), loadSettings()]);
+  const [{ rows, warning }, settings, members] = await Promise.all([loadPlans(), loadSettings(), loadMemberships()]);
+  // People still on each plan (anything not cancelled), so Mike sees who a price change or delete touches.
+  const onPlan = (id: string) => members.rows.filter((row) => row.tier_id === id && row.status !== "cancelled").length;
   const fee = settings.row.house_call_fee_cents;
   return (
     <>
@@ -49,14 +51,15 @@ async function Plans() {
           </ReadOnlyGrid>
         </RecordCard>
         {rows.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} />
+          <PlanCard key={plan.id} plan={plan} place={rows.filter((row) => row.active).indexOf(plan) + 1} people={onPlan(plan.id)} />
         ))}
       </RecordGrid>
     </>
   );
 }
 
-function PlanCard({ plan }: { plan: PlanRow }) {
+function PlanCard({ plan, place, people }: { plan: PlanRow; place: number; people: number }) {
+  const onIt = `${people} ${people === 1 ? "person is" : "people are"} on this plan.`;
   return (
     <RecordCard>
       <div className="flex items-start justify-between gap-2">
@@ -64,7 +67,7 @@ function PlanCard({ plan }: { plan: PlanRow }) {
         <EditDrawer title={`Edit ${plan.name}`}>
           <PlanForm plan={plan} />
           <div className="mt-6 border-t border-line pt-4">
-            <AdminForm action={deletePlan} confirmText={`Delete ${plan.name}?`} submitLabel="Delete plan" tone="danger" compact>
+            <AdminForm action={deletePlan} confirmText={`Delete ${plan.name}?${people ? ` ${onIt}` : ""}`} submitLabel="Delete plan" tone="danger" compact>
               <input type="hidden" name="id" value={plan.id} />
             </AdminForm>
           </div>
@@ -74,10 +77,11 @@ function PlanCard({ plan }: { plan: PlanRow }) {
         {formatDollars(plan.price_cents)} <span className="text-muted">/ {plan.cadence}</span>
       </p>
       <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted">{plan.cuts || plan.summary}</p>
+      <p className="mt-1 text-sm text-white">{people ? onIt : "Nobody on this plan yet."}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Badge tone={plan.active ? "sun" : "muted"}>{plan.active ? "Active" : "Inactive"}</Badge>
         {plan.featured ? <Badge>Featured</Badge> : null}
-        <Badge tone="muted">Order {plan.sort_order}</Badge>
+        <Badge tone="muted">{plan.active ? `Shown #${place} on the site` : `Order ${plan.sort_order}`}</Badge>
       </div>
     </RecordCard>
   );
