@@ -90,7 +90,14 @@ async function AccountPageBody() {
                 })}
               </ul>
             ) : (
-              <p className="mt-4 text-soft">No visits on the calendar yet.</p>
+              <p className="mt-4 text-soft">
+                {recent.length ? `Nothing booked. Your last visit was ${relativeDay(dateOf(recent[0]), today).toLowerCase()}.` : "No visits on the calendar yet."}
+                {recent.length ? (
+                  <a href={smsHref(site.phoneHref, `Hi Mike, it's ${first || account.name}. I'd like to book my next home visit.`)} className="flex min-h-11 items-center text-sun hover:underline">
+                    Text Mike to book the next one
+                  </a>
+                ) : null}
+              </p>
             )}
             {recent.length ? (
               <>
