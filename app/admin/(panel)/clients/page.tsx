@@ -132,7 +132,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
                 {row.visits} {row.visits === 1 ? "visit" : "visits"}
                 {row.plans ? ` · ${row.plans} care ${row.plans === 1 ? "plan" : "plans"}` : ""}
                 {row.next ? ` · Next ${formatWhen(row.next, null)} (${relativeDay(row.next, today).toLowerCase()})` : ""}
-                {row.last ? ` · Last ${formatWhen(row.last, null)}` : ""}
+                {row.last ? ` · Last ${formatWhen(row.last, null)} (${relativeDay(row.last, today).toLowerCase()})` : ""}
               </p>
             </li>
           );
