@@ -26,6 +26,9 @@ const tones = {
   event: "bg-[#7fb2ff]/15 text-[#b9d3ff] hover:bg-[#7fb2ff]/25",
 };
 
+// The same words as the legend, so the kind is said in text and not by color alone.
+const kindLabels = { booking: "Home visit", membership: "Care plan", event: "Event" };
+
 function parseDate(iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, (month || 1) - 1, day || 1);
@@ -151,11 +154,11 @@ export function CalendarBoard({
               </button>
               <div className="mt-1 space-y-1">
                 {entries.map((entry) => (
-                  <Link key={entry.id} href={entry.href} title={entry.title} aria-label={`${entry.title}, ${formatWhen(key, entry.start)}`} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
+                  <Link key={entry.id} href={entry.href} title={entry.title} aria-label={`${kindLabels[entry.kind]}: ${entry.title}, ${formatWhen(key, entry.start)}`} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
                     {/* Phone cells are ~45px wide: show the start time only ("9:30a"), full slot and name from sm up. */}
                     <span className="block font-semibold sm:hidden">{formatClock(entry.start).replace(/:00| |M/g, "").toLowerCase() || "Visit"}</span>
                     <span className="hidden font-semibold sm:block">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
-                    <span className="hidden truncate sm:block">{entry.title}</span>
+                    <span className="hidden break-words sm:line-clamp-2">{entry.title}</span>
                   </Link>
                 ))}
               </div>
@@ -204,6 +207,7 @@ function DayAgenda({ date, today, closed, entries }: { date: string; today: stri
               <Link href={entry.href} className={`flex min-h-11 flex-wrap items-center gap-x-3 rounded-lg px-3 py-2 text-sm ${tones[entry.kind]}`}>
                 <span className="font-semibold">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
                 <span>{entry.title}</span>
+                <span className="text-xs opacity-80">{kindLabels[entry.kind]}</span>
               </Link>
             </li>
           ))}
