@@ -75,7 +75,7 @@ export default async function ServicesPage() {
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <SectionHeader title="The intake asks for one qualifying reason.">Tap the one that fits to start the intake with it filled in.</SectionHeader>
+            <SectionHeader eyebrow="Qualifying reasons" title="The intake asks for one qualifying reason.">Tap the one that fits to start the intake with it filled in.</SectionHeader>
             <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
               {qualifyingReasons.map((reason) => (
                 <li key={reason.id}>
@@ -88,7 +88,7 @@ export default async function ServicesPage() {
             </ul>
           </div>
           <div>
-            <SectionHeader title="What it costs.">
+            <SectionHeader eyebrow="Pricing" title="What it costs.">
               <p>
                 A home visit starts at {site.houseCallFrom}. Distance and time of day can add to it, and Mike confirms the total before the visit. Eligible clients who need regular visits can choose a{" "}
                 <Link href="/memberships" className="text-sun hover:underline">
