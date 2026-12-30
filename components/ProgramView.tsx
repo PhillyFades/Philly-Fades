@@ -65,7 +65,13 @@ export function ProgramView({
               )}
             </div>
           </div>
-          <Photo src={image} alt={imageAlt} className="hidden aspect-[4/5] lg:block" sizes="(min-width: 1024px) 30vw, 0px" />
+          {/* Phones see the photo as a wide banner under the buttons; from lg up it is the portrait beside the text. */}
+          <Photo
+            src={image}
+            alt={imageAlt}
+            className="aspect-[16/10] lg:aspect-[4/5]"
+            sizes="(min-width: 1024px) 30vw, (min-width: 768px) 90vw, 100vw"
+          />
         </Container>
       </section>
 
