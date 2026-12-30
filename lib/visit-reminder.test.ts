@@ -8,6 +8,10 @@ test("visit reminder greets by first name and names the time and place", () => {
     "Hi Ana, it's Mike from Philly Fades. Confirming your home visit on Mon, Dec 21 at 10:00 AM, at 410 Sample St, Philadelphia, PA. Reply here if anything changes.",
   );
   assert.match(visitReminder("  ", "Mon", ""), /^Hi there, .* visit on Mon\. Reply/);
+  assert.equal(
+    visitReminder("Pat Doe", "Mon", "", "Ana Lee"),
+    "Hi Pat, it's Mike from Philly Fades. Confirming the home visit for Ana Lee on Mon. Reply here if anything changes.",
+  );
 });
 
 test("reminder links encode the message", () => {
