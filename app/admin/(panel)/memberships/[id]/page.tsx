@@ -13,7 +13,7 @@ import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { loadBookings, loadMembership } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { mapsUrl, memberKey, telHref } from "@/lib/admin/clients";
-import { smsHref } from "@/lib/admin/reminder";
+import { planText, smsHref } from "@/lib/admin/reminder";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
 export default function MembershipDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -48,6 +48,9 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
     }),
   ).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
   const { used, allowed } = carryoverUsage(linked, today, visitsAllowed(row.tier_id, null, row.visits_per_month));
+  const booked = linked.some((visit) => visit.date >= today && visit.status !== "cancelled" && visit.status !== "completed");
+  // The same prefilled text as the plan's card on Care plans: a payment nudge, a restart ask or a booking ask.
+  const text = planText(row.full_name, row.tier_name, { pending: status === "pending", paused: row.status === "paused", left: row.status === "active" && !booked ? allowed - used : 0 });
   return (
     <>
       <div className="flex gap-4 text-sm">
@@ -94,7 +97,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             telHref(row.phone) ? (
               <span className="flex flex-wrap gap-x-4">
                 <a href={telHref(row.phone)!} className={link}>{row.phone}</a>
-                <a href={smsHref(telHref(row.phone)!, `Hi ${row.full_name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} className={link}>Text</a>
+                <a href={smsHref(telHref(row.phone)!, text)} className={link}>Text</a>
               </span>
             ) : row.phone
           }
@@ -122,17 +125,20 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </section>
       ) : null}
-      <section className="mt-8 max-w-xl">
-        <h2 className="font-display text-2xl leading-none">Billing</h2>
-        <p className="mt-2 text-sm leading-5 text-muted">
-          Open Stripe to cancel the monthly plan or update the card. Cancelling stops the next charge.
-        </p>
-        <div className="mt-4">
-          <AdminForm action={openMemberBilling} submitLabel="Open billing">
-            <input type="hidden" name="id" value={row.id} />
-          </AdminForm>
-        </div>
-      </section>
+      {/* Only a plan that went through Stripe checkout has a billing page to open; before that the button could only fail. */}
+      {row.stripe_customer_id ? (
+        <section className="mt-8 max-w-xl">
+          <h2 className="font-display text-2xl leading-none">Billing</h2>
+          <p className="mt-2 text-sm leading-5 text-muted">
+            Open Stripe to cancel the monthly plan or update the card. Cancelling stops the next charge.
+          </p>
+          <div className="mt-4">
+            <AdminForm action={openMemberBilling} submitLabel="Open billing">
+              <input type="hidden" name="id" value={row.id} />
+            </AdminForm>
+          </div>
+        </section>
+      ) : null}
       <section className="mt-8">
         <h2 className="font-display text-2xl leading-none">Visits</h2>
         <p className="mt-2 max-w-2xl text-sm leading-5 text-muted">
