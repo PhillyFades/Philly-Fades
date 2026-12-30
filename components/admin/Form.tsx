@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useDrawerClose } from "@/components/admin/drawer";
 import type { AdminResult } from "@/lib/admin/actions";
+import { pendingLabel } from "@/lib/admin/pending-label";
 
 export function AdminForm({
   action,
@@ -36,7 +37,10 @@ export function AdminForm({
     const question = field instanceof HTMLInputElement ? field.value : confirmText;
     if (question && !window.confirm(question)) return;
     setPending(true);
-    const result = await action(new FormData(event.currentTarget));
+    // A dropped connection or server crash rejects instead of returning a result; say so and free the button.
+    const result = await action(new FormData(event.currentTarget)).catch(
+      (): AdminResult => ({ ok: false, message: "That did not go through. Check the connection and try again." }),
+    );
     setPending(false);
     setToast(result);
     setLink(result.link || "");
@@ -58,7 +62,7 @@ export function AdminForm({
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={buttonClass}>
-          {pending ? "Saving…" : submitLabel}
+          {pending ? pendingLabel(submitLabel) : submitLabel}
         </button>
         {cancelHref ? (
           <Link href={cancelHref} className="inline-flex h-9 items-center text-sm text-muted hover:text-white">
@@ -91,3 +95,4 @@ export function AdminForm({
 export function QuietLabel({ children }: { children: ReactNode }) {
   return <span className="mb-2 block text-sm text-white">{children}</span>;
 }
+
