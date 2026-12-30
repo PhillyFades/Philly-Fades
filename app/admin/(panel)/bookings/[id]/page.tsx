@@ -47,6 +47,10 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const reminder = closed ? "" : visitReminder(row.client_name, when.primary, place.line);
   const sms = tel ? (reminder ? smsHref(tel, reminder) : tel.replace("tel:", "sms:")) : null;
   const mail = row.client_email ? (reminder ? mailHref(row.client_email, `Your home visit, ${when.primary}`, reminder) : `mailto:${row.client_email}`) : null;
+  // The coordinator who booked gets the same confirmation, naming the client, by text or email.
+  const referrer = row.booking_on_behalf ? contactHref(row.referrer_contact) : null;
+  const referrerNote = reminder && referrer ? visitReminder(row.referrer_name ?? "", when.primary, place.line, row.client_name) : "";
+  const referrerHref = !referrerNote ? null : referrer!.startsWith("tel:") ? smsHref(referrer!, referrerNote) : mailHref(row.referrer_contact!.trim(), `Home visit for ${row.client_name}, ${when.primary}`, referrerNote);
   const today = newYorkToday();
   const next = nextStep(row, today);
   // A done visit offers the next one four weeks out (or tomorrow if that has passed), with the client filled in.
@@ -173,13 +177,21 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               Booked by {row.referrer_name}
               {row.referrer_organization ? `, ${row.referrer_organization}` : ""}
               {row.referrer_contact ? " · " : ""}
-              {contactHref(row.referrer_contact) ? (
-                <a href={contactHref(row.referrer_contact)!} className="break-all text-gold hover:underline">
+              {referrer ? (
+                <a href={referrer} className="break-all text-gold hover:underline">
                   {row.referrer_contact}
                 </a>
               ) : (
                 row.referrer_contact
               )}
+              {referrerHref ? (
+                <>
+                  {" · "}
+                  <a href={referrerHref} className="whitespace-nowrap text-gold hover:underline">
+                    {referrer!.startsWith("tel:") ? "Text to confirm" : "Email to confirm"}
+                  </a>
+                </>
+              ) : null}
             </p>
           ) : null}
         </Panel>

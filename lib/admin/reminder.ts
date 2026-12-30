@@ -1,7 +1,9 @@
 // Prefilled text and email for Mike to confirm a visit with the client from his own phone.
-export function visitReminder(name: string, when: string, place: string) {
+// forName: a coordinator who booked for someone else gets "the home visit for <client>".
+export function visitReminder(name: string, when: string, place: string, forName = "") {
   const first = name.trim().split(/\s+/)[0] || "there";
-  return `Hi ${first}, it's Mike from Philly Fades. Confirming your home visit on ${when.replace(" · ", " at ")}${place ? `, at ${place}` : ""}. Reply here if anything changes.`;
+  const whose = forName.trim() ? `the home visit for ${forName.trim()}` : "your home visit";
+  return `Hi ${first}, it's Mike from Philly Fades. Confirming ${whose} on ${when.replace(" · ", " at ")}${place ? `, at ${place}` : ""}. Reply here if anything changes.`;
 }
 
 // "?&body=" is read by both iPhone and Android messaging apps.
