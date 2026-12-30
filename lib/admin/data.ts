@@ -2,7 +2,7 @@ import { createdInWeek, formatClock, formatRange, formatWhen, newYorkToday, rela
 import { entryKind, onCalendar, visitMoment } from "@/lib/schedule";
 import { requireAdmin } from "@/lib/admin/guard";
 import { adminPath } from "@/lib/admin/path";
-import { visitReminder } from "@/lib/admin/reminder";
+import { requestText, visitReminder } from "@/lib/admin/reminder";
 import { deskTodo, stillOpen, toConfirm } from "@/lib/admin/todo";
 import {
   previewCopy,
@@ -71,7 +71,7 @@ export async function loadDashboard(): Promise<{
   counts: { bookings: number; memberships: number; requests: number };
   missingIntake: number;
   todo: ReturnType<typeof deskTodo>;
-  upcoming: { href: string; title: string; kind: string; day: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null }[];
+  upcoming: { href: string; title: string; kind: string; day: string; when: string; status: string; address: string | null; phone: string | null; reminder: string | null; textLabel: string }[];
   sample: boolean;
   warning: string | null;
 }> {
@@ -138,6 +138,8 @@ function missingIntake(rows: BookingRow[]) {
   ).length;
 }
 
+const booked = (status: string) => status === "confirmed" || status === "scheduled";
+
 function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
   const today = newYorkToday();
   const visits = bookings
@@ -151,7 +153,9 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
       address: row.service_address as string | null,
       phone: row.client_phone as string | null,
       kind: "Home visit",
-      visit: true,
+      // The same confirmation text the visit page prefills.
+      reminder: visitReminder(row.client_name, formatWhen(row.scheduled_date || row.requested_date, row.scheduled_time || row.requested_time), row.service_address || ""),
+      textLabel: toConfirm.includes(row.status) ? "Text to confirm" : "Text a reminder",
     }))
     .filter((row) => row.when >= today);
   const slots = requests.flatMap((row) =>
@@ -166,7 +170,9 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
         address: row.event_location as string | null,
         phone: row.phone as string | null,
         kind: row.organization ? row.package_name : "Event",
-        visit: false,
+        // The same text the request page prefills: a reminder once booked, a follow-up before.
+        reminder: requestText(row.contact_name, formatWhen(slot.slot_date, slot.start_time), booked(row.status)),
+        textLabel: booked(row.status) ? "Text a reminder" : "Text to follow up",
       })),
   );
   return [...visits, ...slots]
@@ -180,8 +186,8 @@ function upcomingFrom(bookings: BookingRow[], requests: RequestRow[]) {
       status: row.status,
       address: row.address || null,
       phone: row.phone || null,
-      // Home visits only: the same confirmation text the visit page prefills.
-      reminder: row.visit ? visitReminder(row.title, formatWhen(row.when, row.time), row.address || "") : null,
+      reminder: row.reminder,
+      textLabel: row.textLabel,
     }));
 }
 

@@ -11,7 +11,6 @@ import { loadClients, loadDashboard } from "@/lib/admin/data";
 import { adminPath } from "@/lib/admin/path";
 import { dueForCut, mapsUrl, telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
-import { toConfirm } from "@/lib/admin/todo";
 import { licenses } from "@/content/compliance";
 import { newYorkToday } from "@/lib/admin/dates";
 
@@ -136,7 +135,7 @@ async function Dashboard() {
                         ) : null}
                         {telHref(item.phone) && item.reminder ? (
                           <a href={smsHref(telHref(item.phone)!, item.reminder)} className="inline-flex min-h-9 items-center text-gold hover:underline">
-                            {toConfirm.includes(item.status) ? "Text to confirm" : "Text a reminder"}
+                            {item.textLabel}
                           </a>
                         ) : null}
                       </div>

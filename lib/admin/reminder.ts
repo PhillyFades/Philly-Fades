@@ -22,8 +22,9 @@ export function checkInText(name: string) {
 }
 
 // Prefilled reply to an event or partnership request: open ones ask for a call, booked ones confirm the day.
-export function requestText(name: string, when: string, booked: boolean) {
+export function requestText(name: string, whenLabel: string, booked: boolean) {
   const first = name.trim().split(/\s+/)[0] || "there";
+  const when = whenLabel.replace(" · ", " at ");
   return booked
     ? `Hi ${first}, it's Mike from Philly Fades. Confirming we're set for ${when}. Reply here if anything changes.`
     : `Hi ${first}, it's Mike from Philly Fades. I got your request for ${when}. When's a good time to talk it through?`;
