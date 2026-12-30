@@ -42,3 +42,9 @@ export function paymentLinkText(name: string, when: string, url: string) {
   const first = name.trim().split(/\s+/)[0] || "there";
   return `Hi ${first}, it's Mike from Philly Fades. Here's the payment link for ${when}: ${url}`;
 }
+
+// Mike's own text to a staff member about an event they were offered, left open for him to finish.
+export function staffEventText(name: string, packageName: string, when: string) {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  return `Hi ${first}, it's Mike from Philly Fades. About the ${packageName.toLowerCase()} on ${when}: `;
+}

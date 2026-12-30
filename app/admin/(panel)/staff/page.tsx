@@ -9,7 +9,7 @@ import { loadRequests, loadStaff } from "@/lib/admin/data";
 import { formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { adminPath } from "@/lib/admin/path";
 import { telHref } from "@/lib/admin/clients";
-import { smsHref } from "@/lib/admin/reminder";
+import { smsHref, staffEventText } from "@/lib/admin/reminder";
 import { skillCoverage, skillLabel, staffSkills, type StaffRow } from "@/lib/staff";
 
 export default function StaffPage() {
@@ -141,7 +141,7 @@ async function Staff() {
                       </Link>
                       {telHref(row.phone) ? (
                         <a
-                          href={smsHref(telHref(row.phone)!, `Hi ${row.name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. About the ${request.package_name.toLowerCase()} on ${formatWhen(request.event_date)}: `)}
+                          href={smsHref(telHref(row.phone)!, staffEventText(row.name, request.package_name, formatWhen(request.event_date)))}
                           className="inline-flex min-h-9 items-center text-gold hover:underline"
                         >
                           Text about it
