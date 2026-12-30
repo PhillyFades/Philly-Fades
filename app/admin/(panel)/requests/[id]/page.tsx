@@ -13,7 +13,7 @@ import { formatDollars } from "@/content/pricing";
 import { formatClock, formatStamp, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { statusLabel } from "@/components/admin/design";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
-import { paymentLinkText, requestText, smsHref } from "@/lib/admin/reminder";
+import { paymentLinkText, requestText, smsHref, staffEventText } from "@/lib/admin/reminder";
 import { dateOf } from "@/lib/admin/request-groups";
 import { NewTabNote } from "@/components/ui";
 import { requestNextStep } from "@/lib/admin/todo";
@@ -192,9 +192,32 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       <p className="text-sm text-soft">
         Needs {needed.map((skill) => staffSkills.find((item) => item.id === skill)?.label ?? skill).join(", ")}
         {techs ? `, ${techs} nail tech${techs > 1 ? "s" : ""}` : ""}.{" "}
-        {offered.length ? `Offered to ${offered.map((person) => person.name).join(", ")}. ` : "Not offered to staff yet. "}
+        {offered.length ? "" : "Not offered to staff yet. "}
         {matching.length ? `Can still offer to ${matching.map((person) => person.name).join(", ")}.` : offered.length ? "" : "No staff with these skills yet."}
       </p>
+      {offered.length ? (
+        // Who was offered, each with a text that names this event, so Mike can follow up without leaving the request.
+        <>
+          <p className="mt-2 text-xs text-muted">Offered to</p>
+          <ul className="text-sm">
+          {offered.map((person) => (
+            <li key={person.id} className="flex flex-wrap items-center gap-x-3">
+              <Link href={adminPath("/staff")} className="inline-flex min-h-9 items-center text-white hover:text-sun">
+                {person.name}
+              </Link>
+              {telHref(person.phone) ? (
+                <a
+                  href={smsHref(telHref(person.phone)!, staffEventText(person.name, row.package_name, formatWhen(dateOf(row))))}
+                  className="inline-flex min-h-9 items-center text-gold hover:underline"
+                >
+                  Text about it
+                </a>
+              ) : null}
+            </li>
+          ))}
+          </ul>
+        </>
+      ) : null}
       <h2 className="mb-2 mt-6 font-display text-xl leading-none">4-hour slots</h2>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {(row.slots ?? []).length ? (
