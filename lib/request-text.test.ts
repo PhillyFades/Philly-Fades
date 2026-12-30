@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { requestText } from "./admin/reminder";
+import { paymentLinkText, requestText } from "./admin/reminder";
 
 test("request text asks for a call when open and confirms when booked", () => {
   assert.equal(requestText("Ana Lee", "Fri, Jan 1", false), "Hi Ana, it's Mike from Philly Fades. I got your request for Fri, Jan 1. When's a good time to talk it through?");
   assert.match(requestText(" ", "Wed, Dec 30", true), /^Hi there, .*set for Wed, Dec 30\. Reply/);
+});
+
+test("payment link text names the day and carries the link", () => {
+  assert.equal(paymentLinkText("Ana Lee", "Sat, Jan 2", "https://buy.stripe.com/x"), "Hi Ana, it's Mike from Philly Fades. Here's the payment link for Sat, Jan 2: https://buy.stripe.com/x");
 });

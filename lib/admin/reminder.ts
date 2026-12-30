@@ -36,3 +36,9 @@ export function planText(name: string, plan: string, situation: { pending: boole
   if (situation.left > 0) return `${hi} You have ${situation.left} ${situation.left === 1 ? "visit" : "visits"} left on your care plan this month. What day works for the next one?`;
   return `${hi} `;
 }
+
+// A nudge for an event payment link that was sent but not paid yet, with the link itself.
+export function paymentLinkText(name: string, when: string, url: string) {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  return `Hi ${first}, it's Mike from Philly Fades. Here's the payment link for ${when}: ${url}`;
+}

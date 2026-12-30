@@ -13,7 +13,9 @@ import { formatDollars } from "@/content/pricing";
 import { formatClock, formatStamp, formatWhen, newYorkToday, relativeDay } from "@/lib/admin/dates";
 import { statusLabel } from "@/components/admin/design";
 import { mapsUrl, telHref } from "@/lib/admin/clients";
-import { smsHref } from "@/lib/admin/reminder";
+import { paymentLinkText, requestText, smsHref } from "@/lib/admin/reminder";
+import { dateOf } from "@/lib/admin/request-groups";
+import { NewTabNote } from "@/components/ui";
 import { requestNextStep } from "@/lib/admin/todo";
 
 const statuses = ["requested", "reviewing", "scheduled", "confirmed", "declined", "completed", "cancelled"];
@@ -132,7 +134,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             telHref(row.phone) ? (
               <span className="flex flex-wrap gap-x-4">
                 <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">{row.phone}</a>
-                <a href={smsHref(telHref(row.phone)!, `Hi ${row.contact_name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">Text</a>
+                <a href={smsHref(telHref(row.phone)!, requestText(row.contact_name, formatWhen(dateOf(row)), row.status === "confirmed" || row.status === "scheduled"))} className="inline-flex min-h-9 items-center text-gold hover:underline">Text</a>
               </span>
             ) : row.phone
           }
@@ -141,14 +143,23 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ReadOnlyField label="Guests" value={row.guest_count} />
         <ReadOnlyField label="Quote" value={row.quote_cents == null ? "—" : formatDollars(row.quote_cents)} />
         <ReadOnlyField label="Location type" value={row.location_type ? String(row.location_type).replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase()) : null} />
-        <ReadOnlyField label="Location" value={row.event_location ? <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">{row.event_location}</a> : null} wide />
+        <ReadOnlyField label="Location" value={row.event_location ? <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">{row.event_location}<NewTabNote /></a> : null} wide />
         <ReadOnlyField
           label="Payment"
           value={
             row.paid_at
               ? `Paid ${formatDollars(row.amount_paid_cents ?? 0)} on ${formatStamp(row.paid_at)}`
               : row.payment_link_url
-                ? `Link for ${formatDollars(row.payment_link_cents ?? 0)} sent, not paid yet${row.payment_link_cents !== row.quote_cents ? ". The quote changed, so make a new link" : ""}`
+                ? (
+                  <>
+                    {`Link for ${formatDollars(row.payment_link_cents ?? 0)} sent, not paid yet${row.payment_link_cents !== row.quote_cents ? ". The quote changed, so make a new link" : ""}`}
+                    {telHref(row.phone) && row.payment_link_cents === row.quote_cents ? (
+                      <a href={smsHref(telHref(row.phone)!, paymentLinkText(row.contact_name, formatWhen(dateOf(row)), row.payment_link_url))} className="ml-3 inline-flex min-h-9 items-center text-gold hover:underline">
+                        Text the link again
+                      </a>
+                    ) : null}
+                  </>
+                )
                 : "No payment link yet"
           }
           wide
