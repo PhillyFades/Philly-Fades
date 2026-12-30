@@ -117,7 +117,7 @@ export function AddressFields({
             name="addressLine1"
             maxLength={fieldMax.addressLine1}
             value={line1}
-            placeholder="Start typing, then pick the address"
+            placeholder="Start typing the address"
             autoComplete="address-line1"
             role="combobox"
             aria-invalid={errors.addressLine1 ? true : undefined}
