@@ -5,6 +5,7 @@ import { paymentLinkText, requestText, staffEventText } from "./admin/reminder";
 test("request text asks for a call when open and confirms when booked", () => {
   assert.equal(requestText("Ana Lee", "Fri, Jan 1", false), "Hi Ana, it's Mike from Philly Fades. I got your request for Fri, Jan 1. When's a good time to talk it through?");
   assert.match(requestText(" ", "Wed, Dec 30", true), /^Hi there, .*set for Wed, Dec 30\. Reply/);
+  assert.match(requestText("Ana", "Sat, Jan 2 · 10:00 AM", true), /set for Sat, Jan 2 at 10:00 AM\./);
 });
 
 test("payment link text names the day and carries the link", () => {
