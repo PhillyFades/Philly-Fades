@@ -15,7 +15,7 @@ import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
 import { contactHref, mapsUrl, telHref } from "@/lib/admin/clients";
 import { smsHref } from "@/lib/admin/reminder";
-import { formatStamp, newYorkToday } from "@/lib/admin/dates";
+import { formatStamp, formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadClient, type BookingRow } from "@/lib/admin/data";
 import { accountAddress, type ClientAccount } from "@/lib/accounts";
 import { adminPath } from "@/lib/admin/path";
@@ -71,10 +71,17 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         .map((row) => [`${row.referrer_name}|${row.referrer_organization}`, row] as const),
     ).values(),
   ];
+  // Each note says where it came from, so the client's own words read apart from Mike's.
   const notes = [
-    ...byNewest.flatMap((row) => [row.notes, row.internal_notes]),
-    ...plans.flatMap((row) => [row.household_notes, row.admin_notes]),
-  ].filter((note): note is string => Boolean(note && String(note).trim()));
+    ...byNewest.flatMap((row) => [
+      { text: row.notes, from: `Visit ${formatWhen(dateOf(row))} · from the booking` },
+      { text: row.internal_notes, from: `Visit ${formatWhen(dateOf(row))} · your note` },
+    ]),
+    ...plans.flatMap((row) => [
+      { text: row.household_notes, from: `${row.tier_name} · household note` },
+      { text: row.admin_notes, from: `${row.tier_name} · your note` },
+    ]),
+  ].filter((note): note is { text: string; from: string } => Boolean(note.text && String(note.text).trim()));
 
   return (
     <>
@@ -240,9 +247,10 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
         <section className="mt-8">
           <h2 className="text-sm font-medium text-muted">Notes</h2>
           <ul className="mt-2 space-y-2">
-            {[...new Set(notes)].map((note) => (
-              <li key={note} className="rounded-xl border border-line bg-card px-3 py-2 text-sm leading-5 text-white">
-                {note}
+            {notes.filter((note, index) => notes.findIndex((other) => other.text === note.text) === index).map((note) => (
+              <li key={note.text} className="rounded-xl border border-line bg-card px-3 py-2 text-sm leading-5 text-white">
+                <span className="block text-xs text-muted">{note.from}</span>
+                {note.text}
               </li>
             ))}
           </ul>
