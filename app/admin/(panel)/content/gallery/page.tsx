@@ -21,7 +21,7 @@ async function GalleryAdmin() {
     <>
       <PageHeading
         title="Gallery"
-        lede="Uploads go to the public site-media bucket. A pasted URL works without a file."
+        lede="Upload a photo, or paste an image or Instagram link instead. An uploaded photo fills in its own width and height."
         action={
           <EditDrawer title="New gallery item" trigger="+ New item" tone="primary">
             <GalleryEditor />
