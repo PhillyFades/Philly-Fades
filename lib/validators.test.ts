@@ -78,6 +78,12 @@ test("one slot needs no arrangement, two slots do", () => {
   assert.ok(!two.ok && two.fieldErrors.slotArrangement);
 });
 
+test("event organization is optional and falls back to the contact name", () => {
+  const result = validateEvent({ ...eventBase, organization: "", slotCount: "1", requestType: "youth", detail: "school" });
+  assert.ok(result.ok, JSON.stringify(!result.ok && result.fieldErrors));
+  assert.equal(result.value.organization, "Ann Lee");
+});
+
 test("event request survives a second pass", () => {
   const first = validateEvent({ ...eventBase, slotCount: "2", slotArrangement: "concurrent", requestType: "youth", detail: "school" });
   assert.ok(first.ok, JSON.stringify(!first.ok && first.fieldErrors));
