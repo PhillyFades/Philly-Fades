@@ -141,7 +141,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         />
         <ReadOnlyField label="Date" value={row.event_date ? `${formatWhen(row.event_date)} · ${relativeDay(row.event_date)}` : null} />
         <ReadOnlyField label="Guests" value={row.guest_count} />
-        <ReadOnlyField label="Quote" value={row.quote_cents == null ? "—" : formatDollars(row.quote_cents)} />
+        <ReadOnlyField label="Quote" value={row.quote_cents == null ? <span className="text-muted">Not quoted yet</span> : formatDollars(row.quote_cents)} />
         <ReadOnlyField label="Location type" value={row.location_type ? String(row.location_type).replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase()) : null} />
         <ReadOnlyField label="Location" value={row.event_location ? <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">{row.event_location}<NewTabNote /></a> : null} wide />
         <ReadOnlyField
