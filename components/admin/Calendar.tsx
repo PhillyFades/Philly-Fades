@@ -91,13 +91,13 @@ export function CalendarBoard({
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
-          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => shift(-1)}>
+          <button type="button" className="min-h-11 rounded-lg border border-white/20 bg-white/5 px-3 text-sm" onClick={() => shift(-1)}>
             Previous
           </button>
-          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => { setCursor(parseDate(initialDate)); setSelected(initialDate); }}>
+          <button type="button" className="min-h-11 rounded-lg border border-white/20 bg-white/5 px-3 text-sm" onClick={() => { setCursor(parseDate(initialDate)); setSelected(initialDate); }}>
             Today
           </button>
-          <button type="button" className="rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm" onClick={() => shift(1)}>
+          <button type="button" className="min-h-11 rounded-lg border border-white/20 bg-white/5 px-3 text-sm" onClick={() => shift(1)}>
             Next
           </button>
         </div>
@@ -108,7 +108,8 @@ export function CalendarBoard({
               key={value}
               type="button"
               onClick={() => setMode(value)}
-              className={`rounded-lg px-3 py-2 text-sm capitalize ${mode === value ? "bg-white/15 text-white" : "border border-white/20 bg-white/5"}`}
+              aria-pressed={mode === value}
+              className={`min-h-11 rounded-lg px-3 text-sm capitalize ${mode === value ? "bg-white/15 text-white" : "border border-white/20 bg-white/5"}`}
             >
               {value}
             </button>
@@ -136,7 +137,11 @@ export function CalendarBoard({
             <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${key === selected ? "ring-2 ring-gold" : ""} ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"} ${key < initialDate ? "opacity-50" : ""}`}>
               <button
                 type="button"
-                onClick={() => setSelected(key)}
+                onClick={() => {
+                  setSelected(key);
+                  // On a phone the day list sits below the fold; "nearest" leaves the page still when it is already in view, and the CSS scroll-behavior handles reduced motion.
+                  document.getElementById("day-agenda")?.scrollIntoView({ block: "nearest" });
+                }}
                 aria-pressed={key === selected}
                 aria-label={`Show ${formatWhen(key)}${today ? ", today" : ""}${closed ? ", closed" : ""}, ${entries.length ? `${entries.length} booked` : "nothing booked"}`}
                 // An empty day's button fills the cell, so the whole box is the tap target.
@@ -174,7 +179,7 @@ export function CalendarBoard({
 // The phone grid shows start times only, so the picked day is spelled out below it, with a way to book that day.
 function DayAgenda({ date, today, closed, entries }: { date: string; today: string; closed: boolean; entries: CalendarEntry[] }) {
   return (
-    <section aria-live="polite" className="mt-4 rounded-xl border border-white/20 bg-white/5 p-3 sm:p-4">
+    <section id="day-agenda" aria-live="polite" className="mt-4 scroll-mb-4 rounded-xl border border-white/20 bg-white/5 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-xl leading-none">
           {formatWhen(date)} <span className="text-base text-muted">· {relativeDay(date, today)}</span>
