@@ -230,7 +230,7 @@ export function Steps({ items }: { items: ReadonlyArray<{ title: string; body: R
             {index + 1}
           </span>
           <h3 className="type-h3 self-center text-white md:mt-5">{item.title}</h3>
-          <p className="col-start-2 mt-2 text-base leading-7 text-soft">{item.body}</p>
+          <p className="col-span-2 mt-3 md:mt-2 text-base leading-7 text-soft">{item.body}</p>
         </li>
       ))}
     </ol>
