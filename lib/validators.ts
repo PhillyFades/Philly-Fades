@@ -366,7 +366,8 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
   const data = record(raw);
   const errors: FieldErrors = {};
   const contactName = text(data.contactName, fieldMax.contactName);
-  const organization = text(data.organization, fieldMax.organization);
+  // Optional: a family or a one-person request is filed under the contact's name.
+  const organization = text(data.organization, fieldMax.organization) || contactName;
   const email = text(data.email, fieldMax.email);
   const phone = text(data.phone, fieldMax.phone);
   // The server re-validates the parsed value, which names the field eventType.
@@ -382,7 +383,6 @@ export function validateEvent(raw: unknown, options?: { blocks?: ScheduleBlock[]
   const detailOk = Boolean(kind?.details.some((item) => item.id === detail));
 
   if (contactName.length < 2) errors.contactName = "Enter your name.";
-  if (organization.length < 2) errors.organization = "Enter the organization, team, or household.";
   if (!emailOk(email)) errors.email = "Enter a valid email.";
   if (digits(phone).length < 10) errors.phone = "Enter a 10-digit phone number.";
   if (!requestKindIds.has(eventType) || !kind) errors.requestType = "Choose what you are looking for.";

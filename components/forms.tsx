@@ -1026,8 +1026,8 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
         <Field label="Your name" name="contactName" error={errors.contactName}>
           <input {...inputProps("contactName", errors.contactName)} autoComplete="name" required />
         </Field>
-        <Field label="Organization or your name" name="organization" error={errors.organization}>
-          <input {...inputProps("organization", errors.organization)} placeholder="Team, school, or venue" autoComplete="organization" required />
+        <Field label="Organization (optional)" name="organization" error={errors.organization}>
+          <input {...inputProps("organization", errors.organization)} placeholder="Team, school, or venue" autoComplete="organization" />
         </Field>
         <Field label="Email" name="email" error={errors.email}>
           <input {...inputProps("email", errors.email)} type="email" autoComplete="email" required />
