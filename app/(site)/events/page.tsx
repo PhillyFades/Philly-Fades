@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { EventsHashRedirect } from "@/components/EventsHashRedirect";
@@ -46,6 +47,11 @@ export default async function EventsPage({
               Follow {site.instagramHandle}
               <NewTabNote />
             </a>
+            , or{" "}
+            <Link href="/request?type=community-event" className="text-sun hover:underline">
+              request a date for your group
+            </Link>
+            .
           </>
         )}
       </SectionHeader>
@@ -103,14 +109,14 @@ export default async function EventsPage({
 
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeader eyebrow="Kinds of event days" title="One van, a lot of rooms." />
+          <SectionHeader eyebrow="Kinds of event days" title="One van, a lot of rooms." className="lg:sticky lg:top-28" />
           <RuledList items={eventTypes.map((item) => ({ title: item.name, body: item.summary, href: requestPath(item.id) }))} />
         </div>
       </Section>
 
       <Section ruled id="services">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeader eyebrow="Event services" title="Barber, nails, or a full spa day.">
+          <SectionHeader eyebrow="Event services" title="Barber, nails, or a full spa day." className="lg:sticky lg:top-28">
             Pick the services when you send the request. The form works out how many nail techs the crowd needs and shows the estimate before you send it.
           </SectionHeader>
           <RuledList
