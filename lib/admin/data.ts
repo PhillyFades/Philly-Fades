@@ -419,8 +419,11 @@ export async function loadEngage() {
   const session = await db();
   const clients = await loadClients();
   if (session.preview) {
-    const contacts: ContactRow[] = [{ id: "c1", name: "Sample contact", phone: "+12155550140", email: "", opted_out: false }];
-    return { ...audience(clients, contacts), due: dueAudience(clients, contacts), contacts: contacts.length, campaigns: [{ id: "p1", channel: "sms", subject: null, body: "Holiday cuts this week: book a home visit and get 20% off.", sent_count: 8, failed_count: 0, created_at: "2026-12-20T15:00:00Z" }] as CampaignRow[], warning: null };
+    const contacts: ContactRow[] = [
+      { id: "c1", name: "Sample contact", phone: "+12155550140", email: "", opted_out: false },
+      { id: "c2", name: "Sample opted out", phone: "+12155550141", email: "", opted_out: true },
+    ];
+    return { ...audience(clients, contacts), due: dueAudience(clients, contacts), contacts: contacts.length, optedOutRows: contacts.filter((row) => row.opted_out), campaigns: [{ id: "p1", channel: "sms", subject: null, body: "Holiday cuts this week: book a home visit and get 20% off.", sent_count: 8, failed_count: 0, created_at: "2026-12-20T15:00:00Z" }] as CampaignRow[], warning: null };
   }
   const [contacts, campaigns] = await Promise.all([
     session.supabase!.from("contacts").select("id, name, phone, email, opted_out").limit(10000),
@@ -431,6 +434,7 @@ export async function loadEngage() {
     ...audience(clients, (contacts.data ?? []) as ContactRow[]),
     due: dueAudience(clients, (contacts.data ?? []) as ContactRow[]),
     contacts: contacts.data?.length ?? 0,
+    optedOutRows: ((contacts.data ?? []) as ContactRow[]).filter((row) => row.opted_out),
     campaigns: (campaigns.data ?? []) as CampaignRow[],
     warning: error ? `${staffSetup} ${error.message}` : null,
   };

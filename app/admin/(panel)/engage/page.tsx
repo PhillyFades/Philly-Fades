@@ -4,7 +4,7 @@ import { EditDrawer } from "@/components/admin/drawer";
 import { AdminField, PageHeading, RecordCard } from "@/components/admin/fields";
 import { PromoFields } from "@/components/admin/PromoFields";
 import { EmptyState, Warning } from "@/components/admin/ui";
-import { importContacts, optOutContact, sendCampaign } from "@/lib/admin/actions";
+import { importContacts, optInContact, optOutContact, sendCampaign } from "@/lib/admin/actions";
 import { formatStamp } from "@/lib/admin/dates";
 import { loadEngage } from "@/lib/admin/data";
 
@@ -47,7 +47,7 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
                 <AdminField label="Or paste a CSV" name="pasted" rows={4} placeholder={"Name,Phone,Email\nAna Lee,215-555-0101,ana@example.com"} />
               </AdminForm>
             </EditDrawer>
-            <EditDrawer title="Opt someone out" trigger="Opt out">
+            <EditDrawer title="Opt someone out" trigger="Opt someone out">
               <AdminForm action={optOutContact} submitLabel="Opt out">
                 <p className="text-sm leading-5 text-muted">
                   For anyone who asks to stop getting promos. People who reply STOP to a text are blocked by Twilio on their own.
@@ -72,6 +72,28 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
           </RecordCard>
         ))}
       </div>
+      {data.optedOutRows.length ? (
+        // Who is skipped, so a mistaken opt-out can be undone.
+        <details className="mb-6 max-w-2xl rounded-[24px] border border-line bg-card px-4 py-2">
+          <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium text-white">Opted out ({data.optedOutRows.length})</summary>
+          <ul className="divide-y divide-white/10 pb-2">
+            {data.optedOutRows.map((row) => {
+              const who = row.name || row.phone || row.email;
+              return (
+                <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <span>
+                    <span className="block text-white">{who}</span>
+                    {row.name ? <span className="text-muted">{[row.phone, row.email].filter(Boolean).join(" · ")}</span> : null}
+                  </span>
+                  <AdminForm action={optInContact} compact submitLabel="Opt back in" confirmText={`Opt ${who} back in? They get promos again. If they replied STOP to a text, they also have to text START.`}>
+                    <input type="hidden" name="id" value={row.id} />
+                  </AdminForm>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ) : null}
       <section id="new-promo" className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
         <h2 className="mb-3 font-display text-xl leading-none">{again ? "New promo, from a past one" : "New promo"}</h2>
         <AdminForm key={again?.id} action={sendCampaign} submitLabel="Send">

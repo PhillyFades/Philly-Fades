@@ -1175,6 +1175,18 @@ export async function optOutContact(formData: FormData): Promise<AdminResult> {
   return { ok: true, message: `${value} will not get promos.` };
 }
 
+// Undo an opt-out added by mistake. Twilio still blocks anyone who replied STOP until they text START.
+export async function optInContact(formData: FormData): Promise<AdminResult> {
+  const current = await session();
+  const id = text(formData, "id", 80);
+  if (!id) return { ok: false, message: "Pick someone to opt back in." };
+  if (current.preview) return { ok: true, message: "Opted back in" };
+  const { error } = await current.supabase!.from("contacts").update({ opted_out: false }).eq("id", id);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin/engage");
+  return { ok: true, message: "They will get promos again." };
+}
+
 export async function sendCampaign(formData: FormData): Promise<AdminResult> {
   const current = await session();
   const channel = text(formData, "channel", 10);
