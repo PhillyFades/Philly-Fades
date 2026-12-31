@@ -256,7 +256,20 @@ export function Faq({ items }: { items: ReadonlyArray<{ q: string; a: ReactNode 
 }
 
 // The same closing block at the bottom of every public page.
-export function CtaBand({ partnership = false, partnerHref = "/request", bookHref = "/book" }: { partnership?: boolean; partnerHref?: string; bookHref?: string }) {
+// lede and bookLabel let a page point the closing block at its own form (care plans → the plan intake).
+export function CtaBand({
+  partnership = false,
+  partnerHref = "/request",
+  bookHref = "/book",
+  bookLabel = "Book a visit",
+  lede,
+}: {
+  partnership?: boolean;
+  partnerHref?: string;
+  bookHref?: string;
+  bookLabel?: string;
+  lede?: string;
+}) {
   return (
     <section className="pb-16 md:pb-24">
       <Container>
@@ -268,7 +281,7 @@ export function CtaBand({ partnership = false, partnerHref = "/request", bookHre
             <p className="mt-4 text-lg leading-[1.6] text-soft">
               {partnership
                 ? "Tell us the organization, the room and the headcount. Mike replies to plan the day and agree the price in writing."
-                : `Start the short intake, or call and Mike will walk you through it. Home visits start at ${site.houseCallFrom}.`}
+                : (lede ?? `Start the short intake, or call and Mike will walk you through it. Home visits start at ${site.houseCallFrom}.`)}
             </p>
           </div>
           <Actions>
@@ -281,7 +294,7 @@ export function CtaBand({ partnership = false, partnerHref = "/request", bookHre
               </>
             ) : (
               <>
-                <Button href={bookHref}>Book a visit</Button>
+                <Button href={bookHref}>{bookLabel}</Button>
                 <Button href={site.phoneHref} variant="ghost">
                   Call {site.phone}
                 </Button>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MembershipGrid } from "@/components/Offers";
 import { ComplianceNotice, Container, CtaBand, Faq, PageHero, Section, SectionHeader, Steps } from "@/components/ui";
+import { formatDollars } from "@/content/pricing";
 import { site } from "@/content/site";
 import { getPublicCatalog } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
@@ -90,7 +91,11 @@ export default async function MembershipsPage() {
         <SectionHeader eyebrow="Questions" title="Billing and visits." className="mb-8" />
         <Faq items={faq} />
       </Section>
-      <CtaBand />
+      <CtaBand
+        bookHref="/memberships/request"
+        bookLabel="Request a care plan"
+        lede={`Start the care plan intake, or call and Mike will help you pick a plan.${plans.length ? ` Plans start at ${formatDollars(Math.min(...plans.map((plan) => plan.priceMonthlyCents)))} a month.` : ""}`}
+      />
       <Container className="pb-16">
         <ComplianceNotice />
       </Container>
