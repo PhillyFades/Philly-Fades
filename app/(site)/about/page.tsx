@@ -85,7 +85,7 @@ export default async function AboutPage() {
       <Section ruled>
         <div className="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
           <SectionHeader eyebrow="Host shop" title={`A public-private partnership with ${site.dispatchShop}.`}>
-            Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, at {site.dispatchAddress}. The shop sits in ZIP 19121, on the North Broad Street corridor Mike’s work is rooted in. It is wheelchair accessible, and anyone who can travel to a shop should book an ADA-friendly chair there. Individual visits happen where the client lives or is cared for. The van is for partnership and community days.
+            Services are dispatched from {site.dispatchShop}, owned by {site.dispatchOwner}, on the North Broad Street corridor Mike’s work is rooted in. The shop is wheelchair accessible, so anyone who can travel to a shop should book an ADA-friendly chair there. Home visits happen where the client lives or is cared for, and the van is for partnership and community days.
           </SectionHeader>
           {/* The address and both shop links in one card, so the desktop column is not left empty. */}
           <div className="panel rounded-2xl border border-white/10 p-6 md:p-8">
