@@ -13,8 +13,8 @@ import { VisitCard } from "@/components/admin/VisitCard";
 import { ClientBilling } from "@/components/admin/Billing";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
-import { contactHref, mapsUrl, telHref } from "@/lib/admin/clients";
-import { smsHref } from "@/lib/admin/reminder";
+import { contactHref, dueForCut, mapsUrl, telHref } from "@/lib/admin/clients";
+import { checkInText, smsHref, visitReminder } from "@/lib/admin/reminder";
 import { formatStamp, formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadClient, type BookingRow } from "@/lib/admin/data";
 import { accountAddress, type ClientAccount } from "@/lib/accounts";
@@ -56,6 +56,14 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
   const past = visits.filter((row) => !open.includes(row));
   open.sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
   past.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+  // Text opens with the next visit's confirmation, or the check-in nudge when they are due for a cut (the same rule as the Clients list).
+  const next = open[0];
+  const lastDone = past.find((row) => row.status !== "cancelled" && dateOf(row) < today);
+  const textBody = next
+    ? visitReminder(name, formatWhen(dateOf(next), next.scheduled_time || next.requested_time), visitPlace(next).line)
+    : lastDone && dueForCut({ last: dateOf(lastDone), next: "" }, today)
+      ? checkInText(name)
+      : `Hi ${first}, it's Mike from Philly Fades. `;
   const stamps = visits.map((row) => {
     const moment = visitMoment(row);
     return { id: row.id, membershipId: row.membership_id, email: row.client_email || "", paymentMethod: row.payment_method, status: row.status, date: moment.date, time: moment.start };
@@ -120,7 +128,7 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
       <div className="-mt-2 mb-6 flex flex-wrap gap-2">
         {tel ? <Action href={tel} verb="Call">{phone}</Action> : <Missing>{phone || "No phone on file"}</Missing>}
         {tel ? (
-          <Action href={smsHref(tel, `Hi ${first}, it's Mike from Philly Fades. `)} verb="Text">
+          <Action href={smsHref(tel, textBody)} verb="Text">
             {first}
           </Action>
         ) : null}
