@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
-import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading, ReadOnlyField, ReadOnlyGrid, RecordCard, RecordGrid } from "@/components/admin/fields";
+import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading, RecordCard, RecordGrid } from "@/components/admin/fields";
 import { Warning } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
+import { site } from "@/content/site";
 import { deletePlan, saveHouseCallFee, savePlan } from "@/lib/admin/actions";
 import { loadMemberships, loadPlans, loadSettings, type PlanRow } from "@/lib/admin/data";
 
@@ -24,7 +25,7 @@ async function Plans() {
     <>
       <PageHeading
         title="Prices"
-        lede="Care plans and the single home-visit fee. Stripe price IDs stay empty until checkout is connected."
+        lede="Care plans and the single home-visit price, as the public site shows them. Leave a Stripe price ID blank until that checkout is set up."
         action={
           <EditDrawer title="New plan" trigger="+ New plan" tone="primary">
             <PlanForm />
@@ -45,10 +46,15 @@ async function Plans() {
               </AdminForm>
             </EditDrawer>
           </div>
-          <ReadOnlyGrid>
-            <ReadOnlyField label="Price" value={fee == null ? "Confirmed before the visit" : formatDollars(fee)} />
-            <ReadOnlyField label="Stripe" value={settings.row.stripe_house_call_price_id || "Later"} />
-          </ReadOnlyGrid>
+          {/* Laid out like the plan cards, in the words the public site uses for the same price. */}
+          <p className="mt-2 text-sm text-white">
+            {!fee ? `From ${site.houseCallFrom}` : formatDollars(fee)} <span className="text-muted">/ visit</span>
+          </p>
+          <p className="mt-1 text-sm leading-5 text-muted">
+            {!fee
+              ? `The site says "Home visits start at ${site.houseCallFrom}." You confirm each total before the visit.`
+              : "New single visits are booked at this price."}
+          </p>
         </RecordCard>
         {rows.map((plan) => (
           <PlanCard key={plan.id} plan={plan} place={rows.filter((row) => row.active).indexOf(plan) + 1} people={onPlan(plan.id)} />
