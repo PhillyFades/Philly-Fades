@@ -2,7 +2,7 @@ import { Footer } from "@/components/Footer";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Actions, Button, Container } from "@/components/ui";
-import { site } from "@/content/site";
+import { nav, site } from "@/content/site";
 import { getPublicCatalog } from "@/lib/cms";
 
 export const metadata = { title: "Page not found" };
@@ -35,6 +35,19 @@ export default async function NotFound() {
               Book a visit
             </Button>
           </Actions>
+          {/* The header is not on this page, so the main sections are listed here. */}
+          <nav aria-label="Main pages" className="mt-10">
+            <p className="text-sm text-muted">Or go to</p>
+            <ul className="mt-2 flex flex-wrap gap-x-6">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="inline-flex min-h-11 items-center text-white hover:text-sun">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </Container>
       </main>
       <Footer settings={catalog.settings} />
