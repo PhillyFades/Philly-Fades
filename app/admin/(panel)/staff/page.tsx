@@ -87,9 +87,9 @@ async function Staff() {
         {rows.map((row) => (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
-              <p className="font-display text-2xl leading-none tracking-tight text-white">{row.name}</p>
+              <h2 className="font-display text-2xl leading-none tracking-tight text-white">{row.name}</h2>
               <div className="flex items-center gap-2">
-                <EditDrawer title={`Edit ${row.name}`}>
+                <EditDrawer title={`Edit ${row.name}`} label={`Edit ${row.name}`}>
                   <StaffForm row={row} />
                   <div className="mt-6 border-t border-line pt-4">
                     <AdminForm action={deleteStaff} confirmText={`Remove ${row.name}?`} submitLabel="Remove" tone="danger" compact>
@@ -113,7 +113,7 @@ async function Staff() {
                 <span className="inline-flex min-h-9 items-center text-soft">{row.phone}</span>
               )}
               {telHref(row.phone) ? (
-                <a href={smsHref(telHref(row.phone)!, `Hi ${row.name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                <a href={smsHref(telHref(row.phone)!, `Hi ${row.name.trim().split(/\s+/)[0]}, it's Mike from Philly Fades. `)} aria-label={`Text ${row.name}`} className="inline-flex min-h-9 items-center text-gold hover:underline">
                   Text
                 </a>
               ) : null}
@@ -142,6 +142,7 @@ async function Staff() {
                       {telHref(row.phone) ? (
                         <a
                           href={smsHref(telHref(row.phone)!, staffEventText(row.name, request.package_name, formatWhen(request.event_date)))}
+                          aria-label={`Text ${row.name} about ${request.organization || request.package_name}`}
                           className="inline-flex min-h-9 items-center text-gold hover:underline"
                         >
                           Text about it
