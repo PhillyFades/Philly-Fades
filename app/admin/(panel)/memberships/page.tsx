@@ -14,7 +14,7 @@ import { planText, smsHref } from "@/lib/admin/reminder";
 import { formatDollars } from "@/content/pricing";
 import { carryoverUsage, usageSentence, visitMoment, visitsAllowed, visitsForMember } from "@/lib/schedule";
 
-export default function MembershipsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default function MembershipsPage({ searchParams }: { searchParams: Promise<{ show?: string; plan?: string }> }) {
   return (
     <Suspense fallback={<p className="text-muted">Loading care plans…</p>}>
       <Memberships searchParams={searchParams} />
@@ -22,8 +22,8 @@ export default function MembershipsPage({ searchParams }: { searchParams: Promis
   );
 }
 
-async function Memberships({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
-  const { show } = await searchParams;
+async function Memberships({ searchParams }: { searchParams: Promise<{ show?: string; plan?: string }> }) {
+  const { show, plan } = await searchParams;
   const [{ rows, warning }, bookings, catalog] = await Promise.all([loadMemberships(), loadBookings({}), getPublicCatalog()]);
   const today = newYorkToday();
   const stamps = bookings.rows.map((row) => {
@@ -53,6 +53,9 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
   const needVisit = sorted.filter((plan) => plan.needsVisit);
   const waiting = sorted.filter((plan) => order(plan.row.status) === 1);
   const shown = show === "visit" ? needVisit : show === "waiting" ? waiting : sorted;
+  // ?plan= comes from the Prices page's head count, which leaves out cancelled plans.
+  const onTier = plan ? shown.filter(({ row }) => row.tier_id === plan && row.status !== "cancelled") : shown;
+  const tierName = plan ? rows.find((row) => row.tier_id === plan)?.tier_name : undefined;
   const count = (rank: number) => rows.filter((row) => order(row.status) === rank).length;
   const active = rows.filter((row) => row.status === "active");
   const monthly = active.reduce((sum, row) => sum + row.price_cents, 0);
@@ -75,7 +78,7 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
       {rows.length ? (
         <nav aria-label="Care plan filters" className="mb-4 flex flex-wrap gap-2 text-sm">
           {[
-            { label: `All plans (${rows.length})`, href: "/memberships", current: shown === sorted },
+            { label: `All plans (${rows.length})`, href: "/memberships", current: shown === sorted && !plan },
             { label: `Need a visit (${needVisit.length})`, href: "/memberships?show=visit", current: shown === needVisit },
             { label: `Waiting on payment (${waiting.length})`, href: "/memberships?show=waiting", current: shown === waiting },
           ].map((pill) => (
@@ -92,9 +95,17 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
       ) : null}
       {show === "visit" ? <p className="mb-3 text-sm text-muted">Active plans with visits left this month and nothing booked. Text them to pick a day.</p> : null}
       {show === "waiting" ? <p className="mb-3 text-sm text-muted">Signed up but the first payment has not come in. Text them to resend the payment link.</p> : null}
-      {rows.length && !shown.length ? <EmptyState>{show === "visit" ? "Every active plan with visits left has one booked." : "No plans are waiting on a payment."}</EmptyState> : null}
+      {plan ? (
+        <p className="mb-3 text-sm text-muted">
+          Showing people on {tierName ?? "one plan"}, not counting cancelled.{" "}
+          <Link href={adminPath(show ? `/memberships?show=${show}` : "/memberships")} className="text-sun hover:underline">
+            Show every plan
+          </Link>
+        </p>
+      ) : null}
+      {rows.length && !onTier.length ? <EmptyState>{plan && shown.length ? "Nobody on this plan here." : show === "visit" ? "Every active plan with visits left has one booked." : "No plans are waiting on a payment."}</EmptyState> : null}
       <RecordGrid>
-        {shown.map(({ row, used, allowed, next, needsVisit }) => {
+        {onTier.map(({ row, used, allowed, next, needsVisit }) => {
           return (
           <RecordCard key={row.id}>
             <div className="flex items-start justify-between gap-2">
