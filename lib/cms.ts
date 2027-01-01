@@ -69,8 +69,6 @@ export const copyFallbacks: Record<string, string> = {
     "shop",
   "home.hero.subheadline":
     "Philly Fades Buzz Boxx is a licensed mobile and homebound barber service led by Mike Webb Jr. Visits go to private residences, hospitals, assisted living facilities, and rehab centers across Philadelphia, Montgomery, and Chester Counties.",
-  "home.memberships.intro":
-    "Recurring visits for eligible clients who need a barber on a regular schedule. Every plan goes through the same eligibility intake and certification as a single visit.",
   "home.events.intro":
     "School, National Guard, foundation, and Adopt-a-Box days run under an organizational or sponsorship agreement, not as individual paid bookings.",
   "about.intro":

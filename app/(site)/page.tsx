@@ -104,7 +104,7 @@ export default async function HomePage() {
             </Button>
           }
         >
-          {copyOf(catalog, "home.memberships.intro")}
+          For eligible clients who need a barber on a schedule. Plans renew monthly until you cancel, and unused cuts carry over.
         </SectionHeader>
         <div className="mt-10">
           <MembershipGrid plans={plans} swipe />
