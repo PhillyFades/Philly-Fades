@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { HiddenAdminEntry } from "@/components/HiddenAdminEntry";
 import { Logo } from "@/components/Logo";
@@ -8,6 +9,7 @@ import { communityLinks, serviceLinks, site } from "@/content/site";
 import { footerDisclaimer } from "@/content/compliance";
 import { telHref } from "@/lib/admin/clients";
 import { adminPath } from "@/lib/admin/path";
+import { newYorkToday } from "@/lib/admin/dates";
 import type { PublicSettings } from "@/lib/cms";
 
 const partnershipLinks = [{ href: "/programs", label: "All partnerships" }, ...communityLinks, { href: "/request", label: "Partnership inquiry" }];
@@ -81,7 +83,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
             </a>
           </p>
           <p>
-            © 2026 {site.legalName}. Home visits start at {site.houseCallFrom}.{" "}
+            © <CopyrightYear /> {site.legalName}. Home visits start at {site.houseCallFrom}.{" "}
             <Link href="/privacy" className="text-sun hover:underline">
               Privacy
             </Link>
@@ -90,4 +92,11 @@ export function Footer({ settings }: { settings: PublicSettings }) {
       </div>
     </footer>
   );
+}
+
+// Cached so the clock read is allowed in the prerendered shell; "hours" rolls it over soon after New Year in Philadelphia.
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("hours");
+  return newYorkToday().slice(0, 4);
 }
