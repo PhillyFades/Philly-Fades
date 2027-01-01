@@ -13,7 +13,7 @@ import { VisitCard } from "@/components/admin/VisitCard";
 import { ClientBilling } from "@/components/admin/Billing";
 import { addressTypeLabel, reasonLabel } from "@/content/compliance";
 import { formatDollars } from "@/content/pricing";
-import { contactHref, dueForCut, mapsUrl, telHref } from "@/lib/admin/clients";
+import { contactHref, dueForCut, mapsUrl, serviceType, telHref } from "@/lib/admin/clients";
 import { checkInText, smsHref, visitReminder } from "@/lib/admin/reminder";
 import { formatStamp, formatWhen, newYorkToday } from "@/lib/admin/dates";
 import { loadClient, type BookingRow } from "@/lib/admin/data";
@@ -70,7 +70,8 @@ async function Profile({ params }: { params: Promise<{ key: string }> }) {
   });
   const usage = (row: (typeof plans)[number]) => carryoverUsage(visitsForMember(row, stamps), today, visitsAllowed(row.tier_id, null, row.visits_per_month));
   const completed = visits.filter((row) => row.status === "completed").length;
-  const spent = visits.filter((row) => row.status === "completed" && row.fee_cents).reduce((sum, row) => sum + (row.fee_cents || 0), 0);
+  // Care plan visits store the monthly plan price as their fee, so counting them would bill the plan once per cut.
+  const spent = visits.filter((row) => row.status === "completed" && row.fee_cents && serviceType(row) !== "care_plan").reduce((sum, row) => sum + (row.fee_cents || 0), 0);
 
   const referrers = [
     ...new Map(
