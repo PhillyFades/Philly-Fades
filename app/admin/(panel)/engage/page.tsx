@@ -94,7 +94,9 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
           </ul>
         </details>
       ) : null}
-      <section id="new-promo" className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4">
+      {/* On wide screens the send history sits beside the form instead of below a column of empty space. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <section id="new-promo" className="mb-8 max-w-2xl rounded-[24px] border border-line bg-card p-4 lg:mb-0">
         <h2 className="mb-3 font-display text-xl leading-none">{again ? "New promo, from a past one" : "New promo"}</h2>
         <AdminForm key={again?.id} action={sendCampaign} submitLabel="Send">
           <PromoFields channels={channels} texts={data.texts.length} emails={data.emails.length} due={{ people: data.due.everyone.length, texts: data.due.texts.length, emails: data.due.emails.length }} initial={again} />
@@ -103,6 +105,7 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
           </p>
         </AdminForm>
       </section>
+      <section>
       <h2 className="mb-2 font-display text-xl leading-none">Sent</h2>
       {data.campaigns.length ? (
         <ul className="divide-y divide-line rounded-xl border border-line bg-card text-sm">
@@ -114,7 +117,7 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
                 </p>
                 {row.subject ? <p className="font-medium text-white">{row.subject}</p> : null}
                 <p className="line-clamp-2 text-soft">{row.body}</p>
-                <a href={`?reuse=${row.id}#new-promo`} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                <a href={`?reuse=${row.id}#new-promo`} aria-label={`Use again: the ${formatStamp(row.created_at)} promo`} className="inline-flex min-h-9 items-center text-gold hover:underline">
                   Use again
                 </a>
               </div>
@@ -129,6 +132,8 @@ async function Engage({ searchParams }: { searchParams: Promise<{ reuse?: string
         <EmptyState>Nothing sent yet.</EmptyState>
       )}
       <p className="mt-4 text-xs text-muted">{data.contacts} uploaded {data.contacts === 1 ? "contact" : "contacts"} on file.</p>
+      </section>
+      </div>
     </>
   );
 }
