@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AdminForm } from "@/components/admin/Form";
 import { EditDrawer } from "@/components/admin/drawer";
@@ -5,6 +6,7 @@ import { AdminCheck, AdminCheckRow, AdminField, AdminFields, Badge, PageHeading,
 import { Warning } from "@/components/admin/ui";
 import { formatDollars } from "@/content/pricing";
 import { site } from "@/content/site";
+import { adminPath } from "@/lib/admin/path";
 import { deletePlan, saveHouseCallFee, savePlan } from "@/lib/admin/actions";
 import { loadMemberships, loadPlans, loadSettings, type PlanRow } from "@/lib/admin/data";
 
@@ -83,7 +85,13 @@ function PlanCard({ plan, place, people }: { plan: PlanRow; place: number; peopl
         {formatDollars(plan.price_cents)} <span className="text-muted">/ {plan.cadence}</span>
       </p>
       <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted">{plan.cuts || plan.summary}</p>
-      <p className="mt-1 text-sm text-white">{people ? onIt : "Nobody on this plan yet."}</p>
+      {people ? (
+        <Link href={adminPath(`/memberships?plan=${plan.id}`)} className="mt-1 inline-flex min-h-9 items-center text-sm text-white underline decoration-white/30 underline-offset-4 hover:decoration-sun">
+          {onIt}
+        </Link>
+      ) : (
+        <p className="mt-1 text-sm text-white">Nobody on this plan yet.</p>
+      )}
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Badge tone={plan.active ? "sun" : "muted"}>{plan.active ? "Active" : "Inactive"}</Badge>
         {plan.featured ? <Badge>Featured</Badge> : null}
