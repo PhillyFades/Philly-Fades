@@ -40,7 +40,8 @@ export function VisitCard({ row, hideClient = false }: { row: BookingRow; hideCl
         </Link>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
           <span className="font-semibold text-white">{planText(row.fee_plan)}</span>
-          {row.fee_cents != null ? <span className="text-soft">{formatDollars(row.fee_cents)}</span> : null}
+          {/* Care plan rows already say "$275/mo" in the plan text, so the same amount is not repeated. */}
+          {row.fee_cents != null && !planText(row.fee_plan).includes(formatDollars(row.fee_cents)) ? <span className="text-soft">{formatDollars(row.fee_cents)}</span> : null}
         </p>
 
         {hideClient ? null : <div className="mt-3 border-t border-line pt-3">
