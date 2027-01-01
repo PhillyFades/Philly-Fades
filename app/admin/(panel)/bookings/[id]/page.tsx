@@ -76,7 +76,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             <h1 className="font-display text-[2.2rem] leading-none tracking-tight text-white">{when.primary}</h1>
             <p className="mt-2 text-sm text-soft">{when.note}</p>
             <p className="mt-3 text-lg font-semibold text-white">
-              {planText(row.fee_plan)} <span className="font-normal text-soft">· {fee}</span>
+              {planText(row.fee_plan)} {planText(row.fee_plan).includes(fee) ? null : <span className="font-normal text-soft">· {fee}</span>}
             </p>
             <p className="mt-1 text-sm text-soft">
               for{" "}

@@ -42,7 +42,7 @@ Admin uses the public tokens above (`ink`, `card`, `line`, `gold`, `sun`, `soft`
 | quiet | white at 10% / `soft` | completed, paid |
 | muted | outline only | anything else (cancelled, dispatched, paused) |
 
-**Service type colors.** Home visit cards are colored by the kind of visit. These are set in `serviceStyle` in `lib/admin/clients.ts` and shown in a legend above the grid.
+**Service type colors.** Home visit cards are colored by the kind of visit. These are set in `serviceStyle` in `lib/admin/clients.ts` and shown in a legend above the grid. Under the date, a card shows the plan line ("Single home visit", or "The Rotation · $275/mo") and then the fee, unless the plan line already names that amount, so a care plan visit never reads "$275/mo $275". The visit page follows the same rule.
 
 | Type | Bar | Chip | Meaning |
 | --- | --- | --- | --- |
