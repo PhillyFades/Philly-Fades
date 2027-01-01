@@ -18,7 +18,6 @@ const parts: Record<string, string> = {
   "hero.lead": "Headline, start",
   "hero.accent": "Headline, last word",
   "hero.subheadline": "Under the headline",
-  "memberships.intro": "Care plans intro",
   "events.intro": "Partnerships intro",
   intro: "Intro",
 };

@@ -329,7 +329,8 @@ export async function loadCopy(): Promise<Loaded<CopyRow[]>> {
   const session = await db();
   if (session.preview) return { rows: previewCopy, warning: null };
   const result = await session.supabase!.from("site_copy").select("*").order("key");
-  const rows = ((result.data ?? []) as CopyRow[]).filter((row) => row.key !== "admin.samples");
+  // home.memberships.intro has no spot on the site since the redesign, so a card for it would edit nothing.
+  const rows = ((result.data ?? []) as CopyRow[]).filter((row) => row.key !== "admin.samples" && row.key !== "home.memberships.intro");
   return { rows, warning: warn(result.error) };
 }
 
