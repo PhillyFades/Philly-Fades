@@ -67,7 +67,7 @@ export default async function ServicesPage() {
 
       <Section ruled>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeader eyebrow="Individual home visits" title="Who a home visit is for." />
+          <SectionHeader eyebrow="Individual home visits" title="Who a home visit is for." className="lg:sticky lg:top-28" />
           <RuledList items={servedGroups} />
         </div>
       </Section>
