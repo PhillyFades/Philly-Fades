@@ -35,6 +35,8 @@ async function Requests() {
               <section key={group.id} className="mb-8">
                 <h2 className="mb-3 font-display text-2xl leading-none">
                   {group.title} <span className="font-sans text-base text-muted">{groups[group.id].length}</span>
+                  {/* What the booked events ahead are worth, quoted ones only. */}
+                  {group.id === "booked" && booked(groups.booked) ? <span className="font-sans text-base text-muted"> · {formatDollars(booked(groups.booked))} quoted</span> : null}
                 </h2>
                 {groups[group.id].length ? null : <p className="text-sm text-muted">{group.empty}</p>}
                 <RecordGrid>
@@ -69,18 +71,18 @@ async function Requests() {
                     <a href={telHref(row.phone)!} className="inline-flex min-h-9 items-center text-gold hover:underline">
                       Call {firstName(row.contact_name) || row.phone}
                     </a>
-                    <a href={smsHref(telHref(row.phone)!, replyText(row, group.id))} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                    <a href={smsHref(telHref(row.phone)!, replyText(row, group.id))} aria-label={`Text ${who(row)}`} className="inline-flex min-h-9 items-center text-gold hover:underline">
                       Text
                     </a>
                   </>
                 ) : null}
                 {row.email ? (
-                  <a href={mailHref(row.email, "Your Philly Fades request", replyText(row, group.id))} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  <a href={mailHref(row.email, "Your Philly Fades request", replyText(row, group.id))} aria-label={`Email ${who(row)}`} className="inline-flex min-h-9 items-center text-gold hover:underline">
                     Email
                   </a>
                 ) : null}
                 {row.event_location ? (
-                  <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  <a href={mapsUrl(row.event_location)} target="_blank" rel="noreferrer" aria-label={`Directions to ${who(row)}, opens in a new tab`} className="inline-flex min-h-9 items-center text-gold hover:underline">
                     Directions
                     <NewTabNote />
                   </a>
@@ -105,6 +107,14 @@ function services(notes: string | null) {
 
 function replyText(row: Parameters<typeof dateOf>[0] & { contact_name: string | null }, group: string) {
   return requestText(row.contact_name ?? "", formatWhen(dateOf(row)), group === "booked");
+}
+
+function who(row: { organization: string | null; contact_name: string | null }) {
+  return row.organization || row.contact_name || "this request";
+}
+
+function booked(rows: { quote_cents: number | null }[]) {
+  return rows.reduce((sum, row) => sum + (row.quote_cents ?? 0), 0);
 }
 
 function firstName(name: string | null) {
