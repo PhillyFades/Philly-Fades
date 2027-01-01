@@ -61,7 +61,7 @@ async function Account({ searchParams }: { searchParams: Search }) {
         title="Account"
         lede="This password is for the admin area only."
         action={
-          <EditDrawer title="Change password">
+          <EditDrawer title="Change password" trigger="Change password">
             <PasswordFields action={changePassword} submitLabel="Update password" />
           </EditDrawer>
         }
@@ -107,7 +107,7 @@ async function Account({ searchParams }: { searchParams: Search }) {
                 <ReadOnlyField label="Last used" value={row.last_used_at ? formatStamp(row.last_used_at) : "Not yet"} />
               </ReadOnlyGrid>
               <div className="mt-3">
-                <AdminForm action={revokePasskey} tone="danger" compact confirmText="Remove this passkey?" submitLabel="Revoke">
+                <AdminForm action={revokePasskey} tone="danger" compact confirmText={`Remove the passkey for ${row.device_name || "this device"}? That browser will sign in with the password instead.`} submitLabel="Revoke">
                   <input type="hidden" name="id" value={row.id} />
                 </AdminForm>
               </div>
@@ -131,7 +131,7 @@ async function Account({ searchParams }: { searchParams: Search }) {
                 <ReadOnlyField label="Expires" value={formatStamp(row.expires_at)} />
               </ReadOnlyGrid>
               <div className="mt-3">
-                <AdminForm action={revokeDevice} tone="danger" compact confirmText="Forget this device?" submitLabel="Revoke">
+                <AdminForm action={revokeDevice} tone="danger" compact confirmText={`Forget ${row.label}?`} submitLabel="Revoke">
                   <input type="hidden" name="id" value={row.id} />
                 </AdminForm>
               </div>
