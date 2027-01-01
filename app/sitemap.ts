@@ -24,8 +24,6 @@ const paths = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  return paths.map((path) => ({
-    url: `${base}${path}`,
-    lastModified: "2026-11-15",
-  }));
+  // No lastModified: a fixed date went stale with every deploy, and search engines ignore dates they can't trust.
+  return paths.map((path) => ({ url: `${base}${path}` }));
 }
