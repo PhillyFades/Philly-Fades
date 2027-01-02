@@ -43,7 +43,7 @@ export default async function AboutPage() {
           <Photo
             src="/images/mike-webb.webp"
             alt="Mike Webb Jr. cutting hair in black gloves, Philly Fades cape in the frame."
-            className="aspect-[3/4]"
+            className="aspect-square lg:aspect-[3/4] [&_img]:object-top"
             sizes="(min-width: 1024px) 400px, 100vw"
           />
           <div>
