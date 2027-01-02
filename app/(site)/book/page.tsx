@@ -30,10 +30,11 @@ export default function BookPage() {
             </Suspense>
           </div>
           <aside className="grid gap-4 lg:sticky lg:top-24">
-            <Fact title="What happens next">
+            {/* The form already says both of these above its button, so phones skip the repeat. */}
+            <Fact title="What happens next" className="max-lg:hidden">
               Mike reads the intake, then calls or texts to confirm the time and the total. Nothing is charged when you send the form.
             </Fact>
-            <Fact title="Price">
+            <Fact title="Price" className="max-lg:hidden">
               A home visit starts at {site.houseCallFrom}. Distance and time of day can add to that.
             </Fact>
             <nav aria-label="Other ways to book">
@@ -82,9 +83,9 @@ async function SignedInForm() {
   return <HouseCallForm configured={isIntakeConfigured()} defaults={account?.setUp ? bookingDefaults(account) : undefined} />;
 }
 
-function Fact({ title, children }: { title: string; children: ReactNode }) {
+function Fact({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className="panel rounded-2xl border border-white/10 p-5">
+    <section className={`panel rounded-2xl border border-white/10 p-5 ${className}`}>
       <h2 className="text-sm font-semibold text-white">{title}</h2>
       <div className="inline-links mt-2 text-sm leading-6 text-soft">{children}</div>
     </section>
