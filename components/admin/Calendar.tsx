@@ -70,7 +70,8 @@ export function CalendarBoard({
     return map;
   }, [items]);
 
-  const days = mode === "week" ? weekDays(cursor) : weeksFrom(cursor, 5);
+  const wide = mode === "week";
+  const days = wide ? weekDays(cursor) : weeksFrom(cursor, 5);
   // formatRange shows both years when the range crosses New Year ("Dec 21, 2026 – Jan 24, 2027").
   // Browsers put thin spaces around the dash and Node plain ones, so spaces are normalized or hydration fails.
   const label = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -122,19 +123,20 @@ export function CalendarBoard({
         <Legend swatch="bg-[#7fb2ff]" label="Event" />
         <Legend swatch="bg-white/20" label="Closed" />
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center sm:gap-2 text-xs font-medium text-muted">
+      {/* On a phone the week view is a list of days, one per row, so each day names itself instead. */}
+      <div className={`grid grid-cols-7 gap-1 text-center sm:gap-2 text-xs font-medium text-muted ${wide ? "max-sm:hidden" : ""}`}>
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
           <p key={day}>{day}</p>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-2">
+      <div className={`mt-2 grid gap-1 sm:grid-cols-7 sm:gap-2 ${wide ? "grid-cols-1" : "grid-cols-7"}`}>
         {days.map((day) => {
           const key = isoDate(day);
           const entries = (byDate.get(key) ?? []).slice().sort((a, b) => a.start.localeCompare(b.start));
           const today = key === initialDate;
           const closed = isClosed(key);
           return (
-            <div key={key} className={`min-h-20 rounded-xl border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${key === selected ? "ring-2 ring-gold" : ""} ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"} ${key < initialDate ? "opacity-50" : ""}`}>
+            <div key={key} className={`min-h-20 rounded-xl ${wide ? "max-sm:min-h-0" : ""} border p-1 max-sm:rounded-lg! sm:min-h-28 sm:p-2 ${key === selected ? "ring-2 ring-gold" : ""} ${today ? "border-sun/60 bg-sun/10" : closed ? "border-white/10 bg-black/40 text-muted" : "border-white/20 bg-white/5"} ${key < initialDate ? "opacity-50" : ""}`}>
               <button
                 type="button"
                 onClick={() => {
@@ -145,8 +147,9 @@ export function CalendarBoard({
                 aria-pressed={key === selected}
                 aria-label={`Show ${formatWhen(key)}${today ? ", today" : ""}${closed ? ", closed" : ""}, ${entries.length ? `${entries.length} booked` : "nothing booked"}`}
                 // An empty day's button fills the cell, so the whole box is the tap target.
-                className={`flex w-full items-start rounded-md text-left text-xs hover:bg-white/10 ${entries.length ? "min-h-6" : "min-h-16 sm:min-h-[5.5rem]"} ${today ? "font-semibold text-gold" : "text-muted"}`}
+                className={`flex w-full items-start rounded-md text-left text-xs hover:bg-white/10 ${entries.length ? "min-h-6" : wide ? "min-h-9 sm:min-h-[5.5rem]" : "min-h-16 sm:min-h-[5.5rem]"} ${today ? "font-semibold text-gold" : "text-muted"}`}
               >
+                {wide ? <span className="mr-1 sm:hidden">{day.toLocaleDateString("en-US", { weekday: "short" })}, {day.toLocaleDateString("en-US", { month: "short" })}</span> : null}
                 {day.getDate()}
                 {today ? <span className="ml-1 hidden sm:inline">Today</span> : null}
                 {/* "Off" fits a ~45px phone cell; the cell's fill alone was too faint to spot a closed day. */}
@@ -161,9 +164,9 @@ export function CalendarBoard({
                 {entries.map((entry) => (
                   <Link key={entry.id} href={entry.href} title={entry.title} aria-label={`${kindLabels[entry.kind]}: ${entry.title}, ${formatWhen(key, entry.start)}`} className={`block rounded-md px-1 py-0.5 text-left text-[10px] leading-4 sm:rounded-lg sm:px-1.5 sm:py-1 sm:text-xs ${tones[entry.kind]}`}>
                     {/* Phone cells are ~45px wide: show the start time only ("9:30a"), full slot and name from sm up. */}
-                    <span className="block font-semibold sm:hidden">{formatClock(entry.start).replace(/:00| |M/g, "").toLowerCase() || "Visit"}</span>
-                    <span className="hidden font-semibold sm:block">{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
-                    <span className="hidden break-words sm:line-clamp-2">{entry.title}</span>
+                    <span className={`font-semibold ${wide ? "hidden" : "block sm:hidden"}`}>{formatClock(entry.start).replace(/:00| |M/g, "").toLowerCase() || "Visit"}</span>
+                    <span className={`font-semibold ${wide ? "block" : "hidden sm:block"}`}>{formatClock(entry.start) || "Visit"}{entry.end ? `–${formatClock(entry.end)}` : ""}</span>
+                    <span className={`break-words ${wide ? "line-clamp-2" : "hidden sm:line-clamp-2"}`}>{entry.title}</span>
                   </Link>
                 ))}
               </div>
