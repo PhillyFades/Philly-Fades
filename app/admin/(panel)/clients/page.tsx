@@ -113,7 +113,7 @@ async function Clients({ searchParams }: { searchParams: Promise<{ q?: string; s
                   </a>
                 ) : null}
                 {tel ? (
-                  <a href={smsHref(tel, dueForCut(row, today) ? checkInText(row.name) : `Hi ${row.name.trim().split(/\s+/)[0] || "there"}, it's Mike from Philly Fades. `)} className="inline-flex min-h-9 items-center text-gold hover:underline">
+                  <a href={smsHref(tel, dueForCut(row, today) ? checkInText(row.name) : `Hi ${row.name.trim().split(/\s+/)[0] || "there"}, it's Mike from Philly Fades. `)} aria-label={`${dueForCut(row, today) ? "Text a check-in" : "Text"} to ${row.name || row.phone}`} className="inline-flex min-h-9 items-center text-gold hover:underline">
                     {dueForCut(row, today) ? "Text a check-in" : "Text"}
                   </a>
                 ) : null}
