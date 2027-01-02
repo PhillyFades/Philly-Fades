@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { VisitRequestForm } from "@/components/PublicForms";
 import { Button, Container, PageHero } from "@/components/ui";
 import { site } from "@/content/site";
@@ -27,7 +28,7 @@ export default function RequestPage() {
           </>
         }
       >
-        Events and partner visits use this one form. Home visits and care plans have their own pages. Mike confirms the date, the crew, and the price after he reads this.
+        Events and partner visits use this one form. <Link href="/book" className="text-sun hover:underline">Home visits</Link> and <Link href="/memberships" className="text-sun hover:underline">care plans</Link> have their own pages. Mike confirms the date, the crew, and the price after he reads this.
       </PageHero>
       <section className="pb-16 md:pb-24">
         <Container>
