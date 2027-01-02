@@ -217,7 +217,7 @@ function FormFoot({
         type="submit"
         disabled={pending || locked}
         aria-describedby={locked && lockedNote ? "submit-locked" : undefined}
-        className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-45"
+        className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-sun px-6 font-semibold text-ink sm:w-auto disabled:cursor-not-allowed disabled:opacity-45"
       >
         {pending ? "Sending…" : label}
       </button>
