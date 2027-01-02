@@ -146,6 +146,7 @@ async function Memberships({ searchParams }: { searchParams: Promise<{ show?: st
                 </a>
                 <a
                   href={smsHref(telHref(row.phone)!, planText(row.full_name, row.tier_name, { pending: order(row.status) === 1, paused: row.status === "paused", left: row.status === "active" && !next ? allowed - used : 0 }))}
+                  aria-label={`Text ${row.full_name}`}
                   className="inline-flex min-h-9 items-center text-gold hover:underline"
                 >
                   Text
