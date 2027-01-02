@@ -1043,14 +1043,17 @@ export function RequestForm({ configured, blocks = [] }: { configured: boolean; 
           <input {...inputProps("eventDate", errors.eventDate)} type="date" required />
           <DateNote blocks={blocks} />
         </Field>
-        {isEvent ? null : (
-          <Field label="Number of 4-hour slots" name="slotCount" error={errors.slotCount}>
-            <input {...inputProps("slotCount", errors.slotCount)} type="number" inputMode="numeric" min={1} max={24} defaultValue={1} onChange={(event) => setSlots(Number(event.target.value) || 1)} required />
+        {/* Two short number fields share a row, on phones too; on desktop they sit beside the date. */}
+        <div className={isEvent ? undefined : "grid grid-cols-2 items-end gap-3 md:gap-5"}>
+          {isEvent ? null : (
+            <Field label="Number of 4-hour slots" name="slotCount" error={errors.slotCount}>
+              <input {...inputProps("slotCount", errors.slotCount)} type="number" inputMode="numeric" min={1} max={24} defaultValue={1} onChange={(event) => setSlots(Number(event.target.value) || 1)} required />
+            </Field>
+          )}
+          <Field label={isEvent ? "Rough attendance" : "Estimated headcount"} name="guestCount" error={errors.guestCount}>
+            <input {...inputProps("guestCount", errors.guestCount)} type="number" inputMode="numeric" min={1} max={500} onChange={(event) => setGuests(Number(event.target.value) || 0)} required />
           </Field>
-        )}
-        <Field label={isEvent ? "Rough attendance" : "Estimated headcount"} name="guestCount" error={errors.guestCount}>
-          <input {...inputProps("guestCount", errors.guestCount)} type="number" inputMode="numeric" min={1} max={500} onChange={(event) => setGuests(Number(event.target.value) || 0)} required />
-        </Field>
+        </div>
       </div>
       {isEvent ? <EventServices key={addressReset} errors={errors} guests={guests} /> : null}
       <fieldset className={isEvent || slots < 2 ? "hidden" : "space-y-3"} disabled={isEvent || slots < 2}>
