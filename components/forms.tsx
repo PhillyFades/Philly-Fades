@@ -762,10 +762,14 @@ export function MembershipForm({
         onReason={setReason}
         onAddressType={setAddressType}
       />
-      <fieldset className="space-y-5" disabled={!screened}>
+      <fieldset className="space-y-5" disabled={!screened} aria-describedby={screened ? undefined : "step2-locked"}>
       <legend className="step-label">Step 2 · Plan and first visit</legend>
-      {screened ? null : <p className="text-sm leading-6 text-muted">Complete the eligibility intake to open the calendar.</p>}
-      <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-40"}>
+      {screened ? null : (
+        <p id="step2-locked" className="text-sm leading-6 text-muted">
+          Complete the eligibility intake to open the calendar.
+        </p>
+      )}
+      <div className={screened ? "space-y-5" : "pointer-events-none space-y-5 opacity-60"}>
       <Field label="Care plan" name="tierId" error={errors.tierId}>
         <select {...inputProps("tierId", errors.tierId)} defaultValue="" required onChange={(event) => setTierId(event.target.value)}>
           <option value="" disabled>

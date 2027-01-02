@@ -13,7 +13,7 @@ export default function MembershipRequestPage() {
   return (
     <>
       <PageHero eyebrow="Care plans" title="Care plan intake.">
-        Care plans are only for clients who cannot travel to a barbershop. Complete the eligibility intake, choose a plan and the first visit, and sign the certification. The monthly charge starts on Stripe after you accept the terms, and Mike confirms the visit time.
+        For anyone who can’t get to a barbershop. Fill in the intake, pick a plan and the first visit, and sign. Stripe starts the monthly charge once you accept the terms, and Mike confirms the time.
       </PageHero>
       <section className="pb-16 md:pb-24">
         <Container>
